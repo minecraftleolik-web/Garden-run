@@ -15,6 +15,7 @@ aside{background:#1b2b22;border:1px solid #405744;border-radius:18px;padding:18p
 h2{font-size:18px;margin:0 0 12px;color:#d9ebc8}
 button{width:100%;margin:7px 0;padding:12px;border:1px solid #58735a;border-radius:12px;background:#2c4232;color:#f5f2df;font-size:15px;text-align:left;cursor:pointer}
 button:hover,button.active{background:#56734d;border-color:#c5dba7;color:white}
+.anim-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.anim-grid button{margin:3px 0;text-align:center;padding:10px 6px;font-size:13px}
 .note{font-size:13px;line-height:1.5;color:#c0cfb7;margin-top:16px}
 #status{padding:12px 18px;color:#d9ebc8;font-size:14px}
 @media(max-width:720px){main{grid-template-columns:1fr}#stage{height:54vh;min-height:340px}aside{order:2}}
@@ -31,7 +32,14 @@ button:hover,button.active{background:#56734d;border-color:#c5dba7;color:white}
 <button data-char="bob">🫘 Bob</button>
 <h2 style="margin-top:22px">Lobby</h2>
 <button data-char="stebly">🌺 Stebly — character merchant</button>
-<p class="note">This is the first 3D prototype. The characters are built from simple 3D shapes so we can test their proportions and lobby presentation before adding detailed models, animations, abilities, and the park gameplay.</p>
+<h2 style="margin-top:22px">Animation preview</h2>
+<div class="anim-grid">
+<button data-anim="idle" class="active">🧍 Idle</button>
+<button data-anim="walk">🚶 Walk</button>
+<button data-anim="run">🏃 Run</button>
+<button data-anim="hit">💥 Hit</button>
+</div>
+<p class="note">Choose a character, then tap an animation to preview it. These are prototype animations; gameplay movement will be connected later.</p>
 </aside>
 </main>
 <script type="module">
@@ -51,7 +59,7 @@ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.08,.055,8,64),mat('#e8e0b7')
 for(let i=0;i<18;i++){const a=i/18*Math.PI*2;const flower=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.42,7),green);stem.position.y=.21;flower.add(stem);const center=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),orange);center.position.y=.46;flower.add(center);for(let j=0;j<5;j++){const p=new THREE.Mesh(new THREE.SphereGeometry(.07,8,7),pink);const q=j/5*Math.PI*2;p.position.set(Math.cos(q)*.11,.46,Math.sin(q)*.11);flower.add(p)}flower.position.set(Math.cos(a)*3.1,0,Math.sin(a)*3.1);scene.add(flower)}
 function group(parent,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
 function ball(parent,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function limb(parent,m,a,b,r1=.07,r2=.06){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
+function limb(parent,m,a,b,r1=.07,r2=.06){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;o.userData.isAnimatedLimb=true;o.userData.baseRotationZ=o.rotation.z;parent.add(o);return o}
 function petal(parent,m,angle,dist=.42,scale=1){const p=ball(parent,m,Math.cos(angle)*dist,0,Math.sin(angle)*dist,.17*scale,.31*scale,.12*scale);p.rotation.y=-angle;p.rotation.z=-Math.cos(angle)*.18}
 function eyes(parent,y=2.2){for(const x of [-.14,.14]){ball(parent,white,x,y,.285,.085,.105,.055);ball(parent,black,x+.015,y,.333,.04,.06,.025);ball(parent,white,x+.005,y+.025,.355,.018,.02,.012)}}
 function makeRebecca(){const g=new THREE.Group();ball(g,coat,0,1.05,0,.43,.65,.3);ball(g,green,0,1.55,0,.25,.12,.23);limb(g,leafMat,[-.39,1.35,0],[-.65,1.08,.05],.07,.1);ball(g,leafMat,-.72,1.04,.06,.22,.1,.11).rotation.z=-.4;
@@ -100,12 +108,24 @@ function makeStebly(){const g=new THREE.Group();ball(g,green,0,1.12,0,.25,.72,.2
  const crown=group(g,0,2.15,0);for(let i=0;i<10;i++){const a=i*Math.PI/5;const p=ball(crown,pink,Math.cos(a)*.34,.12,Math.sin(a)*.34,.15,.43,.12);p.rotation.y=-a;p.rotation.x=Math.cos(a)*.16;p.rotation.z=-Math.sin(a)*.16}for(let i=0;i<6;i++){const a=i*Math.PI/3;const p=ball(crown,mat('#e98db5'),Math.cos(a)*.2,.18,Math.sin(a)*.2,.12,.34,.1);p.rotation.y=-a}ball(crown,mat('#f3bd55'),0,.34,0,.23,.18,.22);
  ball(g,green,0,1.95,0,.25,.28,.23);eyes(g,2.02);ball(g,black,0,1.84,.22,.1,.025,.02);
  return g}
-const builders={rebecca:makeRebecca,danny:makeDanny,bob:makeBob,stebly:makeStebly};let current=null;let currentKey='rebecca';
+const builders={rebecca:makeRebecca,danny:makeDanny,bob:makeBob,stebly:makeStebly};let current=null;let currentKey='rebecca';let animationMode='idle';let hitStarted=0;
+function setAnimation(mode){animationMode=mode;if(mode==='hit')hitStarted=performance.now();document.querySelectorAll('button[data-anim]').forEach(b=>b.classList.toggle('active',b.dataset.anim===mode));const labels={idle:'Idle · waiting',walk:'Walk · walking preview',run:'Run · running preview',hit:'Hit · damage reaction'};document.querySelector('#status').textContent=(document.querySelector('#status').textContent.split(' · ')[0])+' · '+labels[mode]}
 function show(key){if(current)scene.remove(current);current=builders[key]();currentKey=key;scene.add(current);document.querySelectorAll('button[data-char]').forEach(b=>b.classList.toggle('active',b.dataset.char===key));const names={rebecca:'Rebekka · playable flower scientist · CR-001',danny:'Danny · playable daisy with six leaf arms',bob:'Bob · playable bean dog',stebly:'Stebly · lobby merchant (not playable)'};document.querySelector('#status').textContent=names[key]}
 document.querySelectorAll('button[data-char]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.char)));
+document.querySelectorAll('button[data-anim]').forEach(b=>b.addEventListener('click',()=>setAnimation(b.dataset.anim)));
 show('rebecca');
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
 window.addEventListener('resize',resize);resize();
-function animate(t){requestAnimationFrame(animate);if(current){current.position.y=.02+Math.sin(t*.0018)*.035;current.rotation.y=Math.sin(t*.0005)*.12}renderer.render(scene,camera)}requestAnimationFrame(animate);
+function animate(t){requestAnimationFrame(animate);if(current){
+ let speed=1, bob=.025, sway=.035, lean=0, swing=0;
+ if(animationMode==='walk'){speed=5.5;bob=.055;sway=.08;swing=.32}
+ if(animationMode==='run'){speed=10;bob=.095;sway=.14;swing=.58}
+ if(animationMode==='hit'){const elapsed=(t-hitStarted)/1000;if(elapsed>1.15){setAnimation('idle')}else{const kick=Math.sin(Math.min(1,elapsed/1.15)*Math.PI);lean=-.32*kick;bob=.025+kick*.035;sway=.02}}
+ const phase=t*.001*speed;
+ current.position.y=.02+Math.abs(Math.sin(phase))*bob;
+ current.rotation.y=Math.sin(t*.0005)*sway;
+ current.rotation.z=lean+(animationMode==='idle'?Math.sin(t*.0015)*.025:0);
+ current.traverse(o=>{if(o.userData.isAnimatedLimb){const base=o.userData.baseRotationZ||0;o.rotation.z=base+Math.sin(phase+(o.position.x>0?Math.PI:0))*swing}});
+}renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script>
 </body></html>
