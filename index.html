@@ -55,13 +55,24 @@ function limb(parent,m,a,b,r1=.07,r2=.06){const A=new THREE.Vector3(...a),B=new 
 function petal(parent,m,angle,dist=.42,scale=1){const p=ball(parent,m,Math.cos(angle)*dist,0,Math.sin(angle)*dist,.17*scale,.31*scale,.12*scale);p.rotation.y=-angle;p.rotation.z=-Math.cos(angle)*.18}
 function eyes(parent,y=2.2){for(const x of [-.14,.14]){ball(parent,white,x,y,.285,.085,.105,.055);ball(parent,black,x+.015,y,.333,.04,.06,.025);ball(parent,white,x+.005,y+.025,.355,.018,.02,.012)}}
 function makeRebecca(){const g=new THREE.Group();ball(g,coat,0,1.05,0,.43,.65,.3);ball(g,green,0,1.55,0,.25,.12,.23);limb(g,leafMat,[-.39,1.35,0],[-.65,1.08,.05],.07,.1);ball(g,leafMat,-.72,1.04,.06,.22,.1,.11).rotation.z=-.4;
-const head=group(g,0,2.15,0);for(let i=0;i<8;i++)petal(head,purple,i*Math.PI/4,.34,.82);ball(head,orange,0,0,0,.29,.29,.27);eyes(head,.07);ball(head,black,0,-.12,.29,.09,.025,.02);
+const head=group(g,0,2.15,0);ball(head,green,0,-.02,0,.29,.34,.27);for(let i=0;i<8;i++)petal(head,purple,i*Math.PI/4,.37,.82);const bloom=ball(head,orange,0,.36,0,.22,.16,.2);eyes(head,-.03);ball(head,black,0,-.17,.255,.09,.025,.02);
 const badge=ball(g,white,.22,1.3,.29,.13,.11,.025);return g}
 function makeDanny(){const g=new THREE.Group();ball(g,green,0,.95,0,.4,.55,.3);ball(g,darkGreen,0,.68,0,.34,.25,.27);for(let i=0;i<6;i++){const a=i*Math.PI/3;const l=ball(g,leafMat,Math.cos(a)*.5,1.02,Math.sin(a)*.36,.24,.09,.12);l.rotation.y=-a;l.rotation.z=Math.sin(a)*.25}
 limb(g,green,[-.18,.55,0],[-.28,.13,0],.09,.07);limb(g,green,[.18,.55,0],[.28,.13,0],.09,.07);
-const h=group(g,0,1.85,0);for(let i=0;i<8;i++)petal(h,cream,i*Math.PI/4,.34,1);ball(h,orange,0,0,0,.3,.3,.27);eyes(h,.08);ball(h,black,0,-.12,.275,.07,.018,.02);return g}
-function makeBob(){const g=new THREE.Group();ball(g,brown,0,1.05,0,.48,.34,.62);ball(g,brown,0,1.68,.08,.42,.4,.4);ball(g,brown,0,1.55,.42,.27,.19,.28);for(const x of [-.27,.27]){const ear=ball(g,brown,x,2.03,.02,.12,.3,.13);ear.rotation.z=x<0?-.3:.3}eyes(g,1.79);ball(g,black,0,1.57,.67,.075,.05,.04);for(const x of [-.28,.28])limb(g,brown,[x,.85,.1],[x*1.1,.16,.12],.11,.09);limb(g,leafMat,[0,1.08,-.55],[.05,1.3,-.88],.06,.04);ball(g,leafMat,.05,1.32,-.9,.13,.07,.09);return g}
-function makeStebly(){const g=new THREE.Group();ball(g,green,0,1.02,0,.27,.78,.23);for(let i=0;i<6;i++)petal(g,pink,i*Math.PI/3, .46,.95);ball(g,orange,0,2.05,0,.29,.29,.27);eyes(g,2.12);ball(g,black,0,1.94,.27,.11,.025,.02);limb(g,leafMat,[-.2,1.3,0],[-.68,1.55,.1],.07,.08);ball(g,leafMat,-.77,1.58,.1,.22,.09,.12);limb(g,leafMat,[.2,1.3,0],[.62,1.15,.1],.07,.08);for(let i=0;i<4;i++){const a=i*.45-.5;limb(g,brown,[0,.35,0],[Math.cos(a)*(.4+i*.12),-.02,Math.sin(a)*(.4+i*.12)],.045,.025)}return g}
+const h=group(g,0,1.85,0);ball(h,green,0,-.03,0,.31,.34,.28);for(let i=0;i<8;i++)petal(h,cream,i*Math.PI/4,.38,1);ball(h,orange,0,.36,0,.2,.14,.18);eyes(h,-.05);ball(h,black,0,-.19,.265,.07,.018,.02);return g}
+function makeBob(){const g=new THREE.Group();ball(g,brown,0,1.05,0,.48,.34,.62);ball(g,brown,0,1.68,.08,.42,.4,.4);ball(g,brown,0,1.55,.42,.27,.19,.28);for(const x of [-.27,.27]){const ear=ball(g,brown,x,2.03,.02,.12,.3,.13);ear.rotation.z=x<0?-.3:.3}eyes(g,1.79);ball(g,black,0,1.57,.67,.075,.05,.04);
+for(const x of [-.28,.28]){limb(g,brown,[x,.85,.25],[x*1.1,.16,.3],.11,.09);limb(g,brown,[x,.85,-.35],[x*1.1,.16,-.48],.11,.09)}
+limb(g,leafMat,[0,1.08,-.55],[.05,1.3,-.88],.06,.04);ball(g,leafMat,.05,1.32,-.9,.13,.07,.09);return g}
+function makeStebly(){const g=new THREE.Group();ball(g,green,0,1.12,0,.25,.72,.22);
+ // Thin root-like legs
+ limb(g,brown,[-.1,.55,0],[-.18,.08,.04],.055,.025);limb(g,brown,[.1,.55,0],[.2,.08,.04],.055,.025);
+ // Broad leafy arms with branching leaf tips
+ limb(g,green,[-.18,1.35,0],[-.55,1.55,.02],.085,.055);limb(g,green,[-.55,1.55,.02],[-.72,1.78,.05],.055,.025);ball(g,leafMat,-.76,1.82,.05,.2,.07,.11).rotation.z=-.55;
+ limb(g,green,[.18,1.35,0],[.55,1.55,.02],.085,.055);limb(g,green,[.55,1.55,.02],[.72,1.78,.05],.055,.025);ball(g,leafMat,.76,1.82,.05,.2,.07,.11).rotation.z=.55;
+ // Large pink lotus crown
+ const crown=group(g,0,2.15,0);for(let i=0;i<10;i++)petal(crown,pink,i*Math.PI/5,.43,1.28);for(let i=0;i<6;i++)petal(crown,mat('#e98db5'),i*Math.PI/3,.25,.88);ball(crown,mat('#f3bd55'),0,.03,0,.23,.18,.22);
+ ball(g,green,0,1.95,0,.25,.28,.23);eyes(g,2.02);ball(g,black,0,1.84,.22,.1,.025,.02);
+ return g}
 const builders={rebecca:makeRebecca,danny:makeDanny,bob:makeBob,stebly:makeStebly};let current=null;let currentKey='rebecca';
 function show(key){if(current)scene.remove(current);current=builders[key]();currentKey=key;scene.add(current);document.querySelectorAll('button[data-char]').forEach(b=>b.classList.toggle('active',b.dataset.char===key));const names={rebecca:'Rebekka · playable flower scientist · CR-001',danny:'Danny · playable daisy with six leaf arms',bob:'Bob · playable bean dog',stebly:'Stebly · lobby merchant (not playable)'};document.querySelector('#status').textContent=names[key]}
 document.querySelectorAll('button[data-char]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.char)));
