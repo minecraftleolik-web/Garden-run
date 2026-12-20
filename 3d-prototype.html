@@ -201,7 +201,7 @@ function animate(){
   }
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
-  const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-32*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
+  const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-20*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
   if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=running?7.2:4.2;
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
