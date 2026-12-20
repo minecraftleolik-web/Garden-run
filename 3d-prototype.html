@@ -87,6 +87,41 @@ for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8
 infected.position.set(-14,0,14);
 const infectedHome=new THREE.Vector3(-14,0,14);
 let infectedAggro=false,patrolAngle=0,searchTimer=0;
+let chasePath=[],pathTimer=0,pathIndex=0;
+const INFECTED_SPEED=4.6;
+function findPath(sx,sz,tx,tz){
+ const cell=0.75, key=(x,z)=>x+','+z;
+ const toCell=v=>Math.round(v/cell);
+ const start={x:toCell(sx),z:toCell(sz)},goal={x:toCell(tx),z:toCell(tz)};
+ const blocked=(x,z)=>collides(x*cell,z*cell);
+ if(blocked(goal.x,goal.z)){
+  let best=null,bestD=Infinity;
+  for(let ox=-2;ox<=2;ox++)for(let oz=-2;oz<=2;oz++){
+   const x=goal.x+ox,z=goal.z+oz,d=ox*ox+oz*oz;
+   if(!blocked(x,z)&&d<bestD){best={x,z};bestD=d;}
+  }
+  if(best){goal.x=best.x;goal.z=best.z;}
+ }
+ const open=[{...start,g:0,f:Math.hypot(goal.x-start.x,goal.z-start.z)}];
+ const came=new Map(),cost=new Map([[key(start.x,start.z),0]]),closed=new Set();
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ let found=false,iterations=0;
+ while(open.length&&iterations++<3500){
+  open.sort((a,b)=>a.f-b.f);const cur=open.shift(),ck=key(cur.x,cur.z);
+  if(closed.has(ck))continue;closed.add(ck);
+  if(cur.x===goal.x&&cur.z===goal.z){found=true;break;}
+  for(const [dx,dz] of dirs){const x=cur.x+dx,z=cur.z+dz,k=key(x,z);
+   if(closed.has(k)||blocked(x,z))continue;
+   if(dx&&dz&&(blocked(cur.x+dx,cur.z)||blocked(cur.x,cur.z+dz)))continue;
+   const ng=cur.g+(dx&&dz?1.414:1);
+   if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,ck);open.push({x,z,g:ng,f:ng+Math.hypot(goal.x-x,goal.z-z)});}
+  }
+ }
+ if(!found)return [];
+ const result=[];let k=key(goal.x,goal.z);
+ while(k!==key(start.x,start.z)){const [x,z]=k.split(',').map(Number);result.push(new THREE.Vector3(x*cell,0,z*cell));k=came.get(k);if(!k)return [];}
+ result.reverse();return result;
+}
 const eyeIndicator=document.querySelector("#eye");
 function hasLineOfSight(){
  const ax=player.position.x,az=player.position.z,bx=infected.position.x,bz=infected.position.z;
@@ -135,8 +170,12 @@ function animate(){
   }
   eyeIndicator.style.display=infectedAggro?"block":"none";
   if(infectedAggro){
-   const dir=new THREE.Vector3(player.position.x-infected.position.x,0,player.position.z-infected.position.z);
-   if(dir.lengthSq()>.01){dir.normalize();const nx=infected.position.x+dir.x*5.4*dt,nz=infected.position.z+dir.z*5.4*dt;
+   pathTimer-=dt;
+   if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,player.position.x,player.position.z);pathIndex=0;pathTimer=.35;}
+   while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
+   const target=chasePath[pathIndex]||player.position;
+   const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
+   if(dir.lengthSq()>.01){dir.normalize();const step=INFECTED_SPEED*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
     infected.rotation.y=Math.atan2(dir.x,dir.z);
