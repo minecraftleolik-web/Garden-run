@@ -175,10 +175,13 @@ function animate(){
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex]||player.position;
    const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
-   if(dir.lengthSq()>.01){dir.normalize();const step=INFECTED_SPEED*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
+   if(dir.lengthSq()>.01){
+    dir.normalize();const step=INFECTED_SPEED*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
-    i  }else{
+    infected.rotation.y=Math.atan2(dir.x,dir.z);
+   }
+  }else{
    const toHome=new THREE.Vector3(infectedHome.x-infected.position.x,0,infectedHome.z-infected.position.z);
    if(toHome.length()>.45){
     toHome.normalize();const step=.9*dt,nx=infected.position.x+toHome.x*step,nz=infected.position.z+toHome.z*step;
@@ -195,8 +198,6 @@ function animate(){
      if(!collides(nx,infected.position.z))infected.position.x=nx;
      if(!collides(infected.position.x,nz))infected.position.z=nz;
      infected.rotation.y=Math.atan2(dir.x,dir.z);
-    }
-   }ed.rotation.y=Math.atan2(dir.x,dir.z);
     }
    }
   }
