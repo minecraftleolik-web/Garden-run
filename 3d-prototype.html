@@ -124,9 +124,12 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   const distance=infected.position.distanceTo(player.position);
-  const visible=distance<10&&hasLineOfSight();
+  const lineOfSight=hasLineOfSight();
+  const visible=distance<10&&lineOfSight;
   if(visible){infectedAggro=true;searchTimer=4;}
   else if(infectedAggro){
+   // Hiding behind an obstacle makes the infected lose the player faster.
+   if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
    searchTimer-=dt;
    if(distance>14||searchTimer<=0)infectedAggro=false;
   }
