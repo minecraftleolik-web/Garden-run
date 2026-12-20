@@ -7,15 +7,15 @@
 <style>
   *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd7a2;font-family:Arial,sans-serif}
   #game{display:block;width:100%;height:100%;touch-action:none}
-  #hud{position:fixed;left:14px;top:14px;color:#fff;text-shadow:0 2px 4px #31583a;font-weight:bold;font-size:16px;pointer-events:none}
+  #hud{position:fixed;right:14px;top:12px;width:210px;padding:10px 12px;border:2px solid #ffffffaa;border-radius:16px;background:#183c2c99;color:#fff;text-shadow:0 2px 4px #31583a;font-weight:bold;font-size:16px;pointer-events:none;text-align:center}#hearts{font-size:25px;letter-spacing:5px}#staminaTrack{height:13px;border:2px solid #fff;border-radius:9px;overflow:hidden;margin:5px 0 7px;background:#263d30}#staminaFill{height:100%;width:100%;background:#e8d75c;transition:width .08s}#taskCount{font-size:15px}
   #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:14px;background:#183c2dcc;color:white;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
   #start{position:fixed;inset:0;display:grid;place-items:center;background:#173c2c99;color:white;text-align:center}
   #panel{max-width:340px;margin:20px;padding:24px;border-radius:22px;background:#234c37ee;box-shadow:0 8px 30px #173c2c66}
   #panel h1{margin:0 0 8px;font-size:30px}#panel p{line-height:1.45}
   button{border:0;border-radius:14px;padding:13px 22px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold}
-  #joystick{position:fixed;left:24px;bottom:24px;width:142px;height:142px;border:3px solid #ffffff99;border-radius:50%;background:#183c2c55;display:none;touch-action:none;user-select:none}
+  #eye{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:38px;display:none;filter:drop-shadow(0 2px 3px #183c2c)}#run{position:fixed;right:25px;bottom:25px;width:92px;height:92px;border-radius:50%;padding:0;background:#214b36cc;border:3px solid #ffffffbb;color:#fff;font-size:17px;touch-action:none;display:none;user-select:none}#joystick{position:fixed;left:24px;bottom:24px;width:142px;height:142px;border:3px solid #ffffff99;border-radius:50%;background:#183c2c55;display:none;touch-action:none;user-select:none}
   #stick{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border:2px solid #ffffffcc;border-radius:50%;background:#f4d66ddd;box-shadow:0 3px 10px #173c2c66;pointer-events:none}
-  @media(pointer:coarse){#joystick{display:block}#help{bottom:18px;left:auto;right:12px;transform:none;white-space:normal;max-width:180px;font-size:11px}}
+  @media(pointer:coarse){#joystick{display:block}#run{display:block}#help{bottom:18px;left:auto;right:12px;transform:none;white-space:normal;max-width:180px;font-size:11px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
@@ -23,9 +23,9 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud">🌿 Garden Run · 3D тест<br><span id="status">Нажми «Играть»</span></div>
+<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="taskCount">0/3 щитки</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
-<div id="joystick"><div id="stick"></div></div>
+<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button>
 <div id="start"><div id="panel"><h1>Garden Run</h1><p>Первый 3D-прототип: небольшой садовый лабиринт и камера от третьего лица.</p><button id="play">Играть</button></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -89,7 +89,8 @@ canvas.addEventListener('pointerup',()=>drag=false);
 canvas.addEventListener('pointercancel',()=>drag=false);
 canvas.addEventListener('pointermove',e=>{if(!drag||!started)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.75);});
 const joystick=document.querySelector("#joystick"),stick=document.querySelector("#stick");
-const joy={x:0,y:0,pointer:null};
+const joy={x:0,y:0,pointer:null};let touchRun=false;const runButton=document.querySelector("#run");
+runButton.addEventListener("pointerdown",e=>{e.preventDefault();touchRun=true;runButton.setPointerCapture(e.pointerId)});runButton.addEventListener("pointerup",()=>touchRun=false);runButton.addEventListener("pointercancel",()=>touchRun=false);runButton.addEventListener("lostpointercapture",()=>touchRun=false);
 function moveStick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/((r.width-58)/2),y=(e.clientY-cy)/((r.height-58)/2);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len;}joy.x=x;joy.y=y;stick.style.left=`${50+x*50}%`;stick.style.top=`${50+y*50}%`;}
 function resetStick(){joy.x=0;joy.y=0;joy.pointer=null;stick.style.left="50%";stick.style.top="50%";}
 joystick.addEventListener("pointerdown",e=>{e.preventDefault();joy.pointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveStick(e)});
@@ -98,13 +99,13 @@ joystick.addEventListener("pointerup",e=>{if(joy.pointer===e.pointerId)resetStic
 joystick.addEventListener("pointercancel",resetStick);
 joystick.addEventListener("lostpointercapture",resetStick);
 document.querySelector('#play').addEventListener('click',()=>{started=true;document.querySelector('#start').style.display='none';});
-const clock=new THREE.Clock();let walkTime=0;
+const clock=new THREE.Clock();let walkTime=0,stamina=100;
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
-  const moving=forward!==0||side!==0;const running=keys.shift;
+  const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-32*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
   if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=running?7.2:4.2;
    const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;
