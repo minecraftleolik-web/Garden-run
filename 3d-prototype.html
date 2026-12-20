@@ -86,9 +86,9 @@ const infectedFace=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),mat(0x9b75
 for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mat(0x21142b));e.position.set(x,1.62,.5);infected.add(e);}
 infected.position.set(-14,0,14);
 const infectedHome=new THREE.Vector3(-14,0,14);
-let infectedAggro=false,patrolAngle=0,searchTimer=0;
+let infectedAggro=false,patrolAngle=0,searchTimer=0;const patrolTarget=new THREE.Vector3(-11.8,0,14);
 let chasePath=[],pathTimer=0,pathIndex=0;
-const INFECTED_SPEED=4.6;
+const INFECTED_SPEED=4.1;
 function findPath(sx,sz,tx,tz){
  const cell=0.75, key=(x,z)=>x+','+z;
  const toCell=v=>Math.round(v/cell);
@@ -178,24 +178,25 @@ function animate(){
    if(dir.lengthSq()>.01){dir.normalize();const step=INFECTED_SPEED*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
-    infected.rotation.y=Math.atan2(dir.x,dir.z);
-   }
-  }else{
-   const homeTarget=infectedHome;
-   const toHome=new THREE.Vector3(homeTarget.x-infected.position.x,0,homeTarget.z-infected.position.z);
-   if(toHome.length()>.35){
-    toHome.normalize();const nx=infected.position.x+toHome.x*1.3*dt,nz=infected.position.z+toHome.z*1.3*dt;
+    i  }else{
+   const toHome=new THREE.Vector3(infectedHome.x-infected.position.x,0,infectedHome.z-infected.position.z);
+   if(toHome.length()>.45){
+    toHome.normalize();const step=.9*dt,nx=infected.position.x+toHome.x*step,nz=infected.position.z+toHome.z*step;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
     infected.rotation.y=Math.atan2(toHome.x,toHome.z);
    }else{
-    patrolAngle+=dt*.55;
-    const px=infectedHome.x+Math.cos(patrolAngle)*2.2,pz=infectedHome.z+Math.sin(patrolAngle)*2.2;
-    const dir=new THREE.Vector3(px-infected.position.x,0,pz-infected.position.z);
-    if(dir.length()>.12){dir.normalize();const nx=infected.position.x+dir.x*1.3*dt,nz=infected.position.z+dir.z*1.3*dt;
+    const dir=new THREE.Vector3(patrolTarget.x-infected.position.x,0,patrolTarget.z-infected.position.z);
+    if(dir.length()<.4){
+     patrolAngle+=Math.PI/2;
+     patrolTarget.set(infectedHome.x+Math.cos(patrolAngle)*2.2,0,infectedHome.z+Math.sin(patrolAngle)*2.2);
+    }else{
+     dir.normalize();const step=.9*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
      if(!collides(nx,infected.position.z))infected.position.x=nx;
      if(!collides(infected.position.x,nz))infected.position.z=nz;
      infected.rotation.y=Math.atan2(dir.x,dir.z);
+    }
+   }ed.rotation.y=Math.atan2(dir.x,dir.z);
     }
    }
   }
