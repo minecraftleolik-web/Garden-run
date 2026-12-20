@@ -13,9 +13,9 @@
   #panel{max-width:340px;margin:20px;padding:24px;border-radius:22px;background:#234c37ee;box-shadow:0 8px 30px #173c2c66}
   #panel h1{margin:0 0 8px;font-size:30px}#panel p{line-height:1.45}
   button{border:0;border-radius:14px;padding:13px 22px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold}
-  #touch{position:fixed;right:18px;bottom:18px;display:none;gap:10px}
-  #touch button{width:58px;height:58px;padding:0;border-radius:50%;background:#214b36cc;color:white;font-size:23px;touch-action:none}
-  @media(pointer:coarse){#touch{display:flex}#help{bottom:88px;font-size:11px}}
+  #joystick{position:fixed;left:24px;bottom:24px;width:142px;height:142px;border:3px solid #ffffff99;border-radius:50%;background:#183c2c55;display:none;touch-action:none;user-select:none}
+  #stick{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border:2px solid #ffffffcc;border-radius:50%;background:#f4d66ddd;box-shadow:0 3px 10px #173c2c66;pointer-events:none}
+  @media(pointer:coarse){#joystick{display:block}#help{bottom:18px;left:auto;right:12px;transform:none;white-space:normal;max-width:180px;font-size:11px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
@@ -25,7 +25,7 @@
 <canvas id="game"></canvas>
 <div id="hud">🌿 Garden Run · 3D тест<br><span id="status">Нажми «Играть»</span></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
-<div id="touch"><button id="left">◀</button><button id="forward">▲</button><button id="back">▼</button><button id="right">▶</button></div>
+<div id="joystick"><div id="stick"></div></div>
 <div id="start"><div id="panel"><h1>Garden Run</h1><p>Первый 3D-прототип: небольшой садовый лабиринт и камера от третьего лица.</p><button id="play">Играть</button></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -88,15 +88,22 @@ canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clie
 canvas.addEventListener('pointerup',()=>drag=false);
 canvas.addEventListener('pointercancel',()=>drag=false);
 canvas.addEventListener('pointermove',e=>{if(!drag||!started)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.75);});
-const touchKeys={left:false,right:false,forward:false,back:false};
-for(const name of Object.keys(touchKeys)){const b=document.querySelector('#'+name);b.addEventListener('pointerdown',e=>{e.preventDefault();touchKeys[name]=true;b.setPointerCapture(e.pointerId)});b.addEventListener('pointerup',()=>touchKeys[name]=false);b.addEventListener('pointercancel',()=>touchKeys[name]=false);b.addEventListener('lostpointercapture',()=>touchKeys[name]=false);}
+const joystick=document.querySelector("#joystick"),stick=document.querySelector("#stick");
+const joy={x:0,y:0,pointer:null};
+function moveStick(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/((r.width-58)/2),y=(e.clientY-cy)/((r.height-58)/2);const len=Math.hypot(x,y);if(len>1){x/=len;y/=len;}joy.x=x;joy.y=y;stick.style.left=`${50+x*50}%`;stick.style.top=`${50+y*50}%`;}
+function resetStick(){joy.x=0;joy.y=0;joy.pointer=null;stick.style.left="50%";stick.style.top="50%";}
+joystick.addEventListener("pointerdown",e=>{e.preventDefault();joy.pointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveStick(e)});
+joystick.addEventListener("pointermove",e=>{if(joy.pointer===e.pointerId)moveStick(e)});
+joystick.addEventListener("pointerup",e=>{if(joy.pointer===e.pointerId)resetStick()});
+joystick.addEventListener("pointercancel",resetStick);
+joystick.addEventListener("lostpointercapture",resetStick);
 document.querySelector('#play').addEventListener('click',()=>{started=true;document.querySelector('#start').style.display='none';});
 const clock=new THREE.Clock();let walkTime=0;
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(started){
-  let forward=(keys.w||keys.arrowup||touchKeys.forward?1:0)-(keys.s||keys.arrowdown||touchKeys.back?1:0);
-  let side=(keys.d||keys.arrowright||touchKeys.right?1:0)-(keys.a||keys.arrowleft||touchKeys.left?1:0);
+  let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
+  let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;const running=keys.shift;
   if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=running?7.2:4.2;
    const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
