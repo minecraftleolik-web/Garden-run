@@ -86,8 +86,19 @@ const infectedFace=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),mat(0x9b75
 for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mat(0x21142b));e.position.set(x,1.62,.5);infected.add(e);}
 infected.position.set(-14,0,14);
 const infectedHome=new THREE.Vector3(-14,0,14);
-let infectedAggro=false,patrolAngle=0;
+let infectedAggro=false,patrolAngle=0,searchTimer=0;
 const eyeIndicator=document.querySelector("#eye");
+function hasLineOfSight(){
+ const ax=player.position.x,az=player.position.z,bx=infected.position.x,bz=infected.position.z;
+ for(const o of obstacles){
+  const steps=18;
+  for(let i=1;i<steps;i++){
+   const t=i/steps,x=ax+(bx-ax)*t,z=az+(bz-az)*t;
+   if(x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)return false;
+  }
+ }
+ return true;
+}
 const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ);
 let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;
 const keys={};
@@ -113,31 +124,45 @@ function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(started){
   const distance=infected.position.distanceTo(player.position);
-  if(infectedAggro){if(distance>15)infectedAggro=false;}else if(distance<11)infectedAggro=true;
+  const visible=distance<10&&hasLineOfSight();
+  if(visible){infectedAggro=true;searchTimer=4;}
+  else if(infectedAggro){
+   searchTimer-=dt;
+   if(distance>14||searchTimer<=0)infectedAggro=false;
+  }
   eyeIndicator.style.display=infectedAggro?"block":"none";
   if(infectedAggro){
    const dir=new THREE.Vector3(player.position.x-infected.position.x,0,player.position.z-infected.position.z);
-   if(dir.lengthSq()>.01){dir.normalize();const nx=infected.position.x+dir.x*2.8*dt,nz=infected.position.z+dir.z*2.8*dt;
+   if(dir.lengthSq()>.01){dir.normalize();const nx=infected.position.x+dir.x*5.4*dt,nz=infected.position.z+dir.z*5.4*dt;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
     infected.rotation.y=Math.atan2(dir.x,dir.z);
    }
   }else{
-   patrolAngle+=dt*.55;
-   const px=infectedHome.x+Math.cos(patrolAngle)*2.2,pz=infectedHome.z+Math.sin(patrolAngle)*2.2;
-   const dir=new THREE.Vector3(px-infected.position.x,0,pz-infected.position.z);
-   if(dir.length()>.12){dir.normalize();const nx=infected.position.x+dir.x*1.3*dt,nz=infected.position.z+dir.z*1.3*dt;
+   const homeTarget=infectedHome;
+   const toHome=new THREE.Vector3(homeTarget.x-infected.position.x,0,homeTarget.z-infected.position.z);
+   if(toHome.length()>.35){
+    toHome.normalize();const nx=infected.position.x+toHome.x*1.3*dt,nz=infected.position.z+toHome.z*1.3*dt;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
-    infected.rotation.y=Math.atan2(dir.x,dir.z);
+    infected.rotation.y=Math.atan2(toHome.x,toHome.z);
+   }else{
+    patrolAngle+=dt*.55;
+    const px=infectedHome.x+Math.cos(patrolAngle)*2.2,pz=infectedHome.z+Math.sin(patrolAngle)*2.2;
+    const dir=new THREE.Vector3(px-infected.position.x,0,pz-infected.position.z);
+    if(dir.length()>.12){dir.normalize();const nx=infected.position.x+dir.x*1.3*dt,nz=infected.position.z+dir.z*1.3*dt;
+     if(!collides(nx,infected.position.z))infected.position.x=nx;
+     if(!collides(infected.position.x,nz))infected.position.z=nz;
+     infected.rotation.y=Math.atan2(dir.x,dir.z);
+    }
    }
   }
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-32*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
   if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=running?7.2:4.2;
-   const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
-   const dz=(Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed*dt;
+   const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
+   const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    if(!collides(player.position.x+dx,player.position.z))player.position.x+=dx;
    if(!collides(player.position.x,player.position.z+dz))player.position.z+=dz;
    player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=1.05+Math.abs(Math.sin(walkTime))*.08;
