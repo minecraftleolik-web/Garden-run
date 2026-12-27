@@ -146,17 +146,17 @@ const notebooks=[];const leafPickups=[];const itemPickups=[];let leaves=Math.max
 let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),sprouts=Math.max(0,Number(localStorage.getItem("gardenRunSprouts")||0)),research=Math.max(0,Number(localStorage.getItem("gardenRunResearch")||0)),researchEncounterAwarded=false;
 let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
 const characterCatalog=[
- {id:"Danny",name:"Дэнни",cost:0,color:0x62bd62,face:0x82d879,description:"Стартовый · все основные характеристики 3★ · пассивно +1 сердце"},
- {id:"Rebekka",name:"Ребекка",cost:500,color:0xe98bb7,face:0xf5b6d2,description:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★"},
- {id:"Bob",name:"Боб",cost:250,color:0xd9a45e,face:0xf0c27e,description:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★"},
- {id:"Chiki",name:"Чики",cost:500,color:0xf0c85c,face:0xffe6a0,description:"Цветочная птичка · Работа 2★ · Навык 3★ · Стамина 4★ · Скорость 4★"},
- {id:"Starri",name:"Старри",trainingOnly:true,color:0x6d83d9,face:0xb8c9ff,description:"Звёздный персонаж · Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★"},
- {id:"Landy",name:"Лэнди",trainingOnly:true,color:0x8dbb75,face:0xd5e9a5,description:"Ландыш · Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★"},
- {id:"Daisy",name:"Дайс",trainingOnly:true,color:0xe8c84f,face:0xffe99a,description:"Живой кубик Рубика · все характеристики 1★"},
- {id:"Sky",name:"Скай",trainingOnly:true,color:0x9acde8,face:0xd8f3ff,description:"Облачный персонаж · Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★"},
- {id:"Sweetie",name:"Свитти",trainingOnly:true,color:0xe98cae,face:0xffc5d8,description:"Конфетная девочка · Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★"},
- {id:"Philly",name:"Филли",trainingOnly:true,color:0x62b95b,face:0xa3e58b,description:"Зелёный мальчик из пластиковой пары"},
- {id:"Zlati",name:"Злати",trainingOnly:true,color:0x9c75d2,face:0xd3b5f2,description:"Фиолетовая девочка · 4 HP · разделяется на ноги и туловище"}
+ {id:"Danny",name:"Дэнни",cost:0,shop:"cones",color:0x62bd62,face:0x82d879,description:"Стартовый · все основные характеристики 3★ · пассивно +1 сердце"},
+ {id:"Rebekka",name:"Ребекка",cost:500,shop:"cones",color:0xe98bb7,face:0xf5b6d2,description:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★"},
+ {id:"Bob",name:"Боб",cost:250,shop:"cones",color:0xd9a45e,face:0xf0c27e,description:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★"},
+ {id:"Chiki",name:"Чики",cost:500,shop:"cones",color:0xf0c85c,face:0xffe6a0,description:"Цветочная птичка · Работа 2★ · Навык 3★ · Стамина 4★ · Скорость 4★"},
+ {id:"Starri",name:"Старри",shop:"sprouts",color:0x6d83d9,face:0xb8c9ff,description:"Звёздный персонаж · Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★"},
+ {id:"Landy",name:"Лэнди",cost:750,shop:"cones",color:0x8dbb75,face:0xd5e9a5,description:"Ландыш · Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★"},
+ {id:"Daisy",name:"Дайс",shop:"sprouts",color:0xe8c84f,face:0xffe99a,description:"Живой кубик Рубика · все характеристики 1★"},
+ {id:"Sky",name:"Скай",shop:"sprouts",color:0x9acde8,face:0xd8f3ff,description:"Облачный персонаж · Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★"},
+ {id:"Sweetie",name:"Свитти",shop:"sprouts",color:0xe98cae,face:0xffc5d8,description:"Конфетная девочка · Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★"},
+ {id:"Philly",name:"Филли",shop:"sprouts",color:0x62b95b,face:0xa3e58b,description:"Зелёный мальчик из пластиковой пары"},
+ {id:"Zlati",name:"Злати",shop:"sprouts",color:0x9c75d2,face:0xd3b5f2,description:"Фиолетовая девочка · 4 HP · разделяется на ноги и туловище"}
 ];
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));localStorage.setItem("gardenRunLeaves",String(leaves));}
 function updateInventory(){document.querySelector("#leafCount").textContent="🍃 "+leaves+" листьев";document.querySelectorAll(".invSlot").forEach((b,i)=>{const item=inventory[i];b.textContent=item?itemDefinitions[item].icon+" "+itemDefinitions[item].name:"＋ Пусто";b.disabled=!item;});}
@@ -214,18 +214,19 @@ function setShopTab(tab){activeShopTab=tab;document.querySelector("#shopItems").
 document.querySelectorAll("#shopTabs button").forEach(b=>b.addEventListener("click",()=>setShopTab(b.dataset.tab)));
 document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones<10){document.querySelector("#exchangeMessage").textContent="Не хватает шишек: нужно 10.";return;}cones-=10;sprouts+=1;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −10 🌰, +1 🌱."});
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
-const sproutCharacterPrices={Danny:0,Rebekka:50,Bob:25,Chiki:50,Starri:100,Landy:75,Daisy:50,Sky:100,Sweetie:100,Philly:100,Zlati:100};
+const sproutCharacterPrices={Starri:100,Daisy:50,Sky:100,Sweetie:100,Philly:100,Zlati:100};
 function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
- const researchRequired=character.id==="Daisy"?50:75;
- const requirementsMet=isSproutShop?(character.id==="Danny"||research>=researchRequired):(character.id!=="Chiki"||(localStorage.getItem("gardenRunOwned_Bob")==="1"&&research>=25));
+ const researchRequired=75;
+ const requirementsMet=isSproutShop?(research>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&research>=25):(character.id!=="Landy"||research>=25));
  const selected=selectedCharacter===character.id;
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
- if(isSproutShop&&!requirementsMet&&character.id!=="Danny")desc.textContent+=" · Нужно исследование "+researchRequired+"% ("+Math.floor(research)+"/"+researchRequired+"%)";
+ if(isSproutShop&&!requirementsMet)desc.textContent+=" · Нужно 75% исследования каждого заражённого.";
  if(!isSproutShop&&character.id==="Chiki"&&!requirementsMet)desc.textContent+=" · Сначала купи Боба и найди 25% исследования.";
+ if(!isSproutShop&&character.id==="Landy"&&!requirementsMet)desc.textContent+=" · Нужно 25% исследования.";
  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  const buy=document.createElement("button");
  buy.textContent=owned?(selected?"Выбран":"Выбрать"):"Купить · "+price+" "+(isSproutShop?"🌱":"🌰");
@@ -241,9 +242,9 @@ function makeShopCharacterCard(character,currency){
 function renderShop(){
  setShopTab(activeShopTab);document.querySelector("#shopWallet").textContent="🌰 Шишки: "+cones+" · 🌱 Ростки: "+sprouts;
  const coneHost=document.querySelector("#shopItems");coneHost.innerHTML="";
- characterCatalog.filter(c=>!c.trainingOnly||c.id==="Danny").filter(c=>c.id!=="Daisy").forEach(c=>coneHost.append(makeShopCharacterCard(c,"cones")));
+ characterCatalog.filter(c=>c.shop==="cones").forEach(c=>coneHost.append(makeShopCharacterCard(c,"cones")));
  const sproutHost=document.querySelector("#shopSproutCharacters");sproutHost.innerHTML="";
- const dice=characterCatalog.find(c=>c.id==="Daisy");if(dice)sproutHost.append(makeShopCharacterCard(dice,"sprouts"));
+ characterCatalog.filter(c=>c.shop==="sprouts").forEach(c=>sproutHost.append(makeShopCharacterCard(c,"sprouts"));
 }
 
 const bookCover=mat(0x4c72a0),bookPages=mat(0xf2e5bd);
