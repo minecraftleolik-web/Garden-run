@@ -19,6 +19,9 @@
   #taskModal{position:fixed;inset:0;display:none;place-items:center;background:#10291dbb;z-index:10;color:white;text-align:center}
   #taskCard{width:min(360px,calc(100% - 32px));padding:22px;border:2px solid #ffffffaa;border-radius:22px;background:#234c37f5;box-shadow:0 12px 40px #10291d88}
   #taskCard h2{margin:0 0 8px}#rootProgress{font-size:22px;margin:12px}#cutBtn{background:#f4d66d}#closeTask{display:block;margin:10px auto 0;background:#d7e8d5;color:#294532;font-size:14px}
+  #miniArea{margin:12px 0;min-height:54px}#timingTrack{height:22px;border-radius:12px;background:linear-gradient(90deg,#d86b63 0 38%,#72c77a 38% 58%,#d86b63 58%);position:relative;margin:16px 0}
+  #timingMarker{position:absolute;top:-5px;width:7px;height:32px;border-radius:5px;background:#243c2b;left:0}
+  #wireGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wireGrid button{padding:10px 6px;font-size:13px;color:white}#wireGrid button:disabled{opacity:.35}#miniHint{font-size:13px;min-height:18px}
   #notice{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#fff2b8;color:#4a3920;font-weight:bold;display:none;z-index:6;text-align:center}
   #endModal{position:fixed;inset:0;display:none;place-items:center;background:#10291ddd;z-index:20;color:white;text-align:center}
   #endCard{width:min(350px,calc(100% - 32px));padding:24px;border-radius:22px;background:#234c37;border:2px solid #ffffffaa}#endCard h2{margin-top:0}
@@ -35,7 +38,7 @@
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
-<div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
+<div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
 <div id="start"><div id="panel"><h1>Garden Run</h1><p>Исследуй садовый лабиринт, чини заросшие щитки и собирай блокноты. Но остерегайся заражённого!</p><button id="play">Играть</button></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -136,6 +139,7 @@ function collectNotebook(item){
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
 const panelWood=mat(0x765034),panelDark=mat(0x253c32),rootMat=mat(0x8c633e),vineMat=mat(0x3c9b50);
+const taskKinds=["vines","timing","wires"];
 function makeTaskPanel(x,z){
  const group=new THREE.Group();
  const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.15,1.35,8),panelWood);post.position.y=.68;post.castShadow=true;group.add(post);
@@ -152,7 +156,7 @@ function makeTaskPanel(x,z){
   vine.userData.root=true;vine.castShadow=true;group.add(vine);
  }
  group.position.set(x,0,z);scene.add(group);
- taskPanels.push({group,x,z,done:false,roots:5});
+ taskPanels.push({group,x,z,done:false,roots:5,type:taskKinds[taskPanels.length%3]});
 }
 const PARK_NUMBER=1;
 function tasksForPark(park){
@@ -174,23 +178,82 @@ function openTask(task){
  if(task==="garage"){collectGarageKey();return;}
  if(!task||task.done||activeTask)return;
  activeTask=task;taskModal.style.display="grid";interactButton.style.display="none";
- document.querySelector("#cutBtn").disabled=false;
- rootProgress.textContent="Осталось зарослей: "+task.roots;
+ const mini=document.querySelector("#miniArea"),cut=document.querySelector("#cutBtn");
+ cut.style.display=task.type==="vines"?"block":"none";cut.disabled=false;
+ if(task.type==="vines"){
+  document.querySelector("#taskCard h2").textContent="Заросший щиток";
+  document.querySelector("#taskCard p").textContent="Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!";
+  rootProgress.textContent="Осталось зарослей: "+task.roots;mini.innerHTML="";
+ }else if(task.type==="timing"){
+  document.querySelector("#taskCard h2").textContent="Стабилизация напряжения";
+  document.querySelector("#taskCard p").textContent="Останови бегунок в зелёной зоне три раза.";
+  task.hits=0;timingPhase=0;
+  rootProgress.textContent="Попадания: 0/3";
+  mini.innerHTML='<div id="timingTrack"><div id="timingMarker"></div></div><div id="miniHint">Нажми, когда бегунок будет в зелёной зоне.</div><button id="timingStop">ОСТАНОВИТЬ</button>';
+  document.querySelector("#timingStop").addEventListener("click",stopTiming);
+ }else{
+  document.querySelector("#taskCard h2").textContent="Перепутанные провода";
+  document.querySelector("#taskCard p").textContent="Соедини пары проводов одинакового цвета.";
+  task.wirePairs=0;task.wireSelected=null;
+  rootProgress.textContent="Пары: 0/3";
+  mini.innerHTML='<div id="wireGrid"></div><div id="miniHint">Выбери цвет слева, затем такой же справа.</div>';
+  renderWireButtons(task);
+ }
+}
+let timingPhase=0;
+function completeTask(task){
+ task.done=true;
+ const count=taskPanels.filter(t=>t.done).length;
+ document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
+ if(count===requiredTasks)openGarageForKey();
+ document.querySelector("#status").textContent="Задание выполнено!";
+ setTimeout(()=>{taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";},650);
+}
+function stopTiming(){
+ if(!activeTask||activeTask.type!=="timing")return;
+ const phase=timingPhase%1;
+ const hit=phase>.38&&phase<.58;
+ if(hit){activeTask.hits++;document.querySelector("#miniHint").textContent="Отлично!";}else{activeTask.hits=0;document.querySelector("#miniHint").textContent="Не попал! Попробуй снова.";}
+ document.querySelector("#rootProgress").textContent="Попадания: "+activeTask.hits+"/3";
+ if(activeTask.hits>=3)completeTask(activeTask);
+}
+function renderWireButtons(task){
+ const grid=document.querySelector("#wireGrid");if(!grid)return;
+ const colors=["#e35e55","#4e9bd4","#e5bd45"];
+ grid.innerHTML="";
+ for(let side=0;side<2;side++)for(let i=0;i<3;i++){
+  const colorIndex=side===0?i:(i+1)%3;
+  const btn=document.createElement("button");btn.textContent=side===0?"ВЫХОД "+(i+1):"ВХОД "+(i+1);
+  btn.style.background=colors[colorIndex];btn.dataset.side=String(side);btn.dataset.color=String(colorIndex);
+  btn.addEventListener("click",()=>chooseWire(task,btn));grid.appendChild(btn);
+ }
+}
+function chooseWire(task,btn){
+ if(activeTask!==task||btn.disabled)return;
+ if(btn.dataset.side==="0"){
+  if(task.wireSelected)task.wireSelected.disabled=false;
+  task.wireSelected=btn;btn.disabled=true;document.querySelector("#miniHint").textContent="Теперь выбери такой же цвет справа.";return;
+ }
+ if(!task.wireSelected){document.querySelector("#miniHint").textContent="Сначала выбери провод слева.";return;}
+ if(task.wireSelected.dataset.color===btn.dataset.color){
+  task.wirePairs++;task.wireSelected.disabled=true;btn.disabled=true;
+  document.querySelector("#miniHint").textContent="Соединение верное!";
+ }else{
+  task.wireSelected.disabled=false;document.querySelector("#miniHint").textContent="Цвета не совпали. Попробуй ещё раз.";
+ }
+ task.wireSelected=null;document.querySelector("#rootProgress").textContent="Пары: "+task.wirePairs+"/3";
+ if(task.wirePairs>=3)completeTask(task);
 }
 function cutRoot(){
- if(!activeTask)return;
+ if(!activeTask||activeTask.type!=="vines")return;
  activeTask.roots--;
  const nextVine=activeTask.group.children.find(child=>child.userData.root&&child.visible);
  if(nextVine)nextVine.visible=false;
  rootProgress.textContent=activeTask.roots>0?"Осталось зарослей: "+activeTask.roots:"Щиток починен!";
  if(activeTask.roots<=0){
-  activeTask.done=true;document.querySelector("#cutBtn").disabled=true;
-  const count=taskPanels.filter(t=>t.done).length;
-  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
-  if(count===requiredTasks)openGarageForKey();
+  document.querySelector("#cutBtn").disabled=true;
   activeTask.group.children.forEach(child=>{if(child.userData.root)child.visible=false;});
-  document.querySelector("#status").textContent="Щиток починен!";
-  setTimeout(()=>{taskModal.style.display="none";activeTask=null;},850);
+  completeTask(activeTask);
  }
 }
 document.querySelector("#cutBtn").addEventListener("click",cutRoot);
@@ -347,6 +410,10 @@ function animate(){
   hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
   doorAnimation=THREE.MathUtils.damp(doorAnimation,garageDoorTarget,5,dt);garageDoor.position.y=doorAnimation;
   if(keyGroup.visible){keyGroup.rotation.y+=dt*1.6;keyGroup.position.y=.12+Math.sin(clock.elapsedTime*2.5)*.08;}
+  if(activeTask&&activeTask.type==="timing"){
+   timingPhase=(timingPhase+dt*1.05)%1;
+   const marker=document.querySelector("#timingMarker");if(marker)marker.style.left=(timingPhase*96)+"%";
+  }
   if(keyCollected){
    escapeTimer=Math.max(0,escapeTimer-dt);document.querySelector("#floorTimer").textContent="⏱ "+Math.ceil(escapeTimer);
    if(escapeTimer<=0)finishRun("Время вышло!","Не удалось добраться до автобуса за 30 секунд.");
