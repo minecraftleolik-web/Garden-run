@@ -165,6 +165,22 @@ const MAX_STAMINA=100;
 function useInventoryItem(slot){const item=inventory[slot];if(!item)return;if(item==="water"){const restored=MAX_STAMINA*.2;stamina=Math.min(MAX_STAMINA,stamina+restored);document.querySelector("#status").textContent="Вода! Восстановлено 20% максимальной выносливости.";}if(item==="fertilizer"){fertilizerSpeedTimer=4;document.querySelector("#status").textContent="Удобрение! Скорость повышена на 4 секунды.";}if(item==="sunjar"){if(hearts>=maxHearts){document.querySelector("#status").textContent="Здоровье уже полное.";return;}hearts=Math.min(maxHearts,hearts+1);updateHearts();document.querySelector("#status").textContent="Лучики солнца восстановили 1 HP!";}inventory[slot]=null;updateInventory();playGameSound("collect");}
 document.querySelectorAll(".invSlot").forEach(b=>b.addEventListener("click",()=>useInventoryItem(Number(b.dataset.slot))));
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
+const WALK_SPEED_BY_STARS={1:3.4,2:3.8,3:4.2,4:4.6,5:5.2};
+function getCharacterSpeedStars(){
+ if(selectedCharacter==="Rebekka"&&rebekkaBoostTimer>0)return 5;
+ if(selectedCharacter==="Landy"&&landySongMode===1&&abilityTimer>0)return 5;
+ if(selectedCharacter==="Danny")return 3;
+ if(selectedCharacter==="Rebekka")return 2;
+ if(selectedCharacter==="Bob"||selectedCharacter==="Chiki"||selectedCharacter==="Sweetie")return 4;
+ if(selectedCharacter==="Starri")return 2;
+ if(selectedCharacter==="Landy")return 3;
+ if(selectedCharacter==="Daisy")return 1;
+ if(selectedCharacter==="Sky")return 5;
+ if(selectedCharacter==="Philly")return phillyForm==="tailed"?4:phillyForm==="nightmare"?1:3;
+ if(selectedCharacter==="Zlati"&&zlatiSplit)return zlatiActivePart==="legs"?5:1;
+ return 3;
+}
+function getCharacterWalkSpeed(){return WALK_SPEED_BY_STARS[getCharacterSpeedStars()]||4.2;}
 const characterDetails={
  Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★ · Страх 3★ · Храбрость 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
  Rebekka:{role:"Персонаж, специализирующийся на выполнении заданий.",stats:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★ · Страх 2★ · Храбрость 5★",passive:"В мультиплеере получает +1★ к Страху, если в команде есть Филли или Злати.",active:"На 10 секунд получает Скорость 5★, а остальные основные характеристики становятся 1★. Перезарядка — 30 секунд."},
@@ -1194,7 +1210,7 @@ function animate(){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;
-  if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=selectedCharacter==="Bob"?4.6:4.2;
+  if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=getCharacterWalkSpeed();
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    let nx=player.position.x+dx,nz=player.position.z+dz;
@@ -1355,7 +1371,7 @@ function animate(){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;const zlatiStaminaFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?.65:1.6):1;if(running)stamina=Math.max(0,stamina-12*dt*zlatiStaminaFactor);else stamina=Math.min(100,stamina+20*dt*(selectedCharacter==="Zlati"&&zlatiSplit&&zlatiActivePart==="legs"?1.25:1));document.querySelector("#staminaFill").style.width=stamina+"%";
-  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const zlatiSpeedFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?1.35:.72):1;const speed=(flightTimer>0?5.2:(running?7.2:(selectedCharacter==="Bob"?4.6:4.2)))*zlatiSpeedFactor*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
+  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const baseWalkSpeed=getCharacterWalkSpeed();const speed=(flightTimer>0?5.2:(running?baseWalkSpeed+3:baseWalkSpeed))*(shieldTimer>0?1.25:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
