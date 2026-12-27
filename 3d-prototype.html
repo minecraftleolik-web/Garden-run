@@ -58,7 +58,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <canvas id="game"></canvas>
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🪙 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
-<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
+<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
 <div id="lobbyMenu"></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
@@ -141,19 +141,22 @@ for(const [x,z] of [[-21,-16],[-20,14],[20,-17],[20,15],[-9,-21],[12,21]]){
 }
 // Research notebooks: collect them to learn about the infected and earn cones.
 const notebooks=[];
-let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),research=0,researchEncounterAwarded=false;
+let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),research=Math.max(0,Number(localStorage.getItem("gardenRunResearch")||0)),researchEncounterAwarded=false;
 let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
 const characterCatalog=[
  {id:"Danny",name:"Дэнни",cost:0,color:0x62bd62,face:0x82d879,description:"Стартовый персонаж · 4 сердца"},
  {id:"Rebekka",name:"Ребекка",cost:500,color:0xe98bb7,face:0xf5b6d2,description:"Работа и проверка навыка"},
- {id:"Bob",name:"Боб",cost:250,color:0xd9a45e,face:0xf0c27e,description:"Быстрый персонаж"}
+ {id:"Bob",name:"Боб",cost:250,color:0xd9a45e,face:0xf0c27e,description:"Быстрый персонаж"},
+ {id:"Chiki",name:"Чики",cost:500,color:0xf0c85c,face:0xffe6a0,description:"Цветочная птичка · Работа 2 · Скилл 3 · Стамина 4 · Скорость 4 · Страх 4 · Храбрость 2"}
 ];
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));}
+function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
 function renderShop(){
  document.querySelector("#shopWallet").textContent="🪙 Шишки: "+cones;
  const host=document.querySelector("#shopItems");host.innerHTML="";
  characterCatalog.forEach(character=>{
   const owned=character.cost===0||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
+  const requirementsMet=character.id!=="Chiki"||(localStorage.getItem("gardenRunOwned_Bob")==="1"&&research>=25);
   const selected=selectedCharacter===character.id;
   const item=document.createElement("div");
   item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12";
@@ -161,9 +164,10 @@ function renderShop(){
   const desc=document.createElement("div");desc.textContent=character.description;
   const button=document.createElement("button");
   button.textContent=selected?"Выбран":owned?"Выбрать":"Купить · "+character.cost+" 🪙";
-  button.disabled=selected||(!owned&&cones<character.cost);
+  button.disabled=selected||(!owned&&(cones<character.cost||!requirementsMet));
+  if(character.id==="Chiki"&&!owned)desc.textContent+=" · "+(localStorage.getItem("gardenRunOwned_Bob")==="1"?"Исследование: "+Math.floor(research)+"/25%":"Сначала купи Боба");
   button.addEventListener("click",()=>{
-   if(!owned){cones-=character.cost;localStorage.setItem("gardenRunOwned_"+character.id,"1");saveWallet();}
+   if(!owned){if(!requirementsMet)return;cones-=character.cost;localStorage.setItem("gardenRunOwned_"+character.id,"1");saveWallet();}
    selectedCharacter=character.id;localStorage.setItem("gardenRunCharacter",selectedCharacter);
    applyCharacterAppearance();renderShop();
    document.querySelector("#shopMessage").textContent="Выбран персонаж: "+character.name;
@@ -188,7 +192,7 @@ function playGameSound(kind){
   if(!AudioCtx)return;
   if(!gameAudio)gameAudio=new AudioCtx();
   if(gameAudio.state==="suspended")gameAudio.resume();
-  const patterns={collect:[880,1175],task:[523,659,784],key:[392,587,784],win:[523,659,784,1047]};
+  const patterns={collect:[880,1175],task:[523,659,784],key:[392,587,784],win:[523,659,784,1047],flight:[660,880,1175],alert:[220,180]};
   const notes=patterns[kind]||[660],now=gameAudio.currentTime;
   notes.forEach((frequency,index)=>{
    const oscillator=gameAudio.createOscillator(),gain=gameAudio.createGain();
@@ -207,7 +211,7 @@ function updateCollectibles(){
 }
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
- cones+=3;research=Math.min(100,research+1);updateCollectibles();playGameSound("collect");
+ cones+=3;research=Math.min(100,research+1);localStorage.setItem("gardenRunResearch",String(research));updateCollectibles();playGameSound("collect");renderShopIfOpen();
  document.querySelector("#status").textContent="Блокнот найден! +1% исследования, +3 шишки";
 }
  // Three interactive electrical panels, overgrown with roots and vines.
@@ -304,6 +308,12 @@ taskSpots.slice(0,requiredTasks).forEach(p=>makeTaskPanel(...p));
 let activeTask=null,nearbyTask=null;
 const taskModal=document.querySelector("#taskModal"),rootProgress=document.querySelector("#rootProgress");
 const interactButton=document.querySelector("#interact");
+function closeActiveTask(reason){
+ if(!activeTask)return;
+ taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";
+ if(reason)document.querySelector("#status").textContent=reason;
+}
+document.querySelector("#closeTask").addEventListener("click",()=>closeActiveTask("Задание закрыто."));
 function openTask(task){
  if(task==="garage"){collectGarageKey();return;}
  if(!task||task.done||activeTask)return;
@@ -459,6 +469,13 @@ function applyCharacterAppearance(){
    const ear=new THREE.Mesh(new THREE.ConeGeometry(.15,.42,8),earMat);
    ear.position.set(side*.29,1.92,.1);ear.rotation.z=side*-.22;characterAccessory.add(ear);
   }
+ }else if(character.id==="Chiki"){
+  const wingMat=mat(0x67b85d),featherMat=mat(0xffd66e);
+  for(const side of [-1,1]){
+   const wing=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),wingMat);wing.scale.set(.55,1.35,.35);wing.position.set(side*.48,1.15,.02);wing.rotation.z=side*-.35;characterAccessory.add(wing);
+   const feather=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),featherMat);feather.scale.set(.8,1.35,.35);feather.position.set(side*.52,1.42,.12);characterAccessory.add(feather);
+  }
+  const crest=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),mat(0x75b95b));crest.scale.set(.65,1.4,.4);crest.position.set(0,2.02,.08);characterAccessory.add(crest);
  }else{
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x9be36f));
   leaf.scale.set(.55,1.2,.35);leaf.position.set(0,1.98,.12);characterAccessory.add(leaf);
@@ -700,9 +717,14 @@ function updateLobbyInteraction(){
  else if(gateDistance<3.2){lobbyAction="gate";interactButton.textContent="🌿 ВОЙТИ В ПАРК";}
  interactButton.style.display=lobbyAction?"block":"none";
 }
-const clock=new THREE.Clock();let walkTime=0,stamina=100;
+const clock=new THREE.Clock();let walkTime=0,stamina=100,flightTimer=0,flightCooldown=0;
+const abilityButton=document.querySelector("#abilityButton");
+function activateCharacterAbility(){if(selectedCharacter!=="Chiki"||!started||flightTimer>0||flightCooldown>0||gameOver)return;flightTimer=5;flightCooldown=50;playGameSound("flight");document.querySelector("#status").textContent="Чики взлетела! Перелетай через стены!";}
+abilityButton.addEventListener("click",activateCharacterAbility);
+function updateAbilityButton(){const show=selectedCharacter==="Chiki"&&started;abilityButton.style.display=show?"block":"none";abilityButton.disabled=flightTimer>0||flightCooldown>0;abilityButton.textContent=flightTimer>0?"ПОЛЁТ "+flightTimer.toFixed(1)+"с":flightCooldown>0?"ОТКАТ "+Math.ceil(flightCooldown)+"с":"ВЗЛЕТЕТЬ";}
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);updateAbilityButton();player.position.y=flightTimer>0?.9+Math.sin(performance.now()*.012)*.12:0;
  if(!started&&lobby.visible){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
@@ -770,7 +792,7 @@ function animate(){
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight;
   if(garageRush){infectedAggro=true;searchTimer=999;}
-  else if(visible&&infectedStun<=0){infectedAggro=true;searchTimer=4;if(!researchEncounterAwarded){research=Math.min(100,research+5);researchEncounterAwarded=true;updateCollectibles();}}
+  else if(visible&&infectedStun<=0){infectedAggro=true;searchTimer=4;if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){research=Math.min(100,research+5);localStorage.setItem("gardenRunResearch",String(research));researchEncounterAwarded=true;updateCollectibles();renderShopIfOpen();}}
   else if(infectedAggro){
    // Hiding behind an obstacle makes the infected lose the player faster.
    if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
@@ -811,6 +833,7 @@ function animate(){
    else if(enemyDistance<8){enemy.aggro=true;enemy.search=3;}
    else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
    const chasing=enemy.aggro&&!garageRush;
+   if(chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
    if(!chasing&&!garageRush){
     enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);
     if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){
@@ -867,8 +890,8 @@ function animate(){
   if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(running?7.2:4.2)*(shieldTimer>0?1.25:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
-   if(!playerCollides(player.position.x+dx,player.position.z))player.position.x+=dx;
-   if(!playerCollides(player.position.x,player.position.z+dz))player.position.z+=dz;
+   if(flightTimer>0||!playerCollides(player.position.x+dx,player.position.z))player.position.x+=dx;
+   if(flightTimer>0||!playerCollides(player.position.x,player.position.z+dz))player.position.z+=dz;
    player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=1.05+Math.abs(Math.sin(walkTime))*.08;
   }else body.position.y=1.05;
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4,player.position.z+Math.cos(yaw)*-7);
