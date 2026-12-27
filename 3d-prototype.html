@@ -9,7 +9,7 @@
   #game{display:block;width:100%;height:100%;touch-action:none}
   #hud{position:fixed;right:14px;top:12px;width:210px;padding:10px 12px;border:2px solid #ffffffaa;border-radius:16px;background:#183c2c99;color:#fff;text-shadow:0 2px 4px #31583a;font-weight:bold;font-size:16px;pointer-events:none;text-align:center}#hearts{font-size:25px;letter-spacing:5px}#zlatiHpPanel{display:none;margin:5px 0;padding:6px;border-radius:10px;background:#10291d99;font-size:12px;letter-spacing:0;text-align:left}#zlatiHpPanel .partHp{margin:3px 0}#zlatiHpPanel .hpTrack{height:9px;border:1px solid #fff;border-radius:8px;overflow:hidden;background:#583b52}#zlatiHpPanel .hpFill{height:100%;background:#c59ae9;width:100%;transition:width .12s}#staminaTrack{height:13px;border:2px solid #fff;border-radius:9px;overflow:hidden;margin:5px 0 7px;background:#263d30}#staminaFill{height:100%;width:100%;background:#e8d75c;transition:width .08s}#taskCount{font-size:15px}
   #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:14px;background:#183c2dcc;color:white;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
-  #lobbyMenu{display:none}
+  #loadingScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#8bcf91 0,#356b4b 52%,#173b2c 100%);color:#fff;text-align:center;padding:24px;opacity:1;transition:opacity .45s ease}#loadingScreen.fade{opacity:0;pointer-events:none}#loadingCard{width:min(440px,100%);padding:30px 24px;border:2px solid #e8f3c4;border-radius:28px;background:#183c2cdd;box-shadow:0 18px 60px #10291d99}#loadingFlower{font-size:58px;display:inline-block;animation:loadingBloom 1.4s ease-in-out infinite}#loadingTitle{font-size:clamp(28px,7vw,42px);font-weight:900;letter-spacing:1px;margin:8px 0}#loadingSubtitle{color:#d9edc9;min-height:24px;font-size:14px}#loadingTrack{height:15px;margin:22px 0 10px;border:2px solid #dceab7;border-radius:20px;overflow:hidden;background:#294a36}#loadingFill{height:100%;width:0;background:linear-gradient(90deg,#f3d66c,#a8d87a,#e6e9a1);border-radius:20px;transition:width .12s linear}#loadingPercent{font-weight:bold;font-variant-numeric:tabular-nums;color:#f5e49a}@keyframes loadingBloom{0%,100%{transform:rotate(-12deg) scale(.92)}50%{transform:rotate(12deg) scale(1.12)}}#lobbyMenu{display:none}
   #panel{max-width:340px;margin:20px;padding:24px;border-radius:22px;background:#234c37ee;box-shadow:0 8px 30px #173c2c66}
   #panel h1{margin:0 0 8px;font-size:30px}#panel p{line-height:1.45}
   button{border:0;border-radius:14px;padding:15px 24px;min-height:52px;min-width:52px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold;cursor:pointer;position:relative;touch-action:manipulation;pointer-events:auto}button::before{content:"";position:absolute;inset:-9px;pointer-events:none}button:active{filter:brightness(.92);transform:scale(.98)}
@@ -61,6 +61,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 </script>
 </head>
 <body>
+<div id="loadingScreen"><div id="loadingCard"><div id="loadingFlower">🌼</div><div id="loadingTitle">GARDEN RUN</div><div id="loadingSubtitle">Просыпается сад...</div><div id="loadingTrack"><div id="loadingFill"></div></div><div id="loadingPercent">0%</div><p style="font-size:12px;color:#c9dfc4;margin:16px 0 0">Каждый лабиринт хранит свои секреты</p></div></div>
 <canvas id="game"></canvas>
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="zlatiHpPanel"><div class="partHp">🦵 Ноги: <span id="zlatiLegsText">2/2</span><div class="hpTrack"><div id="zlatiLegsFill" class="hpFill"></div></div></div><div class="partHp">🧍 Туловище и руки: <span id="zlatiTorsoText">2/2</span><div class="hpTrack"><div id="zlatiTorsoFill" class="hpFill"></div></div></div></div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🌰 0</div><div id="leafCount">🍃 0 листьев</div><div id="inventory" style="display:flex;gap:6px;margin-top:6px"><button class="invSlot" data-slot="0">＋ Пусто</button><button class="invSlot" data-slot="1">＋ Пусто</button><button class="invSlot" data-slot="2">＋ Пусто</button></div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
@@ -1180,7 +1181,7 @@ interactButton.addEventListener("click",()=>{
  else if(!started&&lobbyAction==="research"){updateResearchStand();document.querySelector("#researchModal").style.display="grid";interactButton.style.display="none";}
  else if(started){openTask(nearbyTask);}
 });
-function enterPark(isTraining=false){
+function enterParkImmediate(isTraining=false){
  trainingMode=isTraining;if(selectedCharacter==="Randoms")rollRandomStats();stamina=Math.min(stamina,getMaxStamina());randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
  lobby.remove(player);parkWorld.add(player);
  lobby.visible=false;parkWorld.visible=true;
@@ -1193,6 +1194,13 @@ function enterPark(isTraining=false){
  hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);yaw=Math.PI/2;pitch=.22;infected.position.copy(safeGardenPoint(-20,-20));extraInfected.forEach((enemy,i)=>enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20)));started=true;startBusDoorCountdown();
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
+let loadingActive=false,loadingSequence=0;
+function showGardenLoading(duration=7000,subtitle="Подготавливаем следующий этаж..."){
+ const screen=document.querySelector("#loadingScreen"),fill=document.querySelector("#loadingFill"),percent=document.querySelector("#loadingPercent"),caption=document.querySelector("#loadingSubtitle");if(!screen)return Promise.resolve();const sequence=++loadingSequence;loadingActive=true;screen.classList.remove("fade");screen.style.display="grid";caption.textContent=subtitle;fill.style.width="0%";percent.textContent="0%";
+ const tips=["Проверь характеристики персонажа перед забегом.","Не забывай собирать блокноты заражённых.","Некоторые предметы могут спасти в трудный момент.","Смотри по сторонам: заражённые могут быть рядом.","Работа и навык помогают проходить щитки быстрее."];
+ return new Promise(resolve=>{const start=performance.now();function tick(now){if(sequence!==loadingSequence){resolve();return;}const p=Math.min(1,(now-start)/duration);fill.style.width=(p*100).toFixed(0)+"%";percent.textContent=Math.floor(p*100)+"%";if(p>=1){screen.classList.add("fade");setTimeout(()=>{if(sequence===loadingSequence){screen.style.display="none";loadingActive=false;}resolve();},460);return;}if(p>.22&&p<.24)caption.textContent=tips[Math.floor(Math.random()*tips.length)];requestAnimationFrame(tick);}requestAnimationFrame(tick);});
+}
+async function enterPark(isTraining=false){if(loadingActive)return;await showGardenLoading(7000,isTraining?"Готовим тренировочную площадку...":"Готовим лабиринт и заражённых...");enterParkImmediate(isTraining);}
 function updateLobbyInteraction(){
  const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
  const researchDistance=Math.hypot(player.position.x-7,player.position.z+4);
