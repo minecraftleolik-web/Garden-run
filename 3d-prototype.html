@@ -107,6 +107,8 @@ function block(x,z,w,d,h=2.8,material=hedge){
 }
 // Perimeter and garden maze
 block(-15,-24,20,1.2);block(15,-24,20,1.2);block(0,24,50,1.2);block(-24,0,1.2,49);block(24,0,1.2,49);
+// Close the narrow perimeter gaps beside the garage; its doorway is the only opening.
+block(-3.8,-24,2.4,1.2);block(3.8,-24,2.4,1.2);
 [
  [-10,-11,1.2,12],[-4,-13,1.2,10],[3,-10,1.2,13],[10,-12,1.2,10],
  [-13,0,9,1.2],[-5,-2,8,1.2],[5,0,9,1.2],[13,1,7,1.2],
@@ -526,6 +528,12 @@ bus.position.set(14,0,14);
 // Keep the bus solid for the player and infected pathfinding; leave a narrow approach for the exit interaction.
 obstacles.push({minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28});
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
+// Solid garage shell: the back and side walls always block movement.
+obstacles.push(
+ {minX:-2.82,maxX:2.82,minZ:-22.42,maxZ:-21.78},
+ {minX:-2.86,maxX:-2.12,minZ:-22.42,maxZ:-17.58},
+ {minX:2.12,maxX:2.86,minZ:-22.42,maxZ:-17.58}
+);
 function setGarageOpen(open){garageDoorTarget=open?2.55:0;}
 function openGarageForKey(){
  if(garageOpenForKey)return;
@@ -812,9 +820,9 @@ function hasLineOfSight(){
  }
  return true;
 }
-const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ);
+const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
-const playerCollides=(x,z)=>obstacles.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12);
+const playerCollides=(x,z)=>obstacles.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
 function randomGardenPatrolPoint(){
  for(let attempt=0;attempt<36;attempt++){
