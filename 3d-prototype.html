@@ -9,7 +9,7 @@
   #game{display:block;width:100%;height:100%;touch-action:none}
   #hud{position:fixed;right:14px;top:12px;width:210px;padding:10px 12px;border:2px solid #ffffffaa;border-radius:16px;background:#183c2c99;color:#fff;text-shadow:0 2px 4px #31583a;font-weight:bold;font-size:16px;pointer-events:none;text-align:center}#hearts{font-size:25px;letter-spacing:5px}#staminaTrack{height:13px;border:2px solid #fff;border-radius:9px;overflow:hidden;margin:5px 0 7px;background:#263d30}#staminaFill{height:100%;width:100%;background:#e8d75c;transition:width .08s}#taskCount{font-size:15px}
   #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:14px;background:#183c2dcc;color:white;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
-  #start{position:fixed;inset:0;display:grid;place-items:center;background:#173c2c99;color:white;text-align:center}
+  #lobbyMenu{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#071b1dcc,#173c2c55);color:white;text-align:center;z-index:8}
   #panel{max-width:340px;margin:20px;padding:24px;border-radius:22px;background:#234c37ee;box-shadow:0 8px 30px #173c2c66}
   #panel h1{margin:0 0 8px;font-size:30px}#panel p{line-height:1.45}
   button{border:0;border-radius:14px;padding:13px 22px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold}
@@ -40,7 +40,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="start"><div id="panel"><h1>Garden Run</h1><p>Исследуй садовый лабиринт, чини заросшие щитки и собирай блокноты. Но остерегайся заражённого!</p><button id="play">Играть</button></div></div>
+<div id="lobbyMenu"><div id="panel"><h1>Garden Run</h1><p>Ночное убежище</p><p>Подготовься к забегу и отправляйся исследовать садовый лабиринт.</p><button id="play">🌿 Войти в парк</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -478,7 +478,63 @@ joystick.addEventListener("pointermove",e=>{if(joy.pointer===e.pointerId)moveSti
 joystick.addEventListener("pointerup",e=>{if(joy.pointer===e.pointerId)resetStick()});
 joystick.addEventListener("pointercancel",resetStick);
 joystick.addEventListener("lostpointercapture",resetStick);
-document.querySelector('#play').addEventListener('click',()=>{started=true;document.querySelector('#start').style.display='none';beginGarageRelease();});
+// Night lobby: the park remains hidden until the player enters through the gate.
+const parkWorld=new THREE.Group();
+for(const child of [...scene.children]){scene.remove(child);parkWorld.add(child);}
+scene.add(parkWorld);
+parkWorld.visible=false;
+const lobby=new THREE.Group();scene.add(lobby);
+const lobbyFloor=new THREE.Mesh(new THREE.CircleGeometry(15,48),mat(0x334b3b));
+lobbyFloor.rotation.x=-Math.PI/2;lobbyFloor.position.y=-.04;lobbyFloor.receiveShadow=true;lobby.add(lobbyFloor);
+const lobbyRim=new THREE.Mesh(new THREE.TorusGeometry(14.7,.22,8,64),mat(0x82936b));
+lobbyRim.rotation.x=Math.PI/2;lobbyRim.position.y=.08;lobby.add(lobbyRim);
+const lobbyWallMat=mat(0x244b39),lobbyWood=mat(0x76513a),lobbyGold=mat(0xf5d77a);
+function lobbyPillar(x,z,h=3.2){
+ const p=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,h,8),lobbyWood);p.position.set(x,h/2,z);p.castShadow=true;lobby.add(p);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),mat(0x477b4c));cap.position.set(x,h+.12,z);lobby.add(cap);
+}
+for(const x of [-13,-9,-5,5,9,13]){lobbyPillar(x,-8);lobbyPillar(x,8);}
+for(const z of [-5,0,5]){lobbyPillar(-13,z,2.4);lobbyPillar(13,z,2.4);}
+const gate=new THREE.Group();lobby.add(gate);
+for(const x of [-2.4,2.4]){
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.42,4.5,.5),lobbyWood);post.position.set(x,2.25,-8.5);post.castShadow=true;gate.add(post);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshStandardMaterial({color:0xffe6a1,emissive:0xffc45b,emissiveIntensity:1.2}));lamp.position.set(x,4.75,-8.5);gate.add(lamp);
+}
+const lintel=new THREE.Mesh(new THREE.BoxGeometry(5.2,.55,.55),lobbyWood);lintel.position.set(0,4.45,-8.5);gate.add(lintel);
+const gateGlow=new THREE.Mesh(new THREE.TorusGeometry(1.65,.09,10,40),new THREE.MeshStandardMaterial({color:0x9de6a5,emissive:0x397d4a,emissiveIntensity:.8}));gateGlow.position.set(0,2.1,-8.2);gate.add(gateGlow);
+const gateLabel=new THREE.Mesh(new THREE.BoxGeometry(3.2,.62,.16),lobbyGold);gateLabel.position.set(0,5.05,-8.5);gate.add(gateLabel);
+const potGroup=new THREE.Group();potGroup.position.set(-7,0,1);lobby.add(potGroup);
+const potMat=mat(0xb96e48),potRimMat=mat(0xd58b5e);
+const potBody=new THREE.Mesh(new THREE.CylinderGeometry(.72,.48,1.05,16,1,true),potMat);potBody.position.y=.53;potBody.castShadow=true;potGroup.add(potBody);
+const potBase=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.16,16),potMat);potBase.position.y=.08;potGroup.add(potBase);
+const potRim=new THREE.Mesh(new THREE.TorusGeometry(.68,.12,8,20),potRimMat);potRim.rotation.x=Math.PI/2;potRim.position.y=1.05;potGroup.add(potRim);
+const soil=new THREE.Mesh(new THREE.CircleGeometry(.58,16),mat(0x493326));soil.rotation.x=-Math.PI/2;soil.position.y=1.02;potGroup.add(soil);
+const traderSign=new THREE.Mesh(new THREE.BoxGeometry(2.5,.62,.12),lobbyGold);traderSign.position.set(-7,2.05,1);lobby.add(traderSign);
+const lobbyLanternMat=new THREE.MeshStandardMaterial({color:0xffdfa0,emissive:0xffc45b,emissiveIntensity:1.1});
+for(const [x,z] of [[-10,-5],[10,-5],[-10,6],[10,6],[0,10]]){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.3,8),lobbyWood);pole.position.set(x,1.15,z);lobby.add(pole);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),lobbyLanternMat);glow.position.set(x,2.42,z);lobby.add(glow);
+ const light=new THREE.PointLight(0xffd68a,1.2,8);light.position.set(x,2.5,z);lobby.add(light);
+}
+for(let i=0;i<32;i++){
+ const a=i/32*Math.PI*2,radius=11.2;
+ const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
+ const bush=new THREE.Mesh(new THREE.SphereGeometry(.55,8,7),mat(i%2?0x39764a:0x4c8b50));bush.position.set(x,.35,z);bush.scale.y=.7;lobby.add(bush);
+}
+camera.position.set(0,7,15);camera.lookAt(0,1,-1);
+document.querySelector("#hud").style.display="none";
+document.querySelector("#help").style.display="none";
+document.querySelector("#joystick").style.display="none";
+document.querySelector("#run").style.display="none";
+document.querySelector("#interact").style.display="none";
+document.querySelector("#eye").style.display="none";
+document.querySelector('#play').addEventListener('click',()=>{
+ lobby.visible=false;parkWorld.visible=true;document.querySelector('#lobbyMenu').style.display='none';
+ document.querySelector("#hud").style.display="block";
+ document.querySelector("#help").style.display="";
+ if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
+ player.position.set(0,0,14);yaw=0;pitch=.22;started=true;beginGarageRelease();
+});
 const clock=new THREE.Clock();let walkTime=0,stamina=100;
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
