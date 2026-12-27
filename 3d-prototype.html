@@ -742,6 +742,19 @@ for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8
 const infectedCrown=new THREE.Group();infectedCrown.position.set(0,1.98,.02);infected.add(infectedCrown);
 for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const thorn=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,6),mat(0x4c285f));thorn.position.set(Math.cos(a)*.3,Math.sin(a)*.18,Math.sin(a)*.18);thorn.rotation.z=-a;infectedCrown.add(thorn);}
 const infectedVine=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,6,24),mat(0x467342));infectedVine.position.y=.65;infectedVine.rotation.x=Math.PI/2;infected.add(infectedVine);
+function addInfectedLimbs(group){
+ const limbMat=mat(0x563c69),jointMat=mat(0x7650a8);
+ const rigs={arms:[],legs:[]};
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.48,1.42,0);group.add(arm);
+  const armMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,3,7),limbMat);armMesh.position.y=-.28;armMesh.castShadow=true;arm.add(armMesh);
+  const leg=new THREE.Group();leg.position.set(side*.22,.48,0);group.add(leg);
+  const legMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.43,3,7),jointMat);legMesh.position.y=-.25;legMesh.castShadow=true;leg.add(legMesh);
+  rigs.arms.push({pivot:arm,side});rigs.legs.push({pivot:leg,side});
+ }
+ group.userData.limbRig=rigs;
+}
+addInfectedLimbs(infected);
 const infectedCount=infectedForPark(PARK_NUMBER);
 const spawnOffsets=infectedCount===2?[-.48,.48]:infectedCount===3?[-.82,0,.82]:[-1.12,-.38,.38,1.12];
 const homeOffsets=infectedCount===2?[-12,12]:infectedCount===3?[-13,0,13]:[-14,-5,5,14];
@@ -750,7 +763,7 @@ infected.userData.rarity=rollInfectedRarity();
 const extraInfected=spawnOffsets.slice(1).map((offset,index)=>{
  const clone=infected.clone(true);
  clone.traverse(obj=>{if(obj.isMesh&&obj.material)obj.material=obj.material.clone();});
- clone.scale.setScalar(.92);clone.position.set(offset,0,-20);clone.userData.rarity=rollInfectedRarity();scene.add(clone);
+ clone.scale.setScalar(.92);clone.position.set(offset,0,-20);clone.userData.rarity=rollInfectedRarity();addInfectedLimbs(clone);scene.add(clone);
  return {group:clone,rarity:clone.userData.rarity,home:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolTarget:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolPause:Math.random()*1.5,path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,search:0,released:false,releaseDelay:.75*(index+1),garageRush:false,postKeyHunt:false};
 });
 function tintInfectedVariant(group,index){
@@ -783,6 +796,12 @@ function addRarityMarker(group,rarity){
 }
 addRarityMarker(infected,infected.userData.rarity);
 extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
+const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky"];
+const infectedSpeeds={Danny:2.7,Landy:2.7,Starri:2.7,Dice:2.7,Sweetie:2.7,Bob:2.85,Rebekka:2.5,Sky:3.5};
+const infectedTypeOffset=(Math.max(1,PARK_NUMBER)-1)%infectedTypes.length;
+infected.userData.characterType=infectedTypes[infectedTypeOffset];
+infected.userData.speed=infectedSpeeds[infected.userData.characterType];
+extraInfected.forEach((enemy,index)=>{enemy.characterType=infectedTypes[(infectedTypeOffset+index+1)%infectedTypes.length];enemy.speed=infectedSpeeds[enemy.characterType];enemy.group.userData.characterType=enemy.characterType;enemy.group.userData.speed=enemy.speed;});
 const allInfected=[{group:infected,rarity:infected.userData.rarity},...extraInfected];
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
@@ -836,7 +855,7 @@ function restartRun(){
 }
 document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else restartRun();});
 let chasePath=[],pathTimer=0,pathIndex=0;
-const INFECTED_SPEED=4.1;
+const INFECTED_SPEED=2.7;
 function findPath(sx,sz,tx,tz){
  const cell=0.75, key=(x,z)=>x+','+z;
  const toCell=v=>Math.round(v/cell);
@@ -1214,6 +1233,18 @@ function animate(){
   noticeEl.style.display=shieldTimer>0?"block":"none";
   if(shieldTimer>0)noticeEl.textContent="🛡 ЩИТ + СКОРОСТЬ";
   for(const note of notebooks){if(!note.taken){note.group.rotation.y+=dt*1.1;note.group.position.y=.62+Math.sin(clock.elapsedTime*2.4+note.x)*.09;}}
+  // Procedural infected animation: idle sway, patrol walk, chase run and hit recoil.
+  const animateInfected=(group,moving,running,stunned,phase)=>{
+   const rig=group.userData.limbRig;if(!rig)return;
+   const t=clock.elapsedTime*(running?13:moving?7:2.1)+phase;
+   const swing=stunned?0:Math.sin(t)*(running?.95:moving?.48:.045);
+   for(const limb of rig.arms)limb.pivot.rotation.x=stunned?-.85: swing*limb.side*(running?-.85:-.72);
+   for(const limb of rig.legs)limb.pivot.rotation.x=stunned?.35:-swing*limb.side;
+   group.rotation.x=THREE.MathUtils.damp(group.rotation.x,stunned?-.18:(running?-.1:0),7,dt);
+   group.rotation.z=THREE.MathUtils.damp(group.rotation.z,stunned?.12:Math.sin(t*.5)*(moving?.025:.012),6,dt);
+  };
+  animateInfected(infected,infectedAggro||garageRush||postKeyHunt,infectedAggro||garageRush||postKeyHunt,infectedStun>0,0);
+  for(const enemy of extraInfected)animateInfected(enemy.group,enemy.aggro||enemy.garageRush||enemy.postKeyHunt,enemy.aggro||enemy.garageRush||enemy.postKeyHunt,enemy.stun>0,enemy.home.x);
   // Subtle idle bob and a stronger forward lean while the infected are moving.
   const infectedMoving=infectedAggro||garageRush||postKeyHunt;
   infected.position.y=.035+Math.sin(clock.elapsedTime*5)*.035;
@@ -1256,7 +1287,7 @@ function animate(){
    const target=chasePath[pathIndex]||(garageRush?new THREE.Vector3(15.7,0,14.95):player.position);
    const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
    if(dir.lengthSq()>.01){
-    dir.normalize();const step=INFECTED_SPEED*dt*(starriSlowTimer>0?.55:1),nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
+    dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0?.55:1),nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
     if(!collides(nx,infected.position.z))infected.position.x=nx;
     if(!collides(infected.position.x,nz))infected.position.z=nz;
     infected.rotation.y=Math.atan2(dir.x,dir.z);
@@ -1265,7 +1296,7 @@ function animate(){
    const dir=new THREE.Vector3(patrolTarget.x-infected.position.x,0,patrolTarget.z-infected.position.z);
    if(dir.length()<.9){patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
    else if(postKeyHunt){pathTimer-=dt;if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolTarget.x,patrolTarget.z);pathIndex=0;pathTimer=.55;}while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;const target=chasePath[pathIndex]||patrolTarget;const runDir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);if(runDir.lengthSq()>.01){runDir.normalize();const step=3.25*dt,nx=infected.position.x+runDir.x*step,nz=infected.position.z+runDir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(runDir.x,runDir.z);}}
-   else{dir.normalize();const step=1.35*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
+   else{dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*.52*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
   }
   for(const enemy of extraInfected){
    enemy.stun=Math.max(0,enemy.stun-dt);
@@ -1288,7 +1319,7 @@ function animate(){
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex]||goal;
     const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
-    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(chasing||enemy.postKeyHunt)?3.25:2.1)*dt*(chasing&&starriSlowTimer>0?.55:1);
+    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.speed||2.7)*(chasing||enemy.postKeyHunt?1:.52))*dt*(chasing&&starriSlowTimer>0?.55:1);
      const nx=enemy.group.position.x+dir.x*step,nz=enemy.group.position.z+dir.z*step;
      if(!collides(nx,enemy.group.position.z))enemy.group.position.x=nx;
      if(!collides(enemy.group.position.x,nz))enemy.group.position.z=nz;
