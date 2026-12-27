@@ -61,7 +61,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="exitTraining" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:#d7e8d5;color:#294532">ВЫЙТИ ИЗ ТРЕНИРОВКИ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Выбери любого персонажа и потренируйся чинить щитки без опасности.</p><div id="trainingCharacters" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:42vh;overflow:auto;margin:12px 0"></div><p id="trainingCharacterInfo">Выбран: Дэнни</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
+<div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Выбери любого персонажа и потренируйся чинить щитки без опасности.</p><div id="trainingCharacters" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:42vh;overflow:auto;margin:12px 0"></div><p id="trainingCharacterInfo">Выбран: Дэнни</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div><div id="characterInfoModal" style="position:fixed;inset:0;display:none;place-items:center;background:#06170edb;z-index:20;color:white;text-align:center;padding:14px"><div style="width:min(440px,100%);max-height:88vh;overflow:auto;padding:20px;border-radius:20px;background:#244d3b;border:2px solid #c5dda0;text-align:left"><h2 id="characterInfoTitle" style="text-align:center;margin-top:0"></h2><p id="characterInfoRole"></p><div id="characterInfoStats" style="padding:10px;border-radius:12px;background:#ffffff12"></div><h3>🌿 Пассивная способность</h3><p id="characterInfoPassive"></p><h3>✨ Активная способность</h3><p id="characterInfoActive"></p><button id="closeCharacterInfo" style="width:100%">Назад в магазин</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -158,6 +158,29 @@ const characterCatalog=[
 ];
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));}
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
+const characterDetails={
+ Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
+ Rebekka:{role:"Персонаж, специализирующийся на выполнении заданий.",stats:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★",passive:"Пассивная способность пока не задана.",active:"На 10 секунд получает Скорость 5★, а остальные основные характеристики становятся 1★. Перезарядка — 30 секунд."},
+ Bob:{role:"Быстрый персонаж, умеющий отпугивать заражённых.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★",passive:"Пассивная способность пока не задана.",active:"Лай заставляет преследующих заражённых бежать в противоположную сторону на 2 секунды."},
+ Chiki:{role:"Цветочная птичка с крыльями-листочками.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 3★ · Страх 4★ · Храбрость 2★",passive:"Пассивная способность заражённой Чики ещё не подключена.",active:"Взлетает на 5 секунд и может пролетать сквозь препятствия. Перезарядка — 50 секунд."},
+ Starri:{role:"Звёздный мальчик, который помогает команде ориентироваться ночью.",stats:"Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★",passive:"Светится ночью и лучше видит в темноте.",active:"Создаёт звёздную зону: заражённые замедляются, а игрок ускоряется на 15 секунд. Перезарядка — 60 секунд."},
+ Landy:{role:"Персонаж-ландыш, поддерживающий команду песнями.",stats:"Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★",passive:"Пассивная способность пока не задана.",active:"Быстрая песня даёт Скорость 5★ на 5 секунд; спокойная песня даёт Работу 5★ на 7 секунд. Общая перезарядка — 30 секунд."},
+ Daisy:{role:"Персонаж-кубик Рубика, чьи характеристики связаны с цветами граней.",stats:"Все основные характеристики начинаются с 1★; цвета граней влияют на характеристики, щит и длительность оглушения.",passive:"Постоянный эффект зависит от собранной цветовой комбинации; детали ещё уточняются.",active:"Поворачивает переднюю грань кубика 3×3. Перезарядка — 45 секунд."},
+ Sky:{role:"Облачный персонаж, умеющий становиться незаметным для заражённых.",stats:"Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★. Во время превращения: Скорость 3★ · Стамина 1★ · Работа 0★ · Навык 0★.",passive:"Пассивная способность пока не задана.",active:"На 7 секунд становится полупрозрачным, невидимым для заражённых и проходит сквозь них, но не сквозь стены. Перезарядка — 50 секунд."},
+ Sweetie:{role:"Конфетная девочка, которая умеет восстанавливать здоровье.",stats:"Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★",passive:"Получает Скорость 5★ на 5 секунд в начале и в конце этажа.",active:"Съедает конфету и восстанавливает 1 сердце. Стоимость — 100 листьев."},
+ Philly:{role:"Зелёный мальчик из пластиковой пары.",stats:"Точные значения характеристик ещё не внесены в текущую версию справочника.",passive:"Описание пассивной способности нужно восстановить из окончательного дизайна.",active:"Описание активной способности нужно восстановить из окончательного дизайна."},
+ Zlati:{role:"Фиолетовая девочка из пластиковой пары.",stats:"Точные значения характеристик ещё не внесены в текущую версию справочника.",passive:"Описание пассивной способности нужно восстановить из окончательного дизайна.",active:"Описание активной способности нужно восстановить из окончательного дизайна."}
+};
+function showCharacterInfo(character){
+ const info=characterDetails[character.id]||{};
+ document.querySelector("#characterInfoTitle").textContent=character.name;
+ document.querySelector("#characterInfoRole").textContent=info.role||character.description;
+ document.querySelector("#characterInfoStats").textContent="⭐ Характеристики: "+(info.stats||"Пока не указаны.");
+ document.querySelector("#characterInfoPassive").textContent=info.passive||"Пока не указана.";
+ document.querySelector("#characterInfoActive").textContent=info.active||"Пока не указана.";
+ document.querySelector("#characterInfoModal").style.display="grid";
+}
+document.querySelector("#closeCharacterInfo").addEventListener("click",()=>{document.querySelector("#characterInfoModal").style.display="none";});
 function renderShop(){
  document.querySelector("#shopWallet").textContent="🪙 Шишки: "+cones;
  const host=document.querySelector("#shopItems");host.innerHTML="";
@@ -167,20 +190,22 @@ function renderShop(){
   const requirementsMet=character.id!=="Chiki"||(localStorage.getItem("gardenRunOwned_Bob")==="1"&&research>=25);
   const selected=selectedCharacter===character.id;
   const item=document.createElement("div");
-  item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12";
+  item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px";
   const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
-  const desc=document.createElement("div");desc.textContent=character.description;
-  const button=document.createElement("button");
-  button.textContent=trainingOnly?"Доступен в тренировке":selected?"Выбран":owned?"Выбрать":"Купить · "+character.cost+" 🪙";
-  button.disabled=trainingOnly||selected||(!owned&&(cones<character.cost||!requirementsMet));
-  if(character.id==="Chiki"&&!owned)desc.textContent+=" · "+(localStorage.getItem("gardenRunOwned_Bob")==="1"?"Исследование: "+Math.floor(research)+"/25%":"Сначала купи Боба");
-  button.addEventListener("click",()=>{
+  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
+  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
+  const buy=document.createElement("button");
+  buy.textContent=trainingOnly?"Только тренировка":owned?(selected?"Выбран":"Выбрать"):"Купить · "+character.cost+" 🪙";
+  buy.disabled=trainingOnly||selected||(!owned&&(cones<character.cost||!requirementsMet));
+  if(character.id==="Chiki"&&!owned&&!trainingOnly)desc.textContent+=" · "+(localStorage.getItem("gardenRunOwned_Bob")==="1"?"Исследование: "+Math.floor(research)+"/25%":"Сначала купи Боба");
+  buy.addEventListener("click",()=>{
    if(!owned){if(!requirementsMet)return;cones-=character.cost;localStorage.setItem("gardenRunOwned_"+character.id,"1");saveWallet();}
    selectedCharacter=character.id;localStorage.setItem("gardenRunCharacter",selectedCharacter);
    applyCharacterAppearance();renderShop();
    document.querySelector("#shopMessage").textContent="Выбран персонаж: "+character.name;
   });
-  item.append(title,desc,button);host.append(item);
+  const about=document.createElement("button");about.textContent="О персонаже";about.addEventListener("click",()=>showCharacterInfo(character));
+  buttons.append(buy,about);item.append(title,desc,buttons);host.append(item);
  });
 }
 
