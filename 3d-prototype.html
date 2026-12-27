@@ -31,7 +31,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="taskCount">0/3 щитки</div><div id="status">Нажми «Играть»</div></div>
+<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="taskCount">0/3 щитки</div><div id="collectCount">📓 0/3 · 🪙 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ОБЫСКАТЬ ЩИТОК</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
@@ -113,7 +113,27 @@ for(const [x,z] of [[-21,-16],[-20,14],[20,-17],[20,15],[-9,-21],[12,21]]){
  stone.position.set(x,.12,z);stone.scale.set(1,.35,.8);stone.rotation.y=Math.random()*Math.PI;
  stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
 }
-// Three interactive electrical panels, overgrown with roots and vines.
+// Research notebooks: collect them to learn about the infected and earn cones.
+const notebooks=[];
+let notebookCount=0,cones=0,research=0,researchEncounterAwarded=false;
+const bookCover=mat(0x4c72a0),bookPages=mat(0xf2e5bd);
+function makeNotebook(x,z){
+ const book=new THREE.Group();
+ const cover=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.09),bookCover);cover.castShadow=true;book.add(cover);
+ const pages=new THREE.Mesh(new THREE.BoxGeometry(.36,.46,.075),bookPages);pages.position.z=.055;book.add(pages);
+ book.position.set(x,.62,z);scene.add(book);notebooks.push({group:book,x,z,taken:false});
+}
+[[-2,14],[8,14],[14,-3]].forEach(p=>makeNotebook(...p));
+function updateCollectibles(){
+ document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🪙 "+cones;
+ document.querySelector("#research").textContent="Исследование: "+research+"%";
+}
+function collectNotebook(item){
+ if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
+ cones+=3;research=Math.min(100,research+1);updateCollectibles();
+ document.querySelector("#status").textContent="Блокнот найден! +1% исследования, +3 шишки";
+}
+ // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
 const panelWood=mat(0x765034),panelDark=mat(0x253c32),rootMat=mat(0x8c633e),vineMat=mat(0x3c9b50);
 function makeTaskPanel(x,z){
@@ -192,6 +212,7 @@ function restartRun(){
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
  endModal.style.display="none";document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
+ notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;cones=0;research=0;researchEncounterAwarded=false;updateCollectibles();
  document.querySelector("#taskCount").textContent="0/3 щитки";
  document.querySelector("#status").textContent="Исследуй садовый лабиринт";
 }
@@ -273,7 +294,7 @@ function animate(){
   const distance=infected.position.distanceTo(player.position);
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight;
-  if(visible&&infectedStun<=0){infectedAggro=true;searchTimer=4;}
+  if(visible&&infectedStun<=0){infectedAggro=true;searchTimer=4;if(!researchEncounterAwarded){research=Math.min(100,research+5);researchEncounterAwarded=true;updateCollectibles();}}
   else if(infectedAggro){
    // Hiding behind an obstacle makes the infected lose the player faster.
    if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
@@ -320,6 +341,7 @@ function animate(){
    if(away.lengthSq()>.01){away.normalize();infected.position.addScaledVector(away,1.8);}
    if(hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
   }
+  for(const note of notebooks){if(!note.taken&&Math.hypot(player.position.x-note.x,player.position.z-note.z)<1.15)collectNotebook(note);}
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
   interactButton.style.display=nearbyTask&&!activeTask?"block":"none";
@@ -337,6 +359,7 @@ function animate(){
   camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);
   if(activeTask)document.querySelector('#status').textContent='Обрезай корни на щитке';
   else if(nearbyTask)document.querySelector('#status').textContent='Нажми E, чтобы починить щиток';
+  else if(notebooks.some(n=>!n.taken&&Math.hypot(player.position.x-n.x,player.position.z-n.z)<2.2))document.querySelector('#status').textContent='Рядом блокнот — подойди и забери';
   else document.querySelector('#status').textContent=running&&moving?'Персонаж бежит':'Исследуй садовый лабиринт';
  }
  renderer.render(scene,camera);
