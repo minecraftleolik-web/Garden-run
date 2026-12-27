@@ -234,7 +234,7 @@ function makeNotebook(x,z){
  book.position.set(x,.62,z);scene.add(book);notebooks.push({group:book,x,z,taken:false});
 }
 [[-2,14],[8,14],[14,-3]].forEach(p=>makeNotebook(...p));
-function pickupPoint(){for(let i=0;i<140;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}return [0,0];}
+function pickupPoint(){for(let i=0;i<420;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}for(const p of [[30,30],[-30,30],[30,-30],[-30,-30]])if(!obstacles.some(o=>p[0]>o.minX-1&&p[0]<o.maxX+1&&p[1]>o.minZ-1&&p[1]<o.maxZ+1))return p;return [0,0];}
 function makeLeafPickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x71c95c));leaf.scale.set(1.5,.42,.8);leaf.rotation.z=-.35;g.add(leaf);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,6),mat(0x397d3e));stem.position.y=-.12;g.add(stem);g.position.set(x,.45,z);scene.add(g);leafPickups.push({group:g,x,z,taken:false});}
 for(let i=0;i<5;i++)makeLeafPickup();
 function makeItemPickup(type){const [x,z]=pickupPoint(),g=new THREE.Group();
@@ -502,21 +502,26 @@ keyGroup.position.set(0,0,-20);
 // Bus: rounded-looking layered bodywork, windows, lights, bumpers and a clear passenger door.
 const bus=new THREE.Group();scene.add(bus);
 const busYellow=mat(0xd6b94f),busLower=mat(0x9d853c),busGlass=new THREE.MeshStandardMaterial({color:0x8bcbd0,metalness:.12,roughness:.22}),busRubber=mat(0x26312b),busMetal=mat(0x59645b),busLight=new THREE.MeshStandardMaterial({color:0xffefb0,emissive:0x9b7b32,emissiveIntensity:.45});
-const busBody=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.4,6),busYellow);busBody.position.y=1.35;busBody.castShadow=true;bus.add(busBody);
+const busFloor=new THREE.Mesh(new THREE.BoxGeometry(3.55,.18,5.72),busLower);busFloor.position.y=.28;busFloor.castShadow=true;bus.add(busFloor);
+function busPanel(w,h,d,x,y,z,material=busYellow){const panel=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);panel.position.set(x,y,z);panel.castShadow=true;panel.receiveShadow=true;bus.add(panel);return panel;}
+busPanel(3.65,2.4,.16,0,1.35,-2.92);busPanel(3.65,2.4,.16,0,1.35,2.92);busPanel(.16,2.4,5.85,-1.82,1.35,0);
+// Passenger-side wall is built around a real doorway instead of a solid box.
+busPanel(.16,.78,5.85,1.82,.39,0,busLower);busPanel(.16,.34,5.85,1.82,2.38,0);busPanel(.16,1.42,3.35,1.82,1.49,-1.325);busPanel(.16,1.42,1.55,1.82,1.49,2.225);
 const busRoof=new THREE.Mesh(new THREE.BoxGeometry(3.72,.18,5.85),busYellow);busRoof.position.set(0,2.58,0);bus.add(busRoof);
 const busBelt=new THREE.Mesh(new THREE.BoxGeometry(3.84,.22,5.95),busLower);busBelt.position.set(0,.72,0);bus.add(busBelt);
 const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(3.25,.95,.07),busGlass);frontGlass.position.set(0,2.05,3.02);bus.add(frontGlass);
 const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(3.25,.8,.07),busGlass);rearGlass.position.set(0,2.02,-3.02);bus.add(rearGlass);
 for(const side of [-1,1]){
  for(const z of [-1.95,-.65,.65,1.95]){
+  if(side===1&&z===.65)continue;
   const pane=new THREE.Mesh(new THREE.BoxGeometry(.07,.82,1.05),busGlass);pane.position.set(side*1.92,2.02,z);bus.add(pane);
   const frame=new THREE.Mesh(new THREE.BoxGeometry(.09,.08,1.1),busMetal);frame.position.set(side*1.94,2.47,z);bus.add(frame);
  }
  const mirrorStem=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.42),busMetal);mirrorStem.position.set(side*1.98,2.12,2.55);bus.add(mirrorStem);
  const mirror=new THREE.Mesh(new THREE.BoxGeometry(.18,.34,.28),busMetal);mirror.position.set(side*2.02,2.18,2.72);bus.add(mirror);
 }
-const busDoor=new THREE.Mesh(new THREE.BoxGeometry(.08,1.55,.82),busGlass);busDoor.position.set(1.94,1.55,.95);bus.add(busDoor);
-const doorStripe=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.82),busMetal);doorStripe.position.set(1.96,2.34,.95);bus.add(doorStripe);
+const busDoor=new THREE.Mesh(new THREE.BoxGeometry(.08,1.42,.82),busGlass);busDoor.position.set(1.94,1.49,.95);bus.add(busDoor);
+const doorStripe=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.82),busMetal);doorStripe.position.set(1.96,2.19,.95);bus.add(doorStripe);
 const busDoorStep=new THREE.Mesh(new THREE.BoxGeometry(.62,.12,.95),busMetal);busDoorStep.position.set(1.98,.55,.95);bus.add(busDoorStep);
 for(const x of [-1.25,1.25]){
  for(const z of [-1.9,1.9]){
@@ -535,15 +540,15 @@ const busBadge=new THREE.Mesh(new THREE.BoxGeometry(.58,.16,.09),mat(0xf0d879));
 bus.position.set(14,0,14);
 // Keep the bus solid for the player and infected pathfinding; leave a narrow approach for the exit interaction.
 const busObstacle={minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28};obstacles.push(busObstacle);
-let busDoorOpen=true,busDoorTimer=10;
-function setBusDoor(open){busDoorOpen=open;busDoor.visible=!open;doorStripe.visible=!open;busDoorStep.visible=open;}
-function busDoorway(x,z){return x>15.35&&x<16.55&&z>14.35&&z<15.55;}
-function busInterior(x,z){return x>12.2&&x<15.45&&z>11.1&&z<16.9;}
-function busOccupied(x,z){return x>12.2&&x<16.55&&z>11.1&&z<16.9;}
-function busBlocks(x,z){if(busInterior(x,z))return false;if(x<=busObstacle.minX||x>=busObstacle.maxX||z<=busObstacle.minZ||z>=busObstacle.maxZ)return false;return !(busDoorOpen&&busDoorway(x,z));}
+let busDoorOpen=true,busDoorTimer=10,busDoorSlideTarget=0;
+function setBusDoor(open){busDoorOpen=open;busDoorSlideTarget=open?1.02:0;busDoorStep.visible=open;}
+function busDoorway(x,z){return x>15.15&&x<16.55&&z>14.35&&z<15.55;}
+function busInterior(x,z){return x>12.25&&x<15.72&&z>11.15&&z<16.85;}
+function busOccupied(x,z){return x>12.25&&x<16.55&&z>11.15&&z<16.85;}
+function busBlocks(x,z){const inside=x>busObstacle.minX&&x<busObstacle.maxX&&z>busObstacle.minZ&&z<busObstacle.maxZ;if(!inside)return false;if(busDoorOpen&&(busInterior(x,z)||busDoorway(x,z)))return false;return true;}
 setBusDoor(true);
 function startBusDoorCountdown(){busDoorTimer=10;setBusDoor(true);}
-function updateBusDoor(dt){if(busDoorOpen&&!keyCollected){if(busOccupied(player.position.x,player.position.z)){busDoorTimer=1;return;}busDoorTimer=Math.max(0,busDoorTimer-dt);if(busDoorTimer<=0)setBusDoor(false);}}
+function updateBusDoor(dt){busDoor.position.z=THREE.MathUtils.damp(busDoor.position.z,.95+busDoorSlideTarget,12,dt);doorStripe.position.z=THREE.MathUtils.damp(doorStripe.position.z,.95+busDoorSlideTarget,12,dt);if(busDoorOpen&&!keyCollected){if(busOccupied(player.position.x,player.position.z)){busDoorTimer=1;return;}busDoorTimer=Math.max(0,busDoorTimer-dt);if(busDoorTimer<=0)setBusDoor(false);}}
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
 // Solid garage shell: the back and side walls always block movement.
 const garageCollisionWalls=[
@@ -1307,7 +1312,7 @@ function animate(){
    if(Math.abs(nextX)<37.1&&!garageSolidAt(nextX,player.position.z)&&(flightTimer>0||!playerCollides(nextX,player.position.z)))player.position.x=nextX;
    if(Math.abs(nextZ)<37.1&&!garageSolidAt(player.position.x,nextZ)&&(flightTimer>0||!playerCollides(player.position.x,nextZ)))player.position.z=nextZ;
    player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(running?15:10);body.position.y=(phillyForm==="nightmare"?1.35:1.05)+Math.abs(Math.sin(walkTime*2))*.025;for(const limb of limbRig.arms)limb.pivot.rotation.x=Math.sin(walkTime)*.72*limb.side;for(const limb of limbRig.legs)limb.pivot.rotation.x=-Math.sin(walkTime)*.82*limb.side;if(zlatiSplit)setZlatiPartPositions();
-  }else body.position.y=1.05;
+  }else{body.position.y=1.05+Math.sin(clock.elapsedTime*2.2)*.018;for(const limb of limbRig.arms)limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,Math.sin(clock.elapsedTime*1.7)*.035*limb.side,8,dt);for(const limb of limbRig.legs)limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,0,8,dt);}
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4+player.position.y*.65,player.position.z+Math.cos(yaw)*-7);
   camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);
   if(activeTask)document.querySelector('#status').textContent='Обрезай корни на щитке';
