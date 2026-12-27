@@ -542,6 +542,7 @@ interactButton.addEventListener("click",()=>{
  else if(started){openTask(nearbyTask);}
 });
 function enterPark(){
+ lobby.remove(player);parkWorld.add(player);
  lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
  document.querySelector("#hud").style.display="block";
