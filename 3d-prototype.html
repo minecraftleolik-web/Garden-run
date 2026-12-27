@@ -1091,6 +1091,7 @@ const abilityButton=document.querySelector("#abilityButton");
 const secondaryAbilityButton=document.createElement("button");secondaryAbilityButton.id="secondaryAbilityButton";secondaryAbilityButton.style.cssText="display:none;position:fixed;right:24px;bottom:205px;z-index:7;background:#d7c4f2;color:#35234b;max-width:190px";document.body.appendChild(secondaryAbilityButton);
 let phillyForm="human",phillySecondaryCooldown=0,phillyRoarTimer=0;
 let zlatiSplit=false,zlatiActivePart="legs",zlatiSwitchTimer=0,zlatiLegsHP=2,zlatiTorsoHP=2;\nfunction updateZlatiHPUI(){const panel=document.querySelector("#zlatiHpPanel");if(!panel)return;panel.style.display=zlatiSplit?"block":"none";document.querySelector("#zlatiLegsText").textContent=zlatiLegsHP+"/2";document.querySelector("#zlatiTorsoText").textContent=zlatiTorsoHP+"/2";document.querySelector("#zlatiLegsFill").style.width=(zlatiLegsHP/2*100)+"%";document.querySelector("#zlatiTorsoFill").style.width=(zlatiTorsoHP/2*100)+"%";}
+function damageZlatiActivePart(){if(!zlatiSplit)return false;if(zlatiActivePart==="legs"){zlatiLegsHP=Math.max(0,zlatiLegsHP-1);if(zlatiLegsHP===0&&zlatiTorsoHP>0){zlatiActivePart="torso";player.position.copy(zlatiTorsoGroup.position);zlatiSwitchTimer=0;document.querySelector("#status").textContent="Ноги отключились! Теперь управляй туловищем.";}}else{zlatiTorsoHP=Math.max(0,zlatiTorsoHP-1);if(zlatiTorsoHP===0&&zlatiLegsHP>0){zlatiActivePart="legs";player.position.copy(zlatiLegsGroup.position);zlatiSwitchTimer=0;document.querySelector("#status").textContent="Туловище отключилось! Теперь управляй ногами.";}}updateZlatiHPUI();if(zlatiLegsHP===0&&zlatiTorsoHP===0){finishRun("Злати больше не может продолжать","Обе части Злати потеряли все HP.");}return true;}
 let zlatiLegsGroup=null,zlatiTorsoGroup=null;
 function plastic(color){return new THREE.MeshPhysicalMaterial({color,roughness:.18,metalness:0,clearcoat:.95,clearcoatRoughness:.12});}
 function buildZlatiParts(){
@@ -1280,18 +1281,18 @@ function animate(){
    }
   }
   if(skyInvisibleTimer<=0&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
-   hearts=Math.max(0,hearts-1);updateHearts();hitCooldown=1.5;infectedStun=3;shieldTimer=3;
+   if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;infectedStun=3;shieldTimer=3;
    infectedAggro=false;searchTimer=0;
    const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);
    if(away.lengthSq()>.01){away.normalize();infected.position.addScaledVector(away,1.8);}
-   if(hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
+   if(!(selectedCharacter==="Zlati"&&zlatiSplit)&&hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
   }
   for(const enemy of extraInfected){
    if(skyInvisibleTimer<=0&&enemy.released&&enemy.group.position.distanceTo(player.position)<1.2&&hitCooldown<=0&&shieldTimer<=0){
-    hearts=Math.max(0,hearts-1);updateHearts();hitCooldown=1.5;shieldTimer=3;enemy.stun=3;
+    if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;shieldTimer=3;enemy.stun=3;
     const away=new THREE.Vector3(enemy.group.position.x-player.position.x,0,enemy.group.position.z-player.position.z);
     if(away.lengthSq()>.01){away.normalize();enemy.group.position.addScaledVector(away,1.8);}
-    if(hearts<=0)finishRun('Поймано!','Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.');
+    if(!(selectedCharacter==="Zlati"&&zlatiSplit)&&hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
     break;
    }
   }
@@ -1306,8 +1307,8 @@ function animate(){
   interactButton.style.display=nearbyTask&&!activeTask?"block":"none";
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
-  const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-12*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
-  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(flightTimer>0?5.2:(running?7.2:4.2))*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
+  const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;const zlatiStaminaFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?.65:1.6):1;if(running)stamina=Math.max(0,stamina-12*dt*zlatiStaminaFactor);else stamina=Math.min(100,stamina+20*dt*(selectedCharacter==="Zlati"&&zlatiSplit&&zlatiActivePart==="legs"?1.25:1));document.querySelector("#staminaFill").style.width=stamina+"%";
+  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const zlatiSpeedFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?1.35:.72):1;const speed=(flightTimer>0?5.2:(running?7.2:4.2))*zlatiSpeedFactor*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
