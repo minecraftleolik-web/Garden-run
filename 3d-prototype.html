@@ -147,7 +147,7 @@ for(const [x,z] of [[-26,-20],[-25,18],[25,-21],[25,19],[-11,-26],[15,26]]){
  stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
 }
 // Research notebooks: collect them to learn about the infected and earn cones.
-const notebooks=[];const leafPickups=[];const itemPickups=[];let leaves=Math.max(0,Number(localStorage.getItem("gardenRunLeaves")||0));let inventory=[null,null,null];const itemDefinitions={shield:{name:"Листовой щит",icon:"🛡️"},energy:{name:"Энергия",icon:"⚡"},heart:{name:"Сердце",icon:"💚"}};
+const notebooks=[];const leafPickups=[];const itemPickups=[];let leaves=Math.max(0,Number(localStorage.getItem("gardenRunLeaves")||0));let inventory=[null,null,null];const itemDefinitions={water:{name:"Бутылочка воды",icon:"🧴"},fertilizer:{name:"Удобрение",icon:"🌱"},sunjar:{name:"Лучики солнца",icon:"☀️"}};
 let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),sprouts=Math.max(0,Number(localStorage.getItem("gardenRunSprouts")||0)),research=Math.max(0,Number(localStorage.getItem("gardenRunResearch")||0)),researchEncounterAwarded=false;
 let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
 const characterCatalog=[
@@ -166,7 +166,7 @@ const characterCatalog=[
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));localStorage.setItem("gardenRunLeaves",String(leaves));}
 function updateInventory(){document.querySelector("#leafCount").textContent="🍃 "+leaves+" листьев";document.querySelectorAll(".invSlot").forEach((b,i)=>{const item=inventory[i];b.textContent=item?itemDefinitions[item].icon+" "+itemDefinitions[item].name:"＋ Пусто";b.disabled=!item;});}
 function addInventoryItem(item){const slot=inventory.findIndex(v=>!v);if(slot<0)return false;inventory[slot]=item;updateInventory();return true;}
-function useInventoryItem(slot){const item=inventory[slot];if(!item)return;if(item==="shield")shieldTimer=Math.max(shieldTimer,5);if(item==="energy")stamina=100;if(item==="heart"){if(hearts>=maxHearts){document.querySelector("#status").textContent="Здоровье уже полное.";return;}hearts=Math.min(maxHearts,hearts+1);updateHearts();}inventory[slot]=null;updateInventory();playGameSound("collect");}
+function useInventoryItem(slot){const item=inventory[slot];if(!item)return;if(item==="water"){stamina=Math.min(100,stamina+20);document.querySelector("#status").textContent="Вода! +20% выносливости.";}if(item==="fertilizer"){fertilizerSpeedTimer=Math.max(fertilizerSpeedTimer,10);document.querySelector("#status").textContent="Удобрение! +2★ скорости на 10 секунд.";}if(item==="sunjar"){if(hearts>=maxHearts){document.querySelector("#status").textContent="Здоровье уже полное.";return;}hearts=Math.min(maxHearts,hearts+1);updateHearts();document.querySelector("#status").textContent="Лучики солнца восстановили 1 HP!";}inventory[slot]=null;updateInventory();playGameSound("collect");}
 document.querySelectorAll(".invSlot").forEach(b=>b.addEventListener("click",()=>useInventoryItem(Number(b.dataset.slot))));
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
 const characterDetails={
@@ -241,8 +241,12 @@ function makeNotebook(x,z){
 function pickupPoint(){for(let i=0;i<140;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}return [0,0];}
 function makeLeafPickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x71c95c));leaf.scale.set(1.5,.42,.8);leaf.rotation.z=-.35;g.add(leaf);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,6),mat(0x397d3e));stem.position.y=-.12;g.add(stem);g.position.set(x,.45,z);scene.add(g);leafPickups.push({group:g,x,z,taken:false});}
 for(let i=0;i<5;i++)makeLeafPickup();
-function makeItemPickup(type){const [x,z]=pickupPoint(),g=new THREE.Group(),color=type==="shield"?0x78b95d:type==="energy"?0xe8c95b:0xe98cae;const orb=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,0),mat(color));orb.position.y=.55;g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,7,18),mat(0xe5edc7));ring.position.y=.55;g.add(ring);g.position.set(x,0,z);scene.add(g);itemPickups.push({group:g,x,z,type,taken:false});}
-["shield","energy","heart","shield","energy","heart"].forEach(makeItemPickup);
+function makeItemPickup(type){const [x,z]=pickupPoint(),g=new THREE.Group();
+ if(type==="water"){const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.58,10),mat(0x64c9ed));bottle.position.y=.42;g.add(bottle);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.12,8),mat(0xe9f7ff));cap.position.y=.77;g.add(cap);const label=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.025),mat(0xf4ffff));label.position.set(0,.42,.18);g.add(label);}
+ if(type==="fertilizer"){const bag=new THREE.Mesh(new THREE.ConeGeometry(.29,.68,5),mat(0x9b6b3f));bag.position.y=.42;bag.rotation.y=Math.PI/5;g.add(bag);const leaf=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),mat(0x8ed46d));leaf.scale.set(.65,1.3,.3);leaf.position.set(0,.49,.25);g.add(leaf);}
+ if(type==="sunjar"){const jar=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.48,12),new THREE.MeshStandardMaterial({color:0xb8e7ff,transparent:true,opacity:.72,roughness:.2}));jar.position.y=.38;g.add(jar);const cork=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.1,8),mat(0x9b6b3f));cork.position.y=.67;g.add(cork);const sun=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),new THREE.MeshBasicMaterial({color:0xffe45c}));sun.position.y=.4;g.add(sun);for(let n=0;n<6;n++){const ray=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.035),mat(0xffe45c));const angle=n*Math.PI/3;ray.position.set(Math.cos(angle)*.27,.4+Math.sin(angle)*.27,.02);ray.rotation.z=-angle;g.add(ray);}}
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.43,.035,7,18),mat(type==="sunjar"?0xffe45c:0xe5edc7));ring.position.y=.08;ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(x,0,z);scene.add(g);itemPickups.push({group:g,x,z,type,taken:false});}
+["water","water","water","fertilizer","fertilizer","fertilizer","sunjar"].forEach(makeItemPickup);
 updateInventory();
 // Small synthesized feedback sounds. Audio starts only after the player interacts.
 let gameAudio=null;
@@ -775,7 +779,7 @@ const allInfected=[{group:infected,rarity:infected.userData.rarity},...extraInfe
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
 let infectedAggro=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
-let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,shieldTimer=0,noticeTimer=0,gameOver=false;
+let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,shieldTimer=0,noticeTimer=0,fertilizerSpeedTimer=0,gameOver=false;
 const patrolTarget=new THREE.Vector3(-8,0,11);
 const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
 function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat(maxHearts-hearts);}
@@ -1162,7 +1166,7 @@ function animate(){
   updateLobbyInteraction();
  }
  if(started){
-  updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
+  updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
   doorAnimation=THREE.MathUtils.damp(doorAnimation,garageDoorTarget,5,dt);garageDoor.position.y=doorAnimation;
   if(garageReleaseActive){
    garageReleaseElapsed+=dt;
@@ -1298,7 +1302,7 @@ function animate(){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-12*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
-  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(flightTimer>0?5.2:(running?7.2:4.2))*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1);
+  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(flightTimer>0?5.2:(running?7.2:4.2))*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
