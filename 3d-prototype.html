@@ -31,7 +31,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🪙 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
+<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🪙 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
@@ -163,8 +163,9 @@ function tasksForPark(park){
  if(park>=5)return 5;
  return 4;
 }
-const taskSpots=[[-15,-15],[15,-15],[15,15],[-7,15],[0,7],[0,-5],[7,7],[-7,-5],[7,-15],[-7,15]];
+const taskSpots=[[-15,-15],[15,-15],[15,15],[-7,15],[0,7],[0,-5],[-7,-5],[7,-15],[12,7],[-12,-5]];
 const requiredTasks=tasksForPark(PARK_NUMBER);
+document.querySelector("#parkLabel").textContent="Парк "+PARK_NUMBER;
 taskSpots.slice(0,requiredTasks).forEach(p=>makeTaskPanel(...p));
 let activeTask=null,nearbyTask=null;
 const taskModal=document.querySelector("#taskModal"),rootProgress=document.querySelector("#rootProgress");
@@ -263,7 +264,7 @@ function finishRun(title,message){
 function restartRun(){
  hearts=3;updateHearts();stamina=100;player.position.set(0,0,14);infected.position.set(0,0,-20);
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
- garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;
+ garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
  endModal.style.display="none";document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
  notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;cones=0;research=0;researchEncounterAwarded=false;updateCollectibles();
