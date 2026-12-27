@@ -29,6 +29,27 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
   @media(pointer:coarse){#interact{bottom:178px}}
   @media(pointer:coarse){#joystick{display:block}#run{display:block}#help{bottom:18px;left:auto;right:12px;transform:none;white-space:normal;max-width:180px;font-size:11px}}
 </style>
+<script>
+(function(){
+ function showBootError(message){
+  const hud=document.getElementById("hud");
+  if(hud){
+   hud.style.display="block";
+   const status=document.getElementById("status");
+   if(status)status.textContent="Ошибка 3D: "+String(message).slice(0,150);
+  }
+  let panel=document.getElementById("bootError");
+  if(!panel){
+   panel=document.createElement("div");panel.id="bootError";
+   panel.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:99999;padding:12px;background:#541f2b;color:white;border:2px solid #ffb4b4;border-radius:12px;font:14px Arial;white-space:pre-wrap;overflow-wrap:anywhere";
+   document.body.appendChild(panel);
+  }
+  panel.textContent="Не удалось запустить 3D-сцену. Обнови страницу.\n"+String(message).slice(0,350);
+ }
+ window.addEventListener("error",function(e){showBootError(e.message||"Ошибка загрузки скрипта");});
+ window.addEventListener("unhandledrejection",function(e){showBootError(e.reason?.message||e.reason||"Ошибка загрузки модуля");});
+})();
+</script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}
 </script>
