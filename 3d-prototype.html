@@ -797,7 +797,7 @@ function addRarityMarker(group,rarity){
 addRarityMarker(infected,infected.userData.rarity);
 extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
 const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky"];
-const infectedSpeeds={Danny:2.7,Landy:2.7,Starri:2.7,Dice:2.7,Sweetie:2.7,Bob:2.85,Rebekka:2.5,Sky:3.5};
+const infectedSpeeds={Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5};
 const infectedTypeOffset=(Math.max(1,PARK_NUMBER)-1)%infectedTypes.length;
 infected.userData.characterType=infectedTypes[infectedTypeOffset];
 infected.userData.speed=infectedSpeeds[infected.userData.characterType];
@@ -1237,11 +1237,11 @@ function animate(){
   const animateInfected=(group,moving,running,stunned,phase)=>{
    const rig=group.userData.limbRig;if(!rig)return;
    const t=clock.elapsedTime*(running?13:moving?7:2.1)+phase;
-   const swing=stunned?0:Math.sin(t)*(running?.95:moving?.48:.045);
-   for(const limb of rig.arms)limb.pivot.rotation.x=stunned?-.85: swing*limb.side*(running?-.85:-.72);
-   for(const limb of rig.legs)limb.pivot.rotation.x=stunned?.35:-swing*limb.side;
-   group.rotation.x=THREE.MathUtils.damp(group.rotation.x,stunned?-.18:(running?-.1:0),7,dt);
-   group.rotation.z=THREE.MathUtils.damp(group.rotation.z,stunned?.12:Math.sin(t*.5)*(moving?.025:.012),6,dt);
+   const swing=stunned?0:Math.sin(t)*(running ? 0.95 : moving ? 0.48 : 0.045);
+   for(const limb of rig.arms)limb.pivot.rotation.x=stunned ? -0.85 : swing*limb.side*(running?-.85:-.72);
+   for(const limb of rig.legs)limb.pivot.rotation.x=stunned ? 0.35 : -swing*limb.side;
+   group.rotation.x=THREE.MathUtils.damp(group.rotation.x,stunned ? -0.18 : (running ? -0.1 : 0),7,dt);
+   group.rotation.z=THREE.MathUtils.damp(group.rotation.z,stunned ? 0.12 : Math.sin(t*.5)*(moving ? 0.025 : 0.012),6,dt);
   };
   animateInfected(infected,infectedAggro||garageRush||postKeyHunt,infectedAggro||garageRush||postKeyHunt,infectedStun>0,0);
   for(const enemy of extraInfected)animateInfected(enemy.group,enemy.aggro||enemy.garageRush||enemy.postKeyHunt,enemy.aggro||enemy.garageRush||enemy.postKeyHunt,enemy.stun>0,enemy.home.x);
@@ -1296,7 +1296,7 @@ function animate(){
    const dir=new THREE.Vector3(patrolTarget.x-infected.position.x,0,patrolTarget.z-infected.position.z);
    if(dir.length()<.9){patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
    else if(postKeyHunt){pathTimer-=dt;if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolTarget.x,patrolTarget.z);pathIndex=0;pathTimer=.55;}while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;const target=chasePath[pathIndex]||patrolTarget;const runDir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);if(runDir.lengthSq()>.01){runDir.normalize();const step=3.25*dt,nx=infected.position.x+runDir.x*step,nz=infected.position.z+runDir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(runDir.x,runDir.z);}}
-   else{dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*.52*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
+   else{dir.normalize();const step=1.35*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
   }
   for(const enemy of extraInfected){
    enemy.stun=Math.max(0,enemy.stun-dt);
@@ -1319,7 +1319,7 @@ function animate(){
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex]||goal;
     const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
-    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.speed||2.7)*(chasing||enemy.postKeyHunt?1:.52))*dt*(chasing&&starriSlowTimer>0?.55:1);
+    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46))*dt*(chasing&&starriSlowTimer>0?.55:1);
      const nx=enemy.group.position.x+dir.x*step,nz=enemy.group.position.z+dir.z*step;
      if(!collides(nx,enemy.group.position.z))enemy.group.position.x=nx;
      if(!collides(enemy.group.position.x,nz))enemy.group.position.z=nz;
