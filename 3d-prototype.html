@@ -484,6 +484,9 @@ for(const child of [...scene.children]){scene.remove(child);parkWorld.add(child)
 scene.add(parkWorld);
 parkWorld.visible=false;
 const lobby=new THREE.Group();scene.add(lobby);
+scene.background=new THREE.Color(0x101d2b);
+const lobbyAmbient=new THREE.HemisphereLight(0xc9dcff,0x293d32,1.8);scene.add(lobbyAmbient);
+const lobbyMoon=new THREE.DirectionalLight(0xb7d4ff,1.15);lobbyMoon.position.set(-5,12,7);scene.add(lobbyMoon);
 const lobbyFloor=new THREE.Mesh(new THREE.CircleGeometry(15,48),mat(0x334b3b));
 lobbyFloor.rotation.x=-Math.PI/2;lobbyFloor.position.y=-.04;lobbyFloor.receiveShadow=true;lobby.add(lobbyFloor);
 const lobbyRim=new THREE.Mesh(new THREE.TorusGeometry(14.7,.22,8,64),mat(0x82936b));
@@ -530,6 +533,7 @@ document.querySelector("#interact").style.display="none";
 document.querySelector("#eye").style.display="none";
 document.querySelector('#play').addEventListener('click',()=>{
  lobby.visible=false;parkWorld.visible=true;document.querySelector('#lobbyMenu').style.display='none';
+ scene.background=new THREE.Color(0x9bd7d1);
  document.querySelector("#hud").style.display="block";
  document.querySelector("#help").style.display="";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
