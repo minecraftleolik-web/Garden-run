@@ -319,7 +319,7 @@ const extraInfected=[-0.75,0.75].map((offset,index)=>{
  const clone=infected.clone(true);
  clone.traverse(obj=>{if(obj.isMesh&&obj.material)obj.material=obj.material.clone();});
  clone.scale.setScalar(.92);clone.position.set(offset,0,-20);scene.add(clone);
- return {group:clone,home:new THREE.Vector3(index===0?-6:6,0,-15),path:[],pathTimer:0,pathIndex:0};
+ return {group:clone,home:new THREE.Vector3(index===0?-6:6,0,-15),path:[],pathTimer:0,pathIndex:0,stun:0};
 });
 const infectedHome=new THREE.Vector3(0,0,-15.6);
 let infectedAggro=false,patrolAngle=0,searchTimer=0;
@@ -333,7 +333,7 @@ function finishRun(title,message){
 }
 function restartRun(){
  hearts=3;updateHearts();stamina=100;player.position.set(0,0,14);infected.position.set(0,0,-20);
- extraInfected.forEach((enemy,i)=>{enemy.group.position.set(i===0?-.75:.75,0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;});
+ extraInfected.forEach((enemy,i)=>{enemy.group.position.set(i===0?-.75:.75,0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.stun=0;});
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
  garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
  endModal.style.display="none";document.querySelector("#start").style.display="none";
@@ -476,6 +476,8 @@ function animate(){
    }
   }
   for(const enemy of extraInfected){
+   enemy.stun=Math.max(0,enemy.stun-dt);
+   if(enemy.stun>0)continue;
    const goal=garageRush?new THREE.Vector3(0,0,-20):enemy.home;
    enemy.pathTimer-=dt;
    if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=.55;}
@@ -495,6 +497,15 @@ function animate(){
    const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);
    if(away.lengthSq()>.01){away.normalize();infected.position.addScaledVector(away,1.8);}
    if(hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
+  }
+  for(const enemy of extraInfected){
+   if(enemy.group.position.distanceTo(player.position)<1.2&&hitCooldown<=0&&shieldTimer<=0){
+    hearts=Math.max(0,hearts-1);updateHearts();hitCooldown=1.5;shieldTimer=3;enemy.stun=3;
+    const away=new THREE.Vector3(enemy.group.position.x-player.position.x,0,enemy.group.position.z-player.position.z);
+    if(away.lengthSq()>.01){away.normalize();enemy.group.position.addScaledVector(away,1.8);}
+    if(hearts<=0)finishRun('Поймано!','Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.');
+    break;
+   }
   }
   for(const note of notebooks){if(!note.taken&&Math.hypot(player.position.x-note.x,player.position.z-note.z)<1.15)collectNotebook(note);}
   nearbyTask=null;let nearestDistance=2.7;
