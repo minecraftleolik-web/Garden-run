@@ -9,10 +9,10 @@
   #game{display:block;width:100%;height:100%;touch-action:none}
   #hud{position:fixed;right:14px;top:12px;width:210px;padding:10px 12px;border:2px solid #ffffffaa;border-radius:16px;background:#183c2c99;color:#fff;text-shadow:0 2px 4px #31583a;font-weight:bold;font-size:16px;pointer-events:none;text-align:center}#hearts{font-size:25px;letter-spacing:5px}#staminaTrack{height:13px;border:2px solid #fff;border-radius:9px;overflow:hidden;margin:5px 0 7px;background:#263d30}#staminaFill{height:100%;width:100%;background:#e8d75c;transition:width .08s}#taskCount{font-size:15px}
   #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:14px;background:#183c2dcc;color:white;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
-  #lobbyMenu{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#071b1dcc,#173c2c55);color:white;text-align:center;z-index:8}
+  #lobbyMenu{display:none}
   #panel{max-width:340px;margin:20px;padding:24px;border-radius:22px;background:#234c37ee;box-shadow:0 8px 30px #173c2c66}
   #panel h1{margin:0 0 8px;font-size:30px}#panel p{line-height:1.45}
-  button{border:0;border-radius:14px;padding:13px 22px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold}
+  button{border:0;border-radius:14px;padding:15px 24px;min-height:52px;min-width:52px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold;cursor:pointer;position:relative;touch-action:manipulation;pointer-events:auto}button::before{content:"";position:absolute;inset:-9px;pointer-events:auto}button:active{filter:brightness(.92);transform:scale(.98)}
 button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:transparent}
   #eye{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:38px;display:none;filter:drop-shadow(0 2px 3px #183c2c)}#run{position:fixed;right:25px;bottom:25px;width:92px;height:92px;border-radius:50%;padding:0;background:#214b36cc;border:3px solid #ffffffbb;color:#fff;font-size:17px;touch-action:none;display:none;user-select:none}#joystick{position:fixed;left:24px;bottom:24px;width:142px;height:142px;border:3px solid #ffffff99;border-radius:50%;background:#183c2c55;display:none;touch-action:none;user-select:none}
   #stick{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border:2px solid #ffffffcc;border-radius:50%;background:#f4d66ddd;box-shadow:0 3px 10px #173c2c66;pointer-events:none}
@@ -40,7 +40,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="lobbyMenu"><div id="panel"><h1>Garden Run</h1><p>Ночное убежище</p><p>Подготовься к забегу и отправляйся исследовать садовый лабиринт.</p><button id="play">🌿 Войти в парк</button></div></div>
+<div id="lobbyMenu"></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center"><div style="width:min(340px,calc(100% - 36px));padding:24px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱</h2><p>Добро пожаловать в ночное убежище! Магазин персонажей скоро откроется.</p><button id="closeTrader">Назад в лобби</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -467,7 +467,7 @@ addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>drag=false);
 canvas.addEventListener('pointercancel',()=>drag=false);
-canvas.addEventListener('pointermove',e=>{if(!drag||!started)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.75);});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.75);});
 const joystick=document.querySelector("#joystick"),stick=document.querySelector("#stick");
 const joy={x:0,y:0,pointer:null};let touchRun=false;const runButton=document.querySelector("#run");
 runButton.addEventListener("pointerdown",e=>{e.preventDefault();touchRun=true;runButton.setPointerCapture(e.pointerId)});runButton.addEventListener("pointerup",()=>touchRun=false);runButton.addEventListener("pointercancel",()=>touchRun=false);runButton.addEventListener("lostpointercapture",()=>touchRun=false);
@@ -484,6 +484,7 @@ for(const child of [...scene.children]){scene.remove(child);parkWorld.add(child)
 scene.add(parkWorld);
 parkWorld.visible=false;
 const lobby=new THREE.Group();scene.add(lobby);
+parkWorld.remove(player);lobby.add(player);player.position.set(0,0,5);
 scene.background=new THREE.Color(0x101d2b);
 const lobbyAmbient=new THREE.HemisphereLight(0xc9dcff,0x293d32,1.8);scene.add(lobbyAmbient);
 const lobbyMoon=new THREE.DirectionalLight(0xb7d4ff,1.15);lobbyMoon.position.set(-5,12,7);scene.add(lobbyMoon);
@@ -524,24 +525,57 @@ for(let i=0;i<32;i++){
  const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
  const bush=new THREE.Mesh(new THREE.SphereGeometry(.55,8,7),mat(i%2?0x39764a:0x4c8b50));bush.position.set(x,.35,z);bush.scale.y=.7;lobby.add(bush);
 }
-camera.position.set(0,7,15);camera.lookAt(0,1,-1);
+camera.position.set(0,3.4,12);camera.lookAt(0,1,5);
+yaw=Math.PI;pitch=.22;
 document.querySelector("#hud").style.display="none";
-document.querySelector("#help").style.display="none";
-document.querySelector("#joystick").style.display="none";
-document.querySelector("#run").style.display="none";
+document.querySelector("#help").textContent="WASD / стрелки — ходить · мышь / палец — камера · подойди к Стэбли или воротам";
+document.querySelector("#help").style.display="";
+if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
 document.querySelector("#interact").style.display="none";
 document.querySelector("#eye").style.display="none";
-document.querySelector('#play').addEventListener('click',()=>{
- lobby.visible=false;parkWorld.visible=true;document.querySelector('#lobbyMenu').style.display='none';
+let lobbyAction=null;
+const traderModal=document.querySelector("#traderModal");
+document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
+interactButton.addEventListener("click",()=>{
+ if(!started&&lobbyAction==="trader"){traderModal.style.display="grid";interactButton.style.display="none";}
+ else if(!started&&lobbyAction==="gate"){enterPark();}
+ else if(started){openTask(nearbyTask);}
+});
+function enterPark(){
+ lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
  document.querySelector("#hud").style.display="block";
- document.querySelector("#help").style.display="";
+ document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
- player.position.set(0,0,14);yaw=0;pitch=.22;started=true;beginGarageRelease();
-});
+ interactButton.style.display="none";player.position.set(0,0,14);yaw=0;pitch=.22;started=true;beginGarageRelease();
+}
+function updateLobbyInteraction(){
+ const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
+ const gateDistance=Math.hypot(player.position.x,player.position.z+8.5);
+ lobbyAction=null;
+ if(traderDistance<2.8){lobbyAction="trader";interactButton.textContent="ПОГОВОРИТЬ СО СТЭБЛИ";}
+ else if(gateDistance<3.2){lobbyAction="gate";interactButton.textContent="🌿 ВОЙТИ В ПАРК";}
+ interactButton.style.display=lobbyAction?"block":"none";
+}
 const clock=new THREE.Clock();let walkTime=0,stamina=100;
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ if(!started&&lobby.visible){
+  let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
+  let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+  const moving=forward!==0||side!==0;
+  if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=4.2;
+   const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
+   const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
+   let nx=player.position.x+dx,nz=player.position.z+dz;
+   if(Math.hypot(nx,nz)>13.2){const a=Math.atan2(nz,nx);nx=Math.cos(a)*13.2;nz=Math.sin(a)*13.2;}
+   if(Math.hypot(nx+7,nz-1)>1.35){player.position.x=nx;player.position.z=nz;}
+   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*8;body.position.y=1.05+Math.abs(Math.sin(walkTime))*.06;
+  }else body.position.y=1.05;
+  const lobbyCameraTarget=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.1+pitch*3,player.position.z+Math.cos(yaw)*-7);
+  camera.position.lerp(lobbyCameraTarget,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);
+  updateLobbyInteraction();
+ }
  if(started){
   hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
   doorAnimation=THREE.MathUtils.damp(doorAnimation,garageDoorTarget,5,dt);garageDoor.position.y=doorAnimation;
