@@ -690,7 +690,7 @@ function applyCharacterAppearance(){
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
-function updateResearchStand(){const value=Math.max(0,Math.min(100,research));document.querySelector("#researchPercent").textContent=Math.floor(value)+"%";document.querySelector("#researchProgressFill").style.width=value+"%";document.querySelector("#researchNotebookInfo").textContent="Собрано блокнотов на текущем этаже: "+notebookCount+"/3. Каждый блокнот даёт +1% исследования, встреча с заражённым — +5%.";} 
+function updateResearchStand(){const value=Math.max(0,Math.min(100,research));document.querySelector("#researchPercent").textContent=Math.floor(value)+"%";document.querySelector("#researchProgressFill").style.width=value+"%";document.querySelector("#researchNotebookInfo").textContent="Собрано блокнотов на текущем этаже: "+notebookCount+"/3. Каждый блокнот даёт +1%. Если заражённый заметит тебя и начнёт преследовать, получишь ещё +5%. Всего за этаж можно получить +8%.";} 
 document.querySelector("#closeResearch").addEventListener("click",()=>{document.querySelector("#researchModal").style.display="none";});
 document.querySelector("#closeResearchBottom").addEventListener("click",()=>{document.querySelector("#researchModal").style.display="none";});
 let trainingCharacterSelection="Danny";
@@ -829,7 +829,7 @@ function restartRun(){
  garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;startBusDoorCountdown();
  endModal.style.display="none";document.querySelector("#restart").textContent="Играть снова";nextParkAvailable=false;document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});inventory=[null,null,null];leafPickups.forEach(p=>{p.taken=false;p.group.visible=true;});itemPickups.forEach(p=>{p.taken=false;p.group.visible=true;});updateInventory();
- notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;research=0;researchEncounterAwarded=false;updateCollectibles();
+ notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;researchEncounterAwarded=false;updateCollectibles();
  document.querySelector("#taskCount").textContent="0/"+requiredTasks+" задания";
  document.querySelector("#status").textContent="Исследуй садовый лабиринт";
  beginGarageRelease();
