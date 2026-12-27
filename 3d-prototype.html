@@ -61,7 +61,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="lobbyMenu"></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center"><div style="width:min(340px,calc(100% - 36px));padding:24px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱</h2><p>Добро пожаловать в ночное убежище! Магазин персонажей скоро откроется.</p><button id="closeTrader">Назад в лобби</button></div></div>
+<div id="lobbyMenu"></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -141,7 +141,37 @@ for(const [x,z] of [[-21,-16],[-20,14],[20,-17],[20,15],[-9,-21],[12,21]]){
 }
 // Research notebooks: collect them to learn about the infected and earn cones.
 const notebooks=[];
-let notebookCount=0,cones=0,research=0,researchEncounterAwarded=false;
+let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),research=0,researchEncounterAwarded=false;
+let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
+const characterCatalog=[
+ {id:"Danny",name:"Дэнни",cost:0,color:0x62bd62,face:0x82d879,description:"Стартовый персонаж · 4 сердца"},
+ {id:"Rebekka",name:"Ребекка",cost:500,color:0xe98bb7,face:0xf5b6d2,description:"Работа и проверка навыка"},
+ {id:"Bob",name:"Боб",cost:250,color:0xd9a45e,face:0xf0c27e,description:"Быстрый персонаж"}
+];
+function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));}
+function renderShop(){
+ document.querySelector("#shopWallet").textContent="🪙 Шишки: "+cones;
+ const host=document.querySelector("#shopItems");host.innerHTML="";
+ characterCatalog.forEach(character=>{
+  const owned=character.cost===0||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
+  const selected=selectedCharacter===character.id;
+  const item=document.createElement("div");
+  item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12";
+  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
+  const desc=document.createElement("div");desc.textContent=character.description;
+  const button=document.createElement("button");
+  button.textContent=selected?"Выбран":owned?"Выбрать":"Купить · "+character.cost+" 🪙";
+  button.disabled=selected||(!owned&&cones<character.cost);
+  button.addEventListener("click",()=>{
+   if(!owned){cones-=character.cost;localStorage.setItem("gardenRunOwned_"+character.id,"1");saveWallet();}
+   selectedCharacter=character.id;localStorage.setItem("gardenRunCharacter",selectedCharacter);
+   applyCharacterAppearance();renderShop();
+   document.querySelector("#shopMessage").textContent="Выбран персонаж: "+character.name;
+  });
+  item.append(title,desc,button);host.append(item);
+ });
+}
+
 const bookCover=mat(0x4c72a0),bookPages=mat(0xf2e5bd);
 function makeNotebook(x,z){
  const book=new THREE.Group();
@@ -172,7 +202,7 @@ function playGameSound(kind){
  }catch(error){/* Sound is optional; gameplay must continue if audio is unavailable. */}
 }
 function updateCollectibles(){
- document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🪙 "+cones;
+ document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🪙 "+cones;saveWallet();
  document.querySelector("#research").textContent="Исследование: "+research+"%";
 }
 function collectNotebook(item){
@@ -410,6 +440,15 @@ for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,
 const feet=mat(0x356d45);
 for(const x of [-.23,.23]){const f=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),feet);f.scale.set(1,.55,1.3);f.position.set(x,.18,.04);player.add(f);}
 player.position.set(0,0,14);
+function applyCharacterAppearance(){
+ const character=characterCatalog.find(c=>c.id===selectedCharacter)||characterCatalog[0];
+ body.material.color.setHex(character.color);face.material.color.setHex(character.face);
+ feet.color.setHex(character.color===0x62bd62?0x356d45:character.color);
+}
+applyCharacterAppearance();
+document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
+document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
+document.querySelector("#shopItems").addEventListener("click",()=>{});
 // First infected prototype: patrols nearby, then chases when the player enters its detection radius.
 const infected=new THREE.Group();scene.add(infected);
 const infectedBody=new THREE.Mesh(new THREE.CapsuleGeometry(.5,.7,5,10),mat(0x7650a8));infectedBody.position.y=1.08;infectedBody.castShadow=true;infected.add(infectedBody);
@@ -468,7 +507,7 @@ function restartRun(){
  garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
  endModal.style.display="none";document.querySelector("#restart").textContent="Играть снова";nextParkAvailable=false;document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
- notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;cones=0;research=0;researchEncounterAwarded=false;updateCollectibles();
+ notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;research=0;researchEncounterAwarded=false;updateCollectibles();
  document.querySelector("#taskCount").textContent="0/"+requiredTasks+" задания";
  document.querySelector("#status").textContent="Исследуй садовый лабиринт";
  beginGarageRelease();
@@ -601,7 +640,7 @@ let lobbyAction=null;
 const traderModal=document.querySelector("#traderModal");
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
 interactButton.addEventListener("click",()=>{
- if(!started&&lobbyAction==="trader"){traderModal.style.display="grid";interactButton.style.display="none";}
+ if(!started&&lobbyAction==="trader"){renderShop();traderModal.style.display="grid";interactButton.style.display="none";}
  else if(!started&&lobbyAction==="gate"){enterPark();}
  else if(started){openTask(nearbyTask);}
 });
