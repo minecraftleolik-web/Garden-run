@@ -751,7 +751,7 @@ function goToNextPark(){
  location.href=url.toString();
 }
 function restartRun(){
- maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";setPhillyForm("human");player.position.set(0,0,14);infected.position.set(spawnOffsets[0],0,-20);
+ maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);infected.position.set(spawnOffsets[0],0,-20);
  extraInfected.forEach((enemy,i)=>{enemy.group.position.set(spawnOffsets[i+1],0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
@@ -950,7 +950,7 @@ function enterPark(isTraining=false){
  document.querySelector("#hud").style.display="block";
  document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
- interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;
+ interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 function updateLobbyInteraction(){
