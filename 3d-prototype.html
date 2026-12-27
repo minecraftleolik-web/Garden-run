@@ -500,6 +500,8 @@ function hasLineOfSight(){
  return true;
 }
 const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ);
+// Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
+const playerCollides=(x,z)=>obstacles.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12);
 let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)openTask(nearbyTask);if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}});
@@ -776,8 +778,8 @@ function animate(){
   if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(running?7.2:4.2)*(shieldTimer>0?1.25:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
-   if(!collides(player.position.x+dx,player.position.z))player.position.x+=dx;
-   if(!collides(player.position.x,player.position.z+dz))player.position.z+=dz;
+   if(!playerCollides(player.position.x+dx,player.position.z))player.position.x+=dx;
+   if(!playerCollides(player.position.x,player.position.z+dz))player.position.z+=dz;
    player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=1.05+Math.abs(Math.sin(walkTime))*.08;
   }else body.position.y=1.05;
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4,player.position.z+Math.cos(yaw)*-7);
