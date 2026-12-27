@@ -480,7 +480,7 @@ function openGarageForKey(){
 }
 function collectGarageKey(){
  if(!garageOpenForKey||keyCollected)return;
- keyCollected=true;keyGroup.visible=false;garageRush=true;escapeTimer=30;playGameSound("key");
+ keyCollected=true;keyGroup.visible=false;garageRush=true;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=true;enemy.postKeyHunt=false;enemy.aggro=false;});escapeTimer=30;playGameSound("key");
  document.querySelector("#floorTimer").textContent="⏱ 30";
  document.querySelector("#status").textContent="Ключи у тебя! Беги к автобусу!";
 }
@@ -609,7 +609,7 @@ const extraInfected=spawnOffsets.slice(1).map((offset,index)=>{
  const clone=infected.clone(true);
  clone.traverse(obj=>{if(obj.isMesh&&obj.material)obj.material=obj.material.clone();});
  clone.scale.setScalar(.92);clone.position.set(offset,0,-20);clone.userData.rarity=rollInfectedRarity();scene.add(clone);
- return {group:clone,rarity:clone.userData.rarity,home:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolTarget:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolPause:Math.random()*1.5,path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,search:0,released:false,releaseDelay:.75*(index+1)};
+ return {group:clone,rarity:clone.userData.rarity,home:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolTarget:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolPause:Math.random()*1.5,path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,search:0,released:false,releaseDelay:.75*(index+1),garageRush:false,postKeyHunt:false};
 });
 function tintInfectedVariant(group,index){
  const palettes=[0xd96a9b,0x6a9edb,0xb18a52];
@@ -637,7 +637,7 @@ extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
 const allInfected=[{group:infected,rarity:infected.userData.rarity},...extraInfected];
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
-let infectedAggro=false,patrolAngle=0,searchTimer=0;
+let infectedAggro=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
 let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,shieldTimer=0,noticeTimer=0,gameOver=false;
 const patrolTarget=new THREE.Vector3(-8,0,11);
 const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
@@ -661,7 +661,7 @@ function restartRun(){
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
- garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
+ garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
  endModal.style.display="none";document.querySelector("#restart").textContent="Играть снова";nextParkAvailable=false;document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
  notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;research=0;researchEncounterAwarded=false;updateCollectibles();
@@ -956,12 +956,13 @@ function animate(){
   for(const enemy of extraInfected){
    enemy.group.position.y=.035+Math.sin(clock.elapsedTime*5+enemy.home.x)*.035;
    enemy.group.traverse(obj=>{if(obj.userData.rarityMarker)obj.material.emissiveIntensity=.24+Math.sin(clock.elapsedTime*3+enemy.home.x)*.12;});
-   enemy.group.rotation.z=THREE.MathUtils.damp(enemy.group.rotation.z,enemy.aggro||garageRush?-.09:Math.sin(clock.elapsedTime*1.8+enemy.home.x)*.025,5,dt);
+   enemy.group.rotation.z=THREE.MathUtils.damp(enemy.group.rotation.z,enemy.aggro||enemy.garageRush||enemy.postKeyHunt?-.09:Math.sin(clock.elapsedTime*1.8+enemy.home.x)*.025,5,dt);
    for(let eyeIndex=2;eyeIndex<enemy.group.children.length;eyeIndex++){
     const eye=enemy.group.children[eyeIndex];if(eye.material&&eye.material.emissive){const glow=enemy.stun>0?0x9b7aff:(enemy.aggro||garageRush?0xff425b:0x000000);eye.material.emissive.setHex(glow);eye.material.emissiveIntensity=glow===0x000000?0:.8;}
    }
   }
   const distance=infected.position.distanceTo(player.position);
+  if(garageRush&&infectedReleased&&Math.hypot(infected.position.x,infected.position.z+20)<2.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
   if(garageRush){infectedAggro=true;searchTimer=999;}
@@ -989,44 +990,31 @@ function animate(){
    }
   }else if(!trainingMode&&infectedReleased&&infectedStun<=0){
    const dir=new THREE.Vector3(patrolTarget.x-infected.position.x,0,patrolTarget.z-infected.position.z);
-   if(dir.length()<.7){
-    const nextPoint=randomGardenPatrolPoint();patrolTarget.copy(nextPoint);chasePath=[];pathTimer=0;
-   }else{
-    dir.normalize();const step=1.35*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
-    if(!collides(nx,infected.position.z))infected.position.x=nx;
-    if(!collides(infected.position.x,nz))infected.position.z=nz;
-    infected.rotation.y=Math.atan2(dir.x,dir.z);
-   }
+   if(dir.length()<.9){patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
+   else if(postKeyHunt){pathTimer-=dt;if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolTarget.x,patrolTarget.z);pathIndex=0;pathTimer=.55;}while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;const target=chasePath[pathIndex]||patrolTarget;const runDir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);if(runDir.lengthSq()>.01){runDir.normalize();const step=3.25*dt,nx=infected.position.x+runDir.x*step,nz=infected.position.z+runDir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(runDir.x,runDir.z);}}
+   else{dir.normalize();const step=1.35*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
   }
   for(const enemy of extraInfected){
    enemy.stun=Math.max(0,enemy.stun-dt);
    if(!enemy.released||enemy.stun>0)continue;
    const enemyDistance=enemy.group.position.distanceTo(player.position);
-   if(garageRush){enemy.aggro=false;enemy.search=0;}
+   if(enemy.garageRush){enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x,enemy.group.position.z+20)<2.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
    else if(enemyDistance<8&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;}
    else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
-   const chasing=enemy.aggro&&!garageRush;
+   const chasing=enemy.aggro&&!enemy.garageRush;
    if(!trainingMode&&chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
-   if(!chasing&&!garageRush){
-    enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);
-    if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){
-     enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;
-     if(enemy.patrolPause<=0.7){
-      for(let attempt=0;attempt<10;attempt++){
-       const point=randomGardenPatrolPoint();
-       if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}
-      }
-     }
-    }
+   if(!chasing&&!enemy.garageRush){
+    if(enemy.postKeyHunt){if(enemy.group.position.distanceTo(enemy.patrolTarget)<.9){enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
+    else{enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;if(enemy.patrolPause<=0.7){for(let attempt=0;attempt<10;attempt++){const point=randomGardenPatrolPoint();if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}}}}}
    }
-   const goal=trainingMode?enemy.patrolTarget:(garageRush?new THREE.Vector3(0,0,-20):(chasing?player.position:enemy.patrolTarget));
-   if(enemy.patrolPause<=0||chasing||garageRush){
+   const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(0,0,-20):(chasing?player.position:enemy.patrolTarget));
+   if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
-    if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||garageRush)?0.35:0.55;}
+    if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.35:0.55;}
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex]||goal;
     const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
-    if(dir.lengthSq()>.04){dir.normalize();const step=(garageRush?5.1:chasing?3.2:2.1)*dt*(chasing&&starriSlowTimer>0?.55:1);
+    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(chasing||enemy.postKeyHunt)?3.25:2.1)*dt*(chasing&&starriSlowTimer>0?.55:1);
      const nx=enemy.group.position.x+dir.x*step,nz=enemy.group.position.z+dir.z*step;
      if(!collides(nx,enemy.group.position.z))enemy.group.position.x=nx;
      if(!collides(enemy.group.position.x,nz))enemy.group.position.z=nz;
