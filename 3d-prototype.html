@@ -440,10 +440,29 @@ for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,
 const feet=mat(0x356d45);
 for(const x of [-.23,.23]){const f=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),feet);f.scale.set(1,.55,1.3);f.position.set(x,.18,.04);player.add(f);}
 player.position.set(0,0,14);
+const characterAccessory=new THREE.Group();player.add(characterAccessory);
 function applyCharacterAppearance(){
  const character=characterCatalog.find(c=>c.id===selectedCharacter)||characterCatalog[0];
  body.material.color.setHex(character.color);face.material.color.setHex(character.face);
  feet.color.setHex(character.color===0x62bd62?0x356d45:character.color);
+ characterAccessory.clear();
+ if(character.id==="Rebekka"){
+  const bowMat=mat(0xffd5e8);
+  for(const side of [-1,1]){
+   const petal=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),bowMat);
+   petal.scale.set(1,.7,.45);petal.position.set(side*.16,1.94,.18);characterAccessory.add(petal);
+  }
+  const knot=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),mat(0xffa4ca));knot.position.set(0,1.94,.23);characterAccessory.add(knot);
+ }else if(character.id==="Bob"){
+  const earMat=mat(0x98633c);
+  for(const side of [-1,1]){
+   const ear=new THREE.Mesh(new THREE.ConeGeometry(.15,.42,8),earMat);
+   ear.position.set(side*.29,1.92,.1);ear.rotation.z=side*-.22;characterAccessory.add(ear);
+  }
+ }else{
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x9be36f));
+  leaf.scale.set(.55,1.2,.35);leaf.position.set(0,1.98,.12);characterAccessory.add(leaf);
+ }
 }
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
@@ -465,6 +484,17 @@ const extraInfected=spawnOffsets.slice(1).map((offset,index)=>{
  clone.scale.setScalar(.92);clone.position.set(offset,0,-20);clone.userData.rarity=rollInfectedRarity();scene.add(clone);
  return {group:clone,rarity:clone.userData.rarity,home:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolTarget:new THREE.Vector3(homeOffsets[index+1],0,index%2===0?10:-8),patrolPause:Math.random()*1.5,path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,search:0,released:false,releaseDelay:.75*(index+1)};
 });
+function tintInfectedVariant(group,index){
+ const palettes=[0xd96a9b,0x6a9edb,0xb18a52];
+ const tint=palettes[index%palettes.length];
+ group.traverse(object=>{
+  if(object.isMesh&&object.material&&object.material.color){
+   object.material.color.setHex(tint);
+   if(object.material.emissive)object.material.emissive.setHex(tint);
+  }
+ });
+}
+extraInfected.forEach((enemy,index)=>tintInfectedVariant(enemy.group,index));
 function addRarityMarker(group,rarity){
  const colors={"Обычный":0x77c96b,"Необычный":0x55b9e8,"Редкий":0xf3c95b};
  const color=colors[rarity]||0xffffff;
