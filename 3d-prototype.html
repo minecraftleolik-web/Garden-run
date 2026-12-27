@@ -58,10 +58,10 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <canvas id="game"></canvas>
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🪙 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
-<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
+<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="exitTraining" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:#d7e8d5;color:#294532">ВЫЙТИ ИЗ ТРЕНИРОВКИ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Тренируй персонажей и учись чинить щитки без опасности.</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
+<div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Выбери любого персонажа и потренируйся чинить щитки без опасности.</p><div id="trainingCharacters" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:42vh;overflow:auto;margin:12px 0"></div><p id="trainingCharacterInfo">Выбран: Дэнни</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -144,10 +144,17 @@ const notebooks=[];
 let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),research=Math.max(0,Number(localStorage.getItem("gardenRunResearch")||0)),researchEncounterAwarded=false;
 let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
 const characterCatalog=[
- {id:"Danny",name:"Дэнни",cost:0,color:0x62bd62,face:0x82d879,description:"Стартовый персонаж · 4 сердца"},
- {id:"Rebekka",name:"Ребекка",cost:500,color:0xe98bb7,face:0xf5b6d2,description:"Работа и проверка навыка"},
- {id:"Bob",name:"Боб",cost:250,color:0xd9a45e,face:0xf0c27e,description:"Быстрый персонаж"},
- {id:"Chiki",name:"Чики",cost:500,color:0xf0c85c,face:0xffe6a0,description:"Цветочная птичка · Работа 2 · Скилл 3 · Стамина 4 · Скорость 4 · Страх 4 · Храбрость 2"}
+ {id:"Danny",name:"Дэнни",cost:0,color:0x62bd62,face:0x82d879,description:"Стартовый · все основные характеристики 3★ · пассивно +1 сердце"},
+ {id:"Rebekka",name:"Ребекка",cost:500,color:0xe98bb7,face:0xf5b6d2,description:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★"},
+ {id:"Bob",name:"Боб",cost:250,color:0xd9a45e,face:0xf0c27e,description:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★"},
+ {id:"Chiki",name:"Чики",cost:500,color:0xf0c85c,face:0xffe6a0,description:"Цветочная птичка · Работа 2★ · Навык 3★ · Стамина 4★ · Скорость 4★"},
+ {id:"Starri",name:"Старри",trainingOnly:true,color:0x6d83d9,face:0xb8c9ff,description:"Звёздный персонаж · Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★"},
+ {id:"Landy",name:"Лэнди",trainingOnly:true,color:0x8dbb75,face:0xd5e9a5,description:"Ландыш · Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★"},
+ {id:"Daisy",name:"Дейзи",trainingOnly:true,color:0xe8c84f,face:0xffe99a,description:"Кубик Рубика · все характеристики 1★"},
+ {id:"Sky",name:"Скай",trainingOnly:true,color:0x9acde8,face:0xd8f3ff,description:"Облачный персонаж · Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★"},
+ {id:"Sweetie",name:"Свитти",trainingOnly:true,color:0xe98cae,face:0xffc5d8,description:"Конфетная девочка · Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★"},
+ {id:"Philly",name:"Филли",trainingOnly:true,color:0x62b95b,face:0xa3e58b,description:"Зелёный мальчик из пластиковой пары"},
+ {id:"Zlati",name:"Злати",trainingOnly:true,color:0x9c75d2,face:0xd3b5f2,description:"Фиолетовая девочка из пластиковой пары"}
 ];
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));}
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
@@ -492,6 +499,27 @@ function applyCharacterAppearance(){
    const feather=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),featherMat);feather.scale.set(.8,1.35,.35);feather.position.set(side*.52,1.42,.12);characterAccessory.add(feather);
   }
   const crest=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),mat(0x75b95b));crest.scale.set(.65,1.4,.4);crest.position.set(0,2.02,.08);characterAccessory.add(crest);
+ }else if(character.id==="Starri"){
+  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.27),mat(0xffe36b));star.position.set(0,2.02,.08);characterAccessory.add(star);
+ }else if(character.id==="Landy"){
+  for(const side of [-1,1]){const bell=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),mat(0xf5fff0));bell.scale.set(.8,1.2,.8);bell.position.set(side*.18,1.98,.12);characterAccessory.add(bell);}
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.32,7),mat(0x4c9a50));stem.position.set(0,1.85,.1);characterAccessory.add(stem);
+ }else if(character.id==="Daisy"){
+  const cube=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.22),mat(0xf0c52f));cube.position.set(0,2.02,.12);characterAccessory.add(cube);
+  for(let i=0;i<4;i++){const tile=new THREE.Mesh(new THREE.BoxGeometry(.105,.105,.035),mat([0xe84b4b,0x4d83df,0x62b85b,0xf5f0e5][i]));tile.position.set(-.16+(i%2)*.32,1.91+Math.floor(i/2)*.22,.25);characterAccessory.add(tile);}
+ }else if(character.id==="Sky"){
+  const cloudMat=mat(0xe4f7ff);
+  for(const [x,y,r] of [[-.16,1.98,.15],[0,2.08,.19],[.16,1.98,.15]]){const puff=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),cloudMat);puff.position.set(x,y,.1);characterAccessory.add(puff);}
+ }else if(character.id==="Sweetie"){
+  const candy=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat(0xff6fa8));candy.position.set(0,2.03,.12);characterAccessory.add(candy);
+  for(const side of [-1,1]){const wrap=new THREE.Mesh(new THREE.ConeGeometry(.12,.2,6),mat(0xffe7a5));wrap.position.set(side*.22,2.03,.12);wrap.rotation.z=side*-Math.PI/2;characterAccessory.add(wrap);}
+ }else if(character.id==="Philly"){
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(.44,.16,.34),mat(0x3f8e46));cap.position.set(0,1.94,.08);characterAccessory.add(cap);
+  const brim=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.24),mat(0x32763a));brim.position.set(0,1.88,.23);characterAccessory.add(brim);
+ }else if(character.id==="Zlati"){
+  const bowMat=mat(0xd7b5ff);
+  for(const side of [-1,1]){const loop=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),bowMat);loop.scale.set(1,.7,.45);loop.position.set(side*.15,2.0,.12);characterAccessory.add(loop);}
+  const knot=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0x8555bd));knot.position.set(0,2,.17);characterAccessory.add(knot);
  }else{
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x9be36f));
   leaf.scale.set(.55,1.2,.35);leaf.position.set(0,1.98,.12);characterAccessory.add(leaf);
@@ -500,8 +528,46 @@ function applyCharacterAppearance(){
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
+let trainingCharacterSelection="Danny";
+function renderTrainingCharacters(){
+ const host=document.querySelector("#trainingCharacters");host.innerHTML="";
+ characterCatalog.forEach(character=>{
+  const button=document.createElement("button");
+  button.style.cssText="padding:10px 6px;font-size:14px;min-height:48px;background:"+ (trainingCharacterSelection===character.id?"#f4d66d":"#d7e8d5")+";color:#294532";
+  button.textContent=character.name+(trainingCharacterSelection===character.id?" ✓":"");
+  button.addEventListener("click",()=>{
+   trainingCharacterSelection=character.id;
+   document.querySelector("#trainingCharacterInfo").textContent="Выбран: "+character.name+" — "+character.description;
+   renderTrainingCharacters();
+  });
+  host.append(button);
+ });
+}
 document.querySelector("#closeTraining").addEventListener("click",()=>{document.querySelector("#trainingModal").style.display="none";});
-document.querySelector("#startTraining").addEventListener("click",()=>{document.querySelector("#trainingModal").style.display="none";enterPark(true);});
+document.querySelector("#startTraining").addEventListener("click",()=>{
+ document.querySelector("#trainingModal").style.display="none";
+ trainingCharacterSelection=trainingCharacterSelection||"Danny";
+ selectedCharacter=trainingCharacterSelection;
+ applyCharacterAppearance();
+ enterPark(true);
+ document.querySelector("#exitTraining").style.display="block";
+});
+document.querySelector("#exitTraining").addEventListener("click",()=>{
+ if(!trainingMode)return;
+ closeActiveTask("Тренировка завершена.");
+ started=false;trainingMode=false;
+ parkWorld.remove(player);lobby.add(player);parkWorld.visible=false;lobby.visible=true;
+ selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";applyCharacterAppearance();
+ document.querySelector("#exitTraining").style.display="none";
+ document.querySelector("#hud").style.display="none";
+ document.querySelector("#abilityButton").style.display="none";
+ document.querySelector("#help").textContent="WASD / стрелки — ходить · мышь / палец — камера · подойди к Стэбли или воротам";
+ document.querySelector("#help").style.display="";
+ if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
+ player.position.set(0,0,5);yaw=Math.PI;pitch=.22;
+});
+renderTrainingCharacters();
+document.querySelector("#trainingCharacterInfo").textContent="Выбран: Дэнни — "+characterCatalog[0].description;
 document.querySelector("#shopItems").addEventListener("click",()=>{});
 // First infected prototype: patrols nearby, then chases when the player enters its detection radius.
 const infected=new THREE.Group();scene.add(infected);
