@@ -1131,7 +1131,7 @@ function updateAbilityButton(){
  const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky","Sweetie","Philly","Zlati"].includes(selectedCharacter);
  abilityButton.style.display=supported&&started?"block":"none";
  secondaryAbilityButton.style.display=selectedCharacter==="Philly"&&started?"block":"none";
- if(selectedCharacter==="Philly"){abilityButton.textContent=phillyForm==="human"?"🌱 КОШМАРНАЯ ФОРМА":"↩ ВЕРНУТЬСЯ В ЧЕЛОВЕКА";secondaryAbilityButton.textContent=phillyForm==="human"?"🦎 ФОРМА С ХВОСТОМ":phillyForm==="tailed"?"↩ ВЕРНУТЬСЯ В ЧЕЛОВЕКА":"📣 РЁВ";abilityButton.disabled=abilityCooldown>0;secondaryAbilityButton.disabled=phillySecondaryCooldown>0;return;}
+ if(selectedCharacter==="Philly"){abilityButton.textContent=phillyForm==="human"?"🌱 КОШМАРНАЯ ФОРМА":"↩ ВЕРНУТЬСЯ В ЧЕЛОВЕКА";secondaryAbilityButton.textContent=phillyForm==="human"?"🦎 ФОРМА С ХВОСТОМ":phillyForm==="tailed"?"🪝 ПРИТЯНУТЬСЯ ХВОСТОМ К СТЕНЕ":"📣 РЁВ";abilityButton.disabled=abilityCooldown>0;secondaryAbilityButton.disabled=phillySecondaryCooldown>0;return;}
  if(selectedCharacter==="Zlati"){abilityButton.textContent=zlatiSplit?(zlatiSwitchTimer>0?"⏳ ПЕРЕКЛЮЧЕНИЕ":"🔀 ПЕРЕКЛЮЧИТЬ / СОБРАТЬ"):"🌷 РАЗДЕЛИТЬСЯ";abilityButton.disabled=!zlatiSplit&&abilityCooldown>0;return;}
  if(selectedCharacter==="Sweetie"){abilityButton.textContent="🍬 ЛЕЧЕНИЕ · 100 ЛИСТЬЕВ";abilityButton.disabled=hearts>=maxHearts||leaves<100;return;}
  const active=selectedCharacter==="Chiki"?flightTimer>0:selectedCharacter==="Rebekka"?rebekkaBoostTimer>0:selectedCharacter==="Starri"?starriBoostTimer>0:selectedCharacter==="Sky"?skyInvisibleTimer>0:selectedCharacter==="Landy"?(abilityTimer>0||landyWorkTimer>0):selectedCharacter==="Bob"?abilityTimer>0:false;
