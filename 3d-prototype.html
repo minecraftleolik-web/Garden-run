@@ -178,7 +178,19 @@ function makeTaskPanel(x,z){
 }
 const PARK_NUMBER=Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get("park"))||1));
 function infectedForPark(park){if(park>=16)return 4;if(park>=8)return 3;return 2;}
-function rollInfectedRarity(){const roll=Math.random()*100;return roll<60?"Обычный":roll<90?"Необычный":"Редкий";}
+function rarityChancesForPark(park){
+ const steps=Math.max(0,park-1);
+ const common=Math.max(10,60-steps*2);
+ const uncommon=Math.min(40,30+steps);
+ const rare=100-common-uncommon;
+ return {common,uncommon,rare};
+}
+function rollInfectedRarity(){
+ const chances=rarityChancesForPark(PARK_NUMBER),roll=Math.random()*100;
+ if(roll<chances.common)return "Обычный";
+ if(roll<chances.common+chances.uncommon)return "Необычный";
+ return "Редкий";
+}
 function updateInfectedSummary(enemies){
  const counts={"Обычный":0,"Необычный":0,"Редкий":0};
  enemies.forEach(enemy=>counts[enemy.rarity]++);
