@@ -515,6 +515,8 @@ for(const x of [-1.35,1.35]){
 const grill=new THREE.Mesh(new THREE.BoxGeometry(1.05,.42,.08),busMetal);grill.position.set(0,1.12,3.09);bus.add(grill);
 const busBadge=new THREE.Mesh(new THREE.BoxGeometry(.58,.16,.09),mat(0xf0d879));busBadge.position.set(0,1.48,3.1);bus.add(busBadge);
 bus.position.set(14,0,14);
+// Keep the bus solid for the player and infected pathfinding; leave a narrow approach for the exit interaction.
+obstacles.push({minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28});
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
 function setGarageOpen(open){garageDoorTarget=open?2.55:0;}
 function openGarageForKey(){
