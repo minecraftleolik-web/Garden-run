@@ -372,10 +372,12 @@ function stopTiming(){
 function renderWireButtons(task){
  const grid=document.querySelector("#wireGrid");if(!grid)return;
  const colors=["#e35e55","#4e9bd4","#e5bd45"];
- const shuffled=[0,1,2].sort(()=>Math.random()-.5);task.wireTargets=shuffled;
+ const leftOrder=[0,1,2].sort(()=>Math.random()-.5);
+ const rightOrder=[0,1,2].sort(()=>Math.random()-.5);
+ task.wireTargets=rightOrder;
  grid.innerHTML="";
  for(let side=0;side<2;side++)for(let i=0;i<3;i++){
-  const colorIndex=side===0?i:shuffled[i];
+  const colorIndex=side===0?leftOrder[i]:rightOrder[i];
   const btn=document.createElement("button");btn.textContent=side===0?"ВЫХОД "+(i+1):"ВХОД "+(i+1);
   btn.style.background=colors[colorIndex];btn.dataset.side=String(side);btn.dataset.color=String(colorIndex);btn.dataset.colorName=["красный","синий","жёлтый"][colorIndex];
   btn.addEventListener("click",()=>chooseWire(task,btn));grid.appendChild(btn);
