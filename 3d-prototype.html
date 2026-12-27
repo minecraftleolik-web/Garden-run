@@ -316,7 +316,8 @@ function makeTaskPanel(x,z){
  group.position.set(x,0,z);scene.add(group);
  taskPanels.push({group,x,z,done:false,roots:5,type});
 }
-const PARK_NUMBER=Math.max(1,Math.floor(Number(new URLSearchParams(location.search).get("park"))||1));
+const runParams=new URLSearchParams(location.search);
+const PARK_NUMBER=runParams.get("continue")==="1"?Math.max(1,Math.floor(Number(runParams.get("park"))||1)):1;
 function infectedForPark(park){if(park>=16)return 4;if(park>=8)return 3;return 2;}
 function rarityChancesForPark(park){
  const steps=Math.max(0,park-1);
@@ -779,6 +780,9 @@ function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat
 let nextParkAvailable=false;
 function finishRun(title,message){
  gameOver=true;started=false;nextParkAvailable=title==="Этаж пройден!";
+ if(title==="Поймано!"||title==="Время вышло!"){
+  const url=new URL(location.href);url.searchParams.set("park","1");url.searchParams.delete("continue");url.searchParams.delete("hp");url.searchParams.set("map",String(1+Math.floor(Math.random()*3)));location.href=url.toString();return;
+ }
  document.querySelector("#endTitle").textContent=title;
  document.querySelector("#endText").textContent=message;
  document.querySelector("#restart").textContent=nextParkAvailable?"Следующий этаж":"Играть снова";
@@ -788,7 +792,7 @@ function goToNextPark(){
  const next=Math.min(PARK_NUMBER+1,999);
  const url=new URL(location.href);url.searchParams.set("park",String(next));
  url.searchParams.set("map",String(1+Math.floor(Math.random()*3)));
- url.searchParams.set("continue","1");
+ url.searchParams.set("continue","1");url.searchParams.set("hp",String(hearts));
  location.href=url.toString();
 }
 function restartRun(){
@@ -1044,7 +1048,9 @@ function enterPark(isTraining=false){
  document.querySelector("#hud").style.display="block";
  document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
- interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;startBusDoorCountdown();
+ interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;
+ const savedHP=runParams.get("continue")==="1"?Number(runParams.get("hp")):NaN;
+ hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;startBusDoorCountdown();
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 function updateLobbyInteraction(){
