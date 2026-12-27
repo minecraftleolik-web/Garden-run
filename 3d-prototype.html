@@ -367,7 +367,7 @@ function openTask(task){
  if(task.type==="vines"){
   document.querySelector("#taskCard h2").textContent="Заросший щиток";
   document.querySelector("#taskCard p").textContent="Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!";
-  rootProgress.textContent="Осталось зарослей: "+task.roots;task.rootSequence=Array.from({length:3},()=>Math.floor(Math.random()*3));task.rootStep=0;cut.style.display="none";mini.innerHTML='<div id="rootHint"></div><div id="rootButtons" style="display:flex;gap:8px;justify-content:center"></div>';for(let i=0;i<3;i++){const b=document.createElement("button");b.textContent="КНОПКА "+(i+1);b.addEventListener("click",()=>pressRootButton(task,i));document.querySelector("#rootButtons").appendChild(b);}updateRootPrompt(task);
+  rootProgress.textContent="Осталось зарослей: "+task.roots;task.rootSequence=Array.from({length:landyWorkTimer>0?2:3},()=>Math.floor(Math.random()*3));task.rootStep=0;cut.style.display="none";mini.innerHTML='<div id="rootHint"></div><div id="rootButtons" style="display:flex;gap:8px;justify-content:center"></div>';for(let i=0;i<3;i++){const b=document.createElement("button");b.textContent="КНОПКА "+(i+1);b.addEventListener("click",()=>pressRootButton(task,i));document.querySelector("#rootButtons").appendChild(b);}updateRootPrompt(task);
  }else if(task.type==="timing"){
   document.querySelector("#taskCard h2").textContent="Стабилизация напряжения";
   document.querySelector("#taskCard p").textContent="Останови бегунок в зелёной зоне три раза.";
@@ -432,8 +432,8 @@ function chooseWire(task,btn){
  task.wireSelected=null;document.querySelector("#rootProgress").textContent="Пары: "+task.wirePairs+"/3";
  if(task.wirePairs>=3)completeTask(task);
 }
-function updateRootPrompt(task){const target=task.rootSequence[task.rootStep];const hint=document.querySelector("#rootHint");if(hint)hint.textContent="Нажми КНОПКУ "+(target+1)+" · "+(task.rootStep+1)+"/3";}
-function pressRootButton(task,index){if(activeTask!==task||task.type!=="vines")return;if(index===task.rootSequence[task.rootStep]){task.rootStep++;const next=task.group.children.find(child=>child.userData.root&&child.visible);if(next)next.visible=false;if(task.rootStep>=3){completeTask(task);return;}updateRootPrompt(task);}else{task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);document.querySelector("#rootHint").textContent="Не та кнопка! Попробуй заново.";setTimeout(()=>{if(activeTask===task)updateRootPrompt(task);},650);}}
+function updateRootPrompt(task){const target=task.rootSequence[task.rootStep];const hint=document.querySelector("#rootHint");if(hint)hint.textContent="Нажми КНОПКУ "+(target+1)+" · "+(task.rootStep+1)+"/"+task.rootSequence.length;}
+function pressRootButton(task,index){if(activeTask!==task||task.type!=="vines")return;if(index===task.rootSequence[task.rootStep]){task.rootStep++;const next=task.group.children.find(child=>child.userData.root&&child.visible);if(next)next.visible=false;if(task.rootStep>=task.rootSequence.length){completeTask(task);return;}updateRootPrompt(task);}else{task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);document.querySelector("#rootHint").textContent="Не та кнопка! Попробуй заново.";setTimeout(()=>{if(activeTask===task)updateRootPrompt(task);},650);}}
 function cutRoot(){
  if(!activeTask||activeTask.type!=="vines")return;
  activeTask.roots--;
@@ -965,7 +965,7 @@ function animate(){
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
   if(garageRush){infectedAggro=true;searchTimer=999;}
-  else if(visible&&infectedStun<=0){infectedAggro=true;searchTimer=4;if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){research=Math.min(100,research+5);localStorage.setItem("gardenRunResearch",String(research));researchEncounterAwarded=true;updateCollectibles();renderShopIfOpen();}}
+  else if(visible&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;searchTimer=4;if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){research=Math.min(100,research+5);localStorage.setItem("gardenRunResearch",String(research));researchEncounterAwarded=true;updateCollectibles();renderShopIfOpen();}}
   else if(infectedAggro){
    // Hiding behind an obstacle makes the infected lose the player faster.
    if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
@@ -1003,7 +1003,7 @@ function animate(){
    if(!enemy.released||enemy.stun>0)continue;
    const enemyDistance=enemy.group.position.distanceTo(player.position);
    if(garageRush){enemy.aggro=false;enemy.search=0;}
-   else if(enemyDistance<8){enemy.aggro=true;enemy.search=3;}
+   else if(enemyDistance<8&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;}
    else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
    const chasing=enemy.aggro&&!garageRush;
    if(!trainingMode&&chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
