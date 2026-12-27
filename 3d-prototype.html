@@ -240,7 +240,7 @@ function makeNotebook(x,z){
 [[-2,14],[8,14],[14,-3]].forEach(p=>makeNotebook(...p));
 function pickupPoint(){for(let i=0;i<140;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}return [0,0];}
 function makeLeafPickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x71c95c));leaf.scale.set(1.5,.42,.8);leaf.rotation.z=-.35;g.add(leaf);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,6),mat(0x397d3e));stem.position.y=-.12;g.add(stem);g.position.set(x,.45,z);scene.add(g);leafPickups.push({group:g,x,z,taken:false});}
-for(let i=0;i<16;i++)makeLeafPickup();
+for(let i=0;i<5;i++)makeLeafPickup();
 function makeItemPickup(type){const [x,z]=pickupPoint(),g=new THREE.Group(),color=type==="shield"?0x78b95d:type==="energy"?0xe8c95b:0xe98cae;const orb=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,0),mat(color));orb.position.y=.55;g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,7,18),mat(0xe5edc7));ring.position.y=.55;g.add(ring);g.position.set(x,0,z);scene.add(g);itemPickups.push({group:g,x,z,type,taken:false});}
 ["shield","energy","heart","shield","energy","heart"].forEach(makeItemPickup);
 updateInventory();
@@ -277,7 +277,7 @@ function unlockGameAudio(){
 document.addEventListener("pointerdown",unlockGameAudio,{passive:true});
 document.addEventListener("touchstart",unlockGameAudio,{passive:true,once:true});
 function updateCollectibles(){document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🌰 "+cones;updateInventory();saveWallet();document.querySelector("#research").textContent="Исследование: "+research+"%";}
-function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves++;updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +1 лист";}
+function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves+=5;updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +5 листьев";}
 function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}item.taken=true;item.group.visible=false;playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
@@ -417,9 +417,10 @@ function completeTask(task){
  task.done=true;
  const count=taskPanels.filter(t=>t.done).length;
  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
+ if(!trainingMode){cones+=5;updateCollectibles();}
  playGameSound("task");
  if(count===requiredTasks)openGarageForKey();
- document.querySelector("#status").textContent="Задание выполнено!";
+ document.querySelector("#status").textContent=trainingMode?"Задание выполнено! (тренировка)":"Задание выполнено! +5 шишек";
  setTimeout(()=>{taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";},650);
 }
 function stopTiming(){
