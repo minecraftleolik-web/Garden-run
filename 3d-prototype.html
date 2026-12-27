@@ -780,13 +780,45 @@ for(const x of [-2.4,2.4]){
 const lintel=new THREE.Mesh(new THREE.BoxGeometry(5.2,.55,.55),lobbyWood);lintel.position.set(0,4.45,-8.5);gate.add(lintel);
 const gateGlow=new THREE.Mesh(new THREE.TorusGeometry(1.65,.09,10,40),new THREE.MeshStandardMaterial({color:0x9de6a5,emissive:0x397d4a,emissiveIntensity:.8}));gateGlow.position.set(0,2.1,-8.2);gate.add(gateGlow);
 const gateLabel=new THREE.Mesh(new THREE.BoxGeometry(3.2,.62,.16),lobbyGold);gateLabel.position.set(0,5.05,-8.5);gate.add(gateLabel);
-const potGroup=new THREE.Group();potGroup.position.set(-7,0,1);lobby.add(potGroup);
-const potMat=mat(0xb96e48),potRimMat=mat(0xd58b5e);
-const potBody=new THREE.Mesh(new THREE.CylinderGeometry(.72,.48,1.05,16,1,true),potMat);potBody.position.y=.53;potBody.castShadow=true;potGroup.add(potBody);
-const potBase=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.16,16),potMat);potBase.position.y=.08;potGroup.add(potBase);
-const potRim=new THREE.Mesh(new THREE.TorusGeometry(.68,.12,8,20),potRimMat);potRim.rotation.x=Math.PI/2;potRim.position.y=1.05;potGroup.add(potRim);
-const soil=new THREE.Mesh(new THREE.CircleGeometry(.58,16),mat(0x493326));soil.rotation.x=-Math.PI/2;soil.position.y=1.02;potGroup.add(soil);
-const traderSign=new THREE.Mesh(new THREE.BoxGeometry(2.5,.62,.12),lobbyGold);traderSign.position.set(-7,2.05,1);lobby.add(traderSign);
+// Прилавок Стэбли — вместо одинокой таблички и горшка на земле.
+const stall=new THREE.Group();stall.position.set(-7,0,1);lobby.add(stall);
+const stallWood=mat(0x80502f),stallTrim=mat(0xc58b50),stallTop=mat(0xd6a76b);
+const counter=new THREE.Mesh(new THREE.BoxGeometry(4.5,1.05,1.05),stallWood);counter.position.set(0,.62,.55);counter.castShadow=true;counter.receiveShadow=true;stall.add(counter);
+const counterTop=new THREE.Mesh(new THREE.BoxGeometry(4.72,.16,1.2),stallTop);counterTop.position.set(0,1.22,.55);counterTop.castShadow=true;stall.add(counterTop);
+const frontPanel=new THREE.Mesh(new THREE.BoxGeometry(3.9,.48,.08),stallTrim);frontPanel.position.set(0,.66,1.09);stall.add(frontPanel);
+const stallSign=new THREE.Mesh(new THREE.BoxGeometry(2.35,.48,.12),lobbyGold);stallSign.position.set(0,2.55,-.05);stall.add(stallSign);
+const signText=new THREE.Mesh(new THREE.BoxGeometry(1.7,.12,.035),mat(0x69432b));signText.position.set(0,2.55,.025);stall.add(signText);
+for(const x of [-2.05,2.05]){
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.16,2.1,.16),stallTrim);post.position.set(x,2.05,-.08);stall.add(post);
+}
+const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.65,.18,1.35),mat(0x557c49));canopy.position.set(0,3.05,.05);canopy.castShadow=true;stall.add(canopy);
+for(let i=0;i<7;i++){
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(.64,.035,1.28),mat(i%2?0x789b5b:0xe6c78a));stripe.position.set(-1.92+i*.64,3.15,.05);stall.add(stripe);
+}
+// Горшок с розовым цветком-лицом стоит прямо на прилавке.
+const potGroup=new THREE.Group();potGroup.position.set(0,1.3,.48);stall.add(potGroup);
+const potMat=mat(0xb96e48),potRimMat=mat(0xe0a078);
+const potBody=new THREE.Mesh(new THREE.CylinderGeometry(.48,.34,.68,18),potMat);potBody.position.y=.34;potBody.castShadow=true;potGroup.add(potBody);
+const potRim=new THREE.Mesh(new THREE.TorusGeometry(.43,.075,8,24),potRimMat);potRim.rotation.x=Math.PI/2;potRim.position.y=.68;potGroup.add(potRim);
+const soil=new THREE.Mesh(new THREE.CircleGeometry(.36,18),mat(0x493326));soil.rotation.x=-Math.PI/2;soil.position.y=.69;potGroup.add(soil);
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.82,10),mat(0x43834b));stem.position.y=1.12;potGroup.add(stem);
+const leafMat=mat(0x55a65c);
+for(const side of [-1,1]){
+ const leaf=new THREE.Mesh(new THREE.SphereGeometry(.23,12,9),leafMat);leaf.position.set(side*.2,.98,0);leaf.scale.set(1.5,.48,.65);leaf.rotation.z=side*-.38;potGroup.add(leaf);
+}
+const flower=new THREE.Group();flower.position.set(0,1.65,0);potGroup.add(flower);
+const petalMat=mat(0xf28bb8),faceMat=mat(0xffb3d0);
+for(let i=0;i<8;i++){
+ const a=i/8*Math.PI*2;
+ const petal=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),petalMat);
+ petal.position.set(Math.cos(a)*.3,Math.sin(a)*.3,0);petal.scale.set(1,.82,.62);flower.add(petal);
+}
+const flowerFace=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),faceMat);flowerFace.position.z=.13;flower.add(flowerFace);
+const eyeMat=mat(0x39263a);
+for(const x of [-.12,.12]){
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),eyeMat);eye.position.set(x,.055,.44);flower.add(eye);
+}
+const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.018,6,16,Math.PI),eyeMat);smile.position.set(0,-.075,.445);smile.rotation.z=Math.PI;flower.add(smile);
 const lobbyLanternMat=new THREE.MeshStandardMaterial({color:0xffdfa0,emissive:0xffc45b,emissiveIntensity:1.1});
 for(const [x,z] of [[-10,-5],[10,-5],[-10,6],[10,6],[0,10]]){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.3,8),lobbyWood);pole.position.set(x,1.15,z);lobby.add(pole);
