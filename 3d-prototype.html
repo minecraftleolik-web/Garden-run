@@ -22,7 +22,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
   #taskCard h2{margin:0 0 8px}#rootProgress{font-size:22px;margin:12px}#cutBtn{background:#f4d66d}#closeTask{display:block;margin:10px auto 0;background:#d7e8d5;color:#294532;font-size:14px}
   #miniArea{margin:12px 0;min-height:54px}#timingTrack{height:22px;border-radius:12px;background:linear-gradient(90deg,#d86b63 0 38%,#72c77a 38% 58%,#d86b63 58%);position:relative;margin:16px 0}
   #timingMarker{position:absolute;top:-5px;width:7px;height:32px;border-radius:5px;background:#243c2b;left:0}
-  #wireGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#wireGrid button{padding:10px 6px;font-size:13px;color:white}#wireGrid button:disabled{opacity:.35}#miniHint{font-size:13px;min-height:18px}
+  #wireGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wireGrid button{padding:8px 5px;font-size:12px;color:white;min-height:36px}.invSlot{min-width:58px;min-height:44px;padding:5px!important;background:#284b39!important;border:2px solid #b5d88b!important;color:#fff!important;font-size:12px!important}#wireGrid button:disabled{opacity:.35}#miniHint{font-size:13px;min-height:18px}
   #notice{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#fff2b8;color:#4a3920;font-weight:bold;display:none;z-index:6;text-align:center}
   #endModal{position:fixed;inset:0;display:none;place-items:center;background:#10291ddd;z-index:20;color:white;text-align:center}
   #endCard{width:min(350px,calc(100% - 32px));padding:24px;border-radius:22px;background:#234c37;border:2px solid #ffffffaa}#endCard h2{margin-top:0}
@@ -56,7 +56,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🌰 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
+<div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🌰 0</div><div id="leafCount">🍃 0 листьев</div><div id="inventory" style="display:flex;gap:6px;margin-top:6px"><button class="invSlot" data-slot="0">＋ Пусто</button><button class="invSlot" data-slot="1">＋ Пусто</button><button class="invSlot" data-slot="2">＋ Пусто</button></div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="exitTraining" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:#d7e8d5;color:#294532">ВЫЙТИ ИЗ ТРЕНИРОВКИ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
@@ -94,21 +94,20 @@ const requestedMap=Number(routeParams.get("map"));
 const MAP_VARIANT=[1,2,3].includes(requestedMap)?requestedMap:1+Math.floor(Math.random()*3);
 const MAP_NAMES={1:"Цветочный лабиринт",2:"Сумеречная роща",3:"Мшистая поляна"};
 if(!routeParams.has("map")){routeParams.set("map",String(MAP_VARIANT));history.replaceState(null,"",location.pathname+"?"+routeParams.toString());}
-function mapCoords(x,z,w=0,d=0){const k=1.25;x*=k;z*=k;w*=k;d*=k;if(MAP_VARIANT===2)return [-x,z,w,d];if(MAP_VARIANT===3)return [-z,x,d,w];return [x,z,w,d];}
+function mapCoords(x,z,w=0,d=0){const k=1.65;x*=k;z*=k;w*=k;d*=k;if(MAP_VARIANT===2)return [-x,z,w,d];if(MAP_VARIANT===3)return [-z,x,d,w];return [x,z,w,d];}
 const hemi=new THREE.HemisphereLight(0xeaffef,0x55734c,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
 const grass=mat(MAP_VARIANT===2?0x526d61:MAP_VARIANT===3?0x91b99a:0x6bb96c), hedge=mat(MAP_VARIANT===2?0x315b58:MAP_VARIANT===3?0x477b56:0x287a48), hedgeTop=mat(MAP_VARIANT===2?0x54847b:MAP_VARIANT===3?0x78a96b:0x39985a), wood=mat(0x987044), flowerMats=MAP_VARIANT===2?[mat(0xb7a2ef),mat(0xd0a6d9),mat(0xd4e8d8)]:MAP_VARIANT===3?[mat(0xffd18a),mat(0xff9b82),mat(0xf3edc6)]:[mat(0xffe18a),mat(0xffa7c7),mat(0xffffff)];
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const obstacles=[];
 function block(x,z,w,d,h=2.8,material=hedge){
+ x*=1.55;z*=1.55;w*=1.55;d*=1.55;
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
  obstacles.push({minX:x-w/2-.48,maxX:x+w/2+.48,minZ:z-d/2-.48,maxZ:z+d/2+.48});return m;
 }
 // Perimeter and garden maze
-block(-15,-24,20,1.2);block(15,-24,20,1.2);block(0,24,50,1.2);block(-24,0,1.2,49);block(24,0,1.2,49);
-// Close the narrow perimeter gaps beside the garage; its doorway is the only opening.
-block(-3.8,-24,2.4,1.2);block(3.8,-24,2.4,1.2);
+block(0,-24.5,50,1.2);block(0,24.5,50,1.2);block(-24.5,0,1.2,50);block(24.5,0,1.2,50);
 const mazeLayouts={
 1:[[-10,-11,1.2,12],[-4,-13,1.2,10],[3,-10,1.2,13],[10,-12,1.2,10],[-13,0,9,1.2],[-5,-2,8,1.2],[5,0,9,1.2],[13,1,7,1.2],[-10,10,1.2,10],[-2,11,1.2,9],[7,10,1.2,10],[8,14,1.2,1.2],[-14,6,1.2,5],[1,5,1.2,6]],
 2:[[-12,-13,1.2,9],[-7,-8,1.2,11],[-1,-13,1.2,8],[6,-10,1.2,12],[12,-12,1.2,8],[-14,-3,7,1.2],[-7,-1,8,1.2],[2,-3,8,1.2],[10,-1,8,1.2],[-11,7,1.2,10],[-3,9,1.2,9],[5,7,1.2,11],[8,7,1.2,8],[-14,13,6,1.2],[8,16,8,1.2]],
@@ -123,7 +122,7 @@ for(const [baseX,baseZ] of [[-7,5],[8,-5],[13,-6],[-14,-12]]){
 // Flowers and rounded bushes for a playful garden look
 for(let i=0;i<75;i++){
  const x=(Math.random()-.5)*44,z=(Math.random()-.5)*44;
- if(Math.abs(x)<3&&Math.abs(z)<3)continue;
+ if(Math.abs(x)<3&&Math.abs(z)<3)continue;if(obstacles.some(o=>x>o.minX-.4&&x<o.maxX+.4&&z>o.minZ-.4&&z<o.maxZ+.4))continue;
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.35,6),mat(0x397d3e));stem.position.set(x,.18,z);scene.add(stem);
  const f=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),flowerMats[i%3]);f.position.set(x,.42,z);scene.add(f);
 }
@@ -148,7 +147,7 @@ for(const [x,z] of [[-26,-20],[-25,18],[25,-21],[25,19],[-11,-26],[15,26]]){
  stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
 }
 // Research notebooks: collect them to learn about the infected and earn cones.
-const notebooks=[];
+const notebooks=[];const leafPickups=[];const itemPickups=[];let leaves=Math.max(0,Number(localStorage.getItem("gardenRunLeaves")||0));let inventory=[null,null,null];const itemDefinitions={shield:{name:"Листовой щит",icon:"🛡️"},energy:{name:"Энергия",icon:"⚡"},heart:{name:"Сердце",icon:"💚"}};
 let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),sprouts=Math.max(0,Number(localStorage.getItem("gardenRunSprouts")||0)),research=Math.max(0,Number(localStorage.getItem("gardenRunResearch")||0)),researchEncounterAwarded=false;
 let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
 const characterCatalog=[
@@ -164,7 +163,11 @@ const characterCatalog=[
  {id:"Philly",name:"Филли",trainingOnly:true,color:0x62b95b,face:0xa3e58b,description:"Зелёный мальчик из пластиковой пары"},
  {id:"Zlati",name:"Злати",trainingOnly:true,color:0x9c75d2,face:0xd3b5f2,description:"Фиолетовая девочка · 4 HP · разделяется на ноги и туловище"}
 ];
-function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));}
+function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));localStorage.setItem("gardenRunLeaves",String(leaves));}
+function updateInventory(){document.querySelector("#leafCount").textContent="🍃 "+leaves+" листьев";document.querySelectorAll(".invSlot").forEach((b,i)=>{const item=inventory[i];b.textContent=item?itemDefinitions[item].icon+" "+itemDefinitions[item].name:"＋ Пусто";b.disabled=!item;});}
+function addInventoryItem(item){const slot=inventory.findIndex(v=>!v);if(slot<0)return false;inventory[slot]=item;updateInventory();return true;}
+function useInventoryItem(slot){const item=inventory[slot];if(!item)return;if(item==="shield")shieldTimer=Math.max(shieldTimer,5);if(item==="energy")stamina=100;if(item==="heart"){if(hearts>=maxHearts){document.querySelector("#status").textContent="Здоровье уже полное.";return;}hearts=Math.min(maxHearts,hearts+1);updateHearts();}inventory[slot]=null;updateInventory();playGameSound("collect");}
+document.querySelectorAll(".invSlot").forEach(b=>b.addEventListener("click",()=>useInventoryItem(Number(b.dataset.slot))));
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
 const characterDetails={
  Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★ · Страх 3★ · Храбрость 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
@@ -235,6 +238,12 @@ function makeNotebook(x,z){
  book.position.set(x,.62,z);scene.add(book);notebooks.push({group:book,x,z,taken:false});
 }
 [[-2,14],[8,14],[14,-3]].forEach(p=>makeNotebook(...p));
+function pickupPoint(){for(let i=0;i<140;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}return [0,0];}
+function makeLeafPickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x71c95c));leaf.scale.set(1.5,.42,.8);leaf.rotation.z=-.35;g.add(leaf);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,6),mat(0x397d3e));stem.position.y=-.12;g.add(stem);g.position.set(x,.45,z);scene.add(g);leafPickups.push({group:g,x,z,taken:false});}
+for(let i=0;i<16;i++)makeLeafPickup();
+function makeItemPickup(type){const [x,z]=pickupPoint(),g=new THREE.Group(),color=type==="shield"?0x78b95d:type==="energy"?0xe8c95b:0xe98cae;const orb=new THREE.Mesh(new THREE.DodecahedronGeometry(.34,0),mat(color));orb.position.y=.55;g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,7,18),mat(0xe5edc7));ring.position.y=.55;g.add(ring);g.position.set(x,0,z);scene.add(g);itemPickups.push({group:g,x,z,type,taken:false});}
+["shield","energy","heart","shield","energy","heart"].forEach(makeItemPickup);
+updateInventory();
 // Small synthesized feedback sounds. Audio starts only after the player interacts.
 let gameAudio=null;
 function playGameSound(kind){
@@ -267,14 +276,13 @@ function unlockGameAudio(){
 }
 document.addEventListener("pointerdown",unlockGameAudio,{passive:true});
 document.addEventListener("touchstart",unlockGameAudio,{passive:true,once:true});
-function updateCollectibles(){
- document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🌰 "+cones;saveWallet();
- document.querySelector("#research").textContent="Исследование: "+research+"%";
-}
+function updateCollectibles(){document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🌰 "+cones;updateInventory();saveWallet();document.querySelector("#research").textContent="Исследование: "+research+"%";}
+function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves++;updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +1 лист";}
+function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}item.taken=true;item.group.visible=false;playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
- cones+=3;research=Math.min(100,research+1);localStorage.setItem("gardenRunResearch",String(research));updateCollectibles();playGameSound("collect");renderShopIfOpen();
- document.querySelector("#status").textContent="Блокнот найден! +1% исследования, +3 шишки";
+ if(!trainingMode)cones+=3;research=Math.min(100,research+1);localStorage.setItem("gardenRunResearch",String(research));updateCollectibles();playGameSound("collect");renderShopIfOpen();
+ document.querySelector("#status").textContent=trainingMode?"Блокнот найден! +1% исследования":"Блокнот найден! +1% исследования, +3 шишки";
 }
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
@@ -304,9 +312,9 @@ function makeTaskPanel(x,z){
   const pointer=new THREE.Mesh(new THREE.BoxGeometry(.045,.3,.08),mat(0xffd45c));pointer.position.set(-.27,1.49,.29);pointer.userData.timingPointer=true;group.add(pointer);
   for(let i=0;i<3;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),mat(0x57c978));lamp.position.set(-.2+i*.2,1.83,.24);group.add(lamp);}
  }else{
-  const wireColors=[0xf05a55,0x55a9ed,0xf2c84b];
-  for(let i=0;i<3;i++){
-   const y=1.76-i*.23;
+  const wireColors=[0xf05a55,0x55a9ed,0xf2c84b,0x68c779,0xb17ce0,0xe58b45];
+  for(let i=0;i<6;i++){
+   const y=1.92-i*.14;
    const points=[new THREE.Vector3(-.31,y,.25),new THREE.Vector3(-.12,y+(i%2?.06:-.06),.32),new THREE.Vector3(.12,y+(i%2?-.06:.06),.32),new THREE.Vector3(.31,y,.25)];
    const wire=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),12,.025,5,false),mat(wireColors[i]));wire.castShadow=true;group.add(wire);
    const socketL=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.035,10),mat(0x343b3a));socketL.rotation.x=Math.PI/2;socketL.position.set(-.34,y,.25);group.add(socketL);
@@ -383,11 +391,11 @@ function openTask(task){
  if(!task||task.done||activeTask)return;
  activeTask=task;taskModal.style.display="grid";interactButton.style.display="none";
  const mini=document.querySelector("#miniArea"),cut=document.querySelector("#cutBtn");
- cut.style.display=task.type==="vines"?"block":"none";cut.disabled=false;
+ cut.style.display=task.type==="vines"?"block":"none";cut.disabled=false;cut.textContent="✂ Обрезать лозу";
  if(task.type==="vines"){
   document.querySelector("#taskCard h2").textContent="Заросший щиток";
   document.querySelector("#taskCard p").textContent="Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!";
-  rootProgress.textContent="Осталось зарослей: "+task.roots;task.rootSequence=Array.from({length:landyWorkTimer>0?2:3},()=>Math.floor(Math.random()*3));task.rootStep=0;cut.style.display="none";mini.innerHTML='<div id="rootHint"></div><div id="rootButtons" style="display:flex;gap:8px;justify-content:center"></div>';for(let i=0;i<3;i++){const b=document.createElement("button");b.textContent="КНОПКА "+(i+1);b.addEventListener("click",()=>pressRootButton(task,i));document.querySelector("#rootButtons").appendChild(b);}updateRootPrompt(task);
+  rootProgress.textContent="Осталось лозы: "+task.roots;mini.innerHTML='<div id="miniHint">Обрезай все лианы и корни на щитке.</div>';
  }else if(task.type==="timing"){
   document.querySelector("#taskCard h2").textContent="Стабилизация напряжения";
   document.querySelector("#taskCard p").textContent="Останови бегунок в зелёной зоне три раза.";
@@ -399,8 +407,8 @@ function openTask(task){
   document.querySelector("#taskCard h2").textContent="Перепутанные провода";
   document.querySelector("#taskCard p").textContent="Соедини пары проводов одинакового цвета.";
   task.wirePairs=0;task.wireSelected=null;
-  rootProgress.textContent="Пары: 0/3";
-  mini.innerHTML='<div id="wireGrid"></div><div id="miniHint">Выбери цвет слева, затем такой же справа.</div>';
+  rootProgress.textContent="Пары: 0/6";
+  mini.innerHTML='<div id="wireGrid"></div><div id="miniHint">Выбирай любой провод с любой стороны, затем найди пару такого же цвета.</div>';
   renderWireButtons(task);
  }
 }
@@ -424,33 +432,26 @@ function stopTiming(){
 }
 function renderWireButtons(task){
  const grid=document.querySelector("#wireGrid");if(!grid)return;
- const colors=["#e35e55","#4e9bd4","#e5bd45"];
- const leftOrder=[0,1,2].sort(()=>Math.random()-.5);
- const rightOrder=[0,1,2].sort(()=>Math.random()-.5);
+ const colors=["#e35e55","#4e9bd4","#e5bd45","#68b978","#a879d2","#e58b45"];
+ const leftOrder=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
+ const rightOrder=[0,1,2,3,4,5].sort(()=>Math.random()-.5);
  task.wireTargets=rightOrder;
  grid.innerHTML="";
- for(let side=0;side<2;side++)for(let i=0;i<3;i++){
+ for(let side=0;side<2;side++)for(let i=0;i<6;i++){
   const colorIndex=side===0?leftOrder[i]:rightOrder[i];
-  const btn=document.createElement("button");btn.textContent=side===0?"ВЫХОД "+(i+1):"ВХОД "+(i+1);
+  const btn=document.createElement("button");btn.textContent=(side===0?"ЛЕВЫЙ ":"ПРАВЫЙ ")+(i+1);
   btn.style.background=colors[colorIndex];btn.dataset.side=String(side);btn.dataset.color=String(colorIndex);btn.dataset.colorName=["красный","синий","жёлтый"][colorIndex];
   btn.addEventListener("click",()=>chooseWire(task,btn));grid.appendChild(btn);
  }
 }
 function chooseWire(task,btn){
  if(activeTask!==task||btn.disabled)return;
- if(btn.dataset.side==="0"){
-  if(task.wireSelected)task.wireSelected.disabled=false;
-  task.wireSelected=btn;btn.disabled=true;document.querySelector("#miniHint").textContent="Теперь найди справа провод цвета: "+task.wireSelected.dataset.colorName+".";return;
- }
- if(!task.wireSelected){document.querySelector("#miniHint").textContent="Сначала выбери провод слева.";return;}
- if(task.wireSelected.dataset.color===btn.dataset.color){
-  task.wirePairs++;task.wireSelected.disabled=true;btn.disabled=true;
-  document.querySelector("#miniHint").textContent="Соединение верное!";
- }else{
-  task.wireSelected.disabled=false;document.querySelector("#miniHint").textContent="Цвета не совпали. Попробуй ещё раз.";
- }
- task.wireSelected=null;document.querySelector("#rootProgress").textContent="Пары: "+task.wirePairs+"/3";
- if(task.wirePairs>=3)completeTask(task);
+ if(!task.wireSelected){task.wireSelected=btn;btn.disabled=true;document.querySelector("#miniHint").textContent="Теперь выбери любой другой провод того же цвета.";return;}
+ if(task.wireSelected===btn)return;
+ if(task.wireSelected.dataset.color===btn.dataset.color&&task.wireSelected.dataset.side!==btn.dataset.side){task.wirePairs++;task.wireSelected.disabled=true;btn.disabled=true;document.querySelector("#miniHint").textContent="Соединение верное!";}
+ else{task.wireSelected.disabled=false;document.querySelector("#miniHint").textContent="Не совпало — попробуй другую пару.";}
+ task.wireSelected=null;document.querySelector("#rootProgress").textContent="Пары: "+task.wirePairs+"/6";
+ if(task.wirePairs>=6)completeTask(task);
 }
 function updateRootPrompt(task){const target=task.rootSequence[task.rootStep];const hint=document.querySelector("#rootHint");if(hint)hint.textContent="Нажми КНОПКУ "+(target+1)+" · "+(task.rootStep+1)+"/"+task.rootSequence.length;}
 function pressRootButton(task,index){if(activeTask!==task||task.type!=="vines")return;if(index===task.rootSequence[task.rootStep]){task.rootStep++;const next=task.group.children.find(child=>child.userData.root&&child.visible);if(next)next.visible=false;if(task.rootStep>=task.rootSequence.length){completeTask(task);return;}updateRootPrompt(task);}else{task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);document.querySelector("#rootHint").textContent="Не та кнопка! Попробуй заново.";setTimeout(()=>{if(activeTask===task)updateRootPrompt(task);},650);}}
@@ -459,7 +460,7 @@ function cutRoot(){
  activeTask.roots--;
  const nextVine=activeTask.group.children.find(child=>child.userData.root&&child.visible);
  if(nextVine)nextVine.visible=false;
- rootProgress.textContent=activeTask.roots>0?"Осталось зарослей: "+activeTask.roots:"Щиток починен!";
+ rootProgress.textContent=activeTask.roots>0?"Осталось лозы: "+activeTask.roots:"Щиток починен!";
  if(activeTask.roots<=0){
   document.querySelector("#cutBtn").disabled=true;
   activeTask.group.children.forEach(child=>{if(child.userData.root)child.visible=false;});
@@ -538,10 +539,10 @@ function setBusDoor(open){busDoorOpen=open;busDoor.visible=!open;doorStripe.visi
 function busDoorway(x,z){return x>15.35&&x<16.55&&z>14.35&&z<15.55;}
 function busInterior(x,z){return x>12.2&&x<15.45&&z>11.1&&z<16.9;}
 function busOccupied(x,z){return x>12.2&&x<16.55&&z>11.1&&z<16.9;}
-function busBlocks(x,z){if(x<=busObstacle.minX||x>=busObstacle.maxX||z<=busObstacle.minZ||z>=busObstacle.maxZ)return false;return !(busDoorOpen&&busDoorway(x,z));}
+function busBlocks(x,z){if(busInterior(x,z))return false;if(x<=busObstacle.minX||x>=busObstacle.maxX||z<=busObstacle.minZ||z>=busObstacle.maxZ)return false;return !(busDoorOpen&&busDoorway(x,z));}
 setBusDoor(true);
 function startBusDoorCountdown(){busDoorTimer=10;setBusDoor(true);}
-function updateBusDoor(dt){if(busDoorOpen&&!keyCollected){busDoorTimer=Math.max(0,busDoorTimer-dt);if(busDoorTimer<=0){if(busOccupied(player.position.x,player.position.z)){player.position.set(17.15,0,14.95);document.querySelector("#status").textContent="Дверь автобуса закрылась — тебя вывело наружу.";}setBusDoor(false);}}}
+function updateBusDoor(dt){if(busDoorOpen&&!keyCollected){if(busOccupied(player.position.x,player.position.z)){busDoorTimer=1;return;}busDoorTimer=Math.max(0,busDoorTimer-dt);if(busDoorTimer<=0)setBusDoor(false);}}
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
 // Solid garage shell: the back and side walls always block movement.
 const garageCollisionWalls=[
@@ -796,14 +797,14 @@ function goToNextPark(){
  location.href=url.toString();
 }
 function restartRun(){
- maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);infected.position.set(spawnOffsets[0],0,-20);
- extraInfected.forEach((enemy,i)=>{enemy.group.position.set(spawnOffsets[i+1],0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.releaseDelay=.75*(i+1);});
+ maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
+ extraInfected.forEach((enemy,i)=>{enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20));enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
  garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;startBusDoorCountdown();
  endModal.style.display="none";document.querySelector("#restart").textContent="Играть снова";nextParkAvailable=false;document.querySelector("#start").style.display="none";
- taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
+ taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});inventory=[null,null,null];leafPickups.forEach(p=>{p.taken=false;p.group.visible=true;});itemPickups.forEach(p=>{p.taken=false;p.group.visible=true;});updateInventory();
  notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;research=0;researchEncounterAwarded=false;updateCollectibles();
  document.querySelector("#taskCount").textContent="0/"+requiredTasks+" задания";
  document.querySelector("#status").textContent="Исследуй садовый лабиринт";
@@ -858,13 +859,14 @@ function hasLineOfSight(group=infected){
  return true;
 }
 const collides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
+function safeGardenPoint(px,pz){if(!collides(px,pz))return new THREE.Vector3(px,0,pz);for(let r=1;r<45;r++)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(Math.abs(x)<36.5&&Math.abs(z)<36.5&&!collides(x,z))return new THREE.Vector3(x,0,z);}return new THREE.Vector3(0,0,0);}
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
 const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
 const garageSolidAt=(x,z)=>garageCollisionWalls.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
 function randomGardenPatrolPoint(){
  for(let attempt=0;attempt<36;attempt++){
-  const x=-15+Math.random()*30,z=-15+Math.random()*30;
+  const x=-34+Math.random()*68,z=-34+Math.random()*68;
   if(Math.hypot(x-14,z-14)<4.5||Math.hypot(x,z+20)<4.5)continue;
   if(!collides(x,z))return new THREE.Vector3(x,0,z);
  }
@@ -1050,7 +1052,7 @@ function enterPark(isTraining=false){
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
  interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;
  const savedHP=runParams.get("continue")==="1"?Number(runParams.get("hp")):NaN;
- hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;startBusDoorCountdown();
+ hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);yaw=Math.PI/2;pitch=.22;infected.position.copy(safeGardenPoint(-20,-20));extraInfected.forEach((enemy,i)=>enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20)));started=true;startBusDoorCountdown();
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 function updateLobbyInteraction(){
@@ -1273,6 +1275,8 @@ function animate(){
    }
   }
   for(const note of notebooks){if(!note.taken&&Math.hypot(player.position.x-note.x,player.position.z-note.z)<1.15)collectNotebook(note);}
+  for(const leaf of leafPickups){if(!leaf.taken&&Math.hypot(player.position.x-leaf.x,player.position.z-leaf.z)<1.15)collectLeaf(leaf);}
+  for(const item of itemPickups){if(!item.taken&&Math.hypot(player.position.x-item.x,player.position.z-item.z)<1.25)collectItem(item);}
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
   if(garageOpenForKey&&!keyCollected){const gd=Math.hypot(player.position.x,player.position.z+20);if(gd<3&&gd<nearestDistance){nearestDistance=gd;nearbyTask="garage";}}
@@ -1286,8 +1290,8 @@ function animate(){
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
-   if(Math.abs(nextX)<22.8&&!garageSolidAt(nextX,player.position.z)&&(flightTimer>0||!playerCollides(nextX,player.position.z)))player.position.x=nextX;
-   if(Math.abs(nextZ)<22.8&&!garageSolidAt(player.position.x,nextZ)&&(flightTimer>0||!playerCollides(player.position.x,nextZ)))player.position.z=nextZ;
+   if(Math.abs(nextX)<37.1&&!garageSolidAt(nextX,player.position.z)&&(flightTimer>0||!playerCollides(nextX,player.position.z)))player.position.x=nextX;
+   if(Math.abs(nextZ)<37.1&&!garageSolidAt(player.position.x,nextZ)&&(flightTimer>0||!playerCollides(player.position.x,nextZ)))player.position.z=nextZ;
    player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(running?15:10);body.position.y=(phillyForm==="nightmare"?1.35:1.05)+Math.abs(Math.sin(walkTime*2))*.025;for(const limb of limbRig.arms)limb.pivot.rotation.x=Math.sin(walkTime)*.72*limb.side;for(const limb of limbRig.legs)limb.pivot.rotation.x=-Math.sin(walkTime)*.82*limb.side;if(zlatiSplit)setZlatiPartPositions();
   }else body.position.y=1.05;
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4+player.position.y*.65,player.position.z+Math.cos(yaw)*-7);
