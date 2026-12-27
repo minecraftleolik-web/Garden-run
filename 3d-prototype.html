@@ -109,12 +109,11 @@ function block(x,z,w,d,h=2.8,material=hedge){
 block(-15,-24,20,1.2);block(15,-24,20,1.2);block(0,24,50,1.2);block(-24,0,1.2,49);block(24,0,1.2,49);
 // Close the narrow perimeter gaps beside the garage; its doorway is the only opening.
 block(-3.8,-24,2.4,1.2);block(3.8,-24,2.4,1.2);
-[
- [-10,-11,1.2,12],[-4,-13,1.2,10],[3,-10,1.2,13],[10,-12,1.2,10],
- [-13,0,9,1.2],[-5,-2,8,1.2],[5,0,9,1.2],[13,1,7,1.2],
- [-10,10,1.2,10],[-2,11,1.2,9],[7,10,1.2,10],[13,13,1.2,1.2],
- [-14,6,1.2,5],[1,5,1.2,6]
-].forEach(a=>block(...mapCoords(...a)));
+const mazeLayouts={
+1:[[-10,-11,1.2,12],[-4,-13,1.2,10],[3,-10,1.2,13],[10,-12,1.2,10],[-13,0,9,1.2],[-5,-2,8,1.2],[5,0,9,1.2],[13,1,7,1.2],[-10,10,1.2,10],[-2,11,1.2,9],[7,10,1.2,10],[13,13,1.2,1.2],[-14,6,1.2,5],[1,5,1.2,6]],
+2:[[-12,-13,1.2,9],[-7,-8,1.2,11],[-1,-13,1.2,8],[6,-10,1.2,12],[12,-12,1.2,8],[-14,-3,7,1.2],[-7,-1,8,1.2],[2,-3,8,1.2],[10,-1,8,1.2],[-11,7,1.2,10],[-3,9,1.2,9],[5,7,1.2,11],[13,9,1.2,8],[-14,13,6,1.2],[1,14,9,1.2]],
+3:[[-13,-12,1.2,8],[-8,-14,1.2,7],[-2,-10,1.2,12],[5,-13,1.2,8],[12,-9,1.2,12],[-12,-4,8,1.2],[-3,-3,9,1.2],[7,-3,8,1.2],[13,1,1.2,9],[-10,5,1.2,9],[-3,8,1.2,10],[5,8,1.2,8],[12,12,1.2,7],[-14,13,1.2,1.2],[1,14,8,1.2]]
+};mazeLayouts[MAP_VARIANT].forEach(a=>block(...mapCoords(...a)));
 // Little wooden crates
 for(const [baseX,baseZ] of [[-7,5],[8,-5],[13,-6],[-14,-12]]){
  const [x,z]=mapCoords(baseX,baseZ);
@@ -515,6 +514,7 @@ for(const side of [-1,1]){
 }
 const busDoor=new THREE.Mesh(new THREE.BoxGeometry(.08,1.55,.82),busGlass);busDoor.position.set(1.94,1.55,.95);bus.add(busDoor);
 const doorStripe=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.82),busMetal);doorStripe.position.set(1.96,2.34,.95);bus.add(doorStripe);
+const busDoorStep=new THREE.Mesh(new THREE.BoxGeometry(.62,.12,.95),busMetal);busDoorStep.position.set(1.98,.55,.95);bus.add(busDoorStep);
 for(const x of [-1.25,1.25]){
  for(const z of [-1.9,1.9]){
   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,16),busRubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);wheel.castShadow=true;bus.add(wheel);
@@ -531,7 +531,15 @@ const grill=new THREE.Mesh(new THREE.BoxGeometry(1.05,.42,.08),busMetal);grill.p
 const busBadge=new THREE.Mesh(new THREE.BoxGeometry(.58,.16,.09),mat(0xf0d879));busBadge.position.set(0,1.48,3.1);bus.add(busBadge);
 bus.position.set(14,0,14);
 // Keep the bus solid for the player and infected pathfinding; leave a narrow approach for the exit interaction.
-obstacles.push({minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28});
+const busObstacle={minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28};obstacles.push(busObstacle);
+let busDoorOpen=true,busDoorTimer=10;
+function setBusDoor(open){busDoorOpen=open;busDoor.visible=!open;doorStripe.visible=!open;busDoorStep.visible=open;}
+function busDoorway(x,z){return x>15.35&&x<16.55&&z>14.35&&z<15.55;}
+function busInterior(x,z){return x>12.2&&x<15.45&&z>11.1&&z<16.9;}
+function busBlocks(x,z){if(x<=busObstacle.minX||x>=busObstacle.maxX||z<=busObstacle.minZ||z>=busObstacle.maxZ)return false;return !(busDoorOpen&&busDoorway(x,z));}
+setBusDoor(true);
+function startBusDoorCountdown(){busDoorTimer=10;setBusDoor(true);}
+function updateBusDoor(dt){if(busDoorOpen&&!keyCollected){busDoorTimer=Math.max(0,busDoorTimer-dt);if(busDoorTimer<=0){if(busInterior(player.position.x,player.position.z)){player.position.set(17.15,0,14.95);document.querySelector("#status").textContent="Дверь автобуса закрылась — тебя вывело наружу.";}setBusDoor(false);}}}
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
 // Solid garage shell: the back and side walls always block movement.
 const garageCollisionWalls=[
@@ -548,7 +556,7 @@ function openGarageForKey(){
 }
 function collectGarageKey(){
  if(!garageOpenForKey||keyCollected)return;
- keyCollected=true;keyGroup.visible=false;garageRush=true;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=true;enemy.postKeyHunt=false;enemy.aggro=false;});escapeTimer=30;playGameSound("key");
+ keyCollected=true;keyGroup.visible=false;garageRush=true;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=true;enemy.postKeyHunt=false;enemy.aggro=false;enemy.search=0;});escapeTimer=30;setBusDoor(true);playGameSound("key");
  document.querySelector("#floorTimer").textContent="⏱ 30";
  document.querySelector("#status").textContent="Ключи у тебя! Беги к автобусу!";
 }
@@ -557,7 +565,7 @@ function beginGarageRelease(){
  extraInfected.forEach((enemy,index)=>{enemy.released=false;enemy.releaseDelay=.75*(index+1);});
  setGarageOpen(true);
 }
-function reachBus(){playGameSound("win");finishRun("Этаж пройден!","Ты добрался до автобуса с ключами. Отличная работа! Следующий этаж уже ждёт.");}
+function reachBus(){if(!keyCollected||!busInterior(player.position.x,player.position.z))return;playGameSound("win");finishRun("Этаж пройден!","Ты вошёл в автобус с ключами. Следующий этаж уже ждёт.");}
 // Danny-like placeholder character
 const player=new THREE.Group();scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.65,5,10),mat(0x62bd62));body.position.y=1.05;body.castShadow=true;player.add(body);
@@ -566,6 +574,8 @@ const eyeMat=new THREE.MeshStandardMaterial({color:0x18251b});
 for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyeMat);e.position.set(x,1.6,.51);player.add(e);}
 const feet=mat(0x356d45);
 for(const x of [-.23,.23]){const f=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),feet);f.scale.set(1,.55,1.3);f.position.set(x,.18,.04);player.add(f);}
+const limbMat=mat(0x356d45),armMat=mat(0x62bd62),limbRig={arms:[],legs:[]};
+for(const side of [-1,1]){const ap=new THREE.Group();ap.position.set(side*.48,1.48,0);player.add(ap);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.48,4,8),armMat);arm.position.y=-.28;ap.add(arm);limbRig.arms.push({pivot:ap,side});const lp=new THREE.Group();lp.position.set(side*.23,.43,0);player.add(lp);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.43,4,8),limbMat);leg.position.y=-.22;lp.add(leg);limbRig.legs.push({pivot:lp,side});}
 player.position.set(0,0,14);
 const characterAccessory=new THREE.Group();player.add(characterAccessory);
 function applyCharacterAppearance(){
@@ -786,7 +796,7 @@ function restartRun(){
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
- garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
+ garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;startBusDoorCountdown();
  endModal.style.display="none";document.querySelector("#restart").textContent="Играть снова";nextParkAvailable=false;document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
  notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;research=0;researchEncounterAwarded=false;updateCollectibles();
@@ -831,8 +841,8 @@ function findPath(sx,sz,tx,tz){
  result.reverse();return result;
 }
 const eyeIndicator=document.querySelector("#eye");
-function hasLineOfSight(){
- const ax=player.position.x,az=player.position.z,bx=infected.position.x,bz=infected.position.z;
+function hasLineOfSight(group=infected){
+ const ax=player.position.x,az=player.position.z,bx=group.position.x,bz=group.position.z;
  for(const o of obstacles){
   const steps=18;
   for(let i=1;i<steps;i++){
@@ -842,9 +852,9 @@ function hasLineOfSight(){
  }
  return true;
 }
-const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
+const collides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
-const playerCollides=(x,z)=>obstacles.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
+const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
 const garageSolidAt=(x,z)=>garageCollisionWalls.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
 function randomGardenPatrolPoint(){
@@ -1033,7 +1043,7 @@ function enterPark(isTraining=false){
  document.querySelector("#hud").style.display="block";
  document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
- interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;
+ interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;startBusDoorCountdown();
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 function updateLobbyInteraction(){
@@ -1131,7 +1141,7 @@ function animate(){
   updateLobbyInteraction();
  }
  if(started){
-  hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
+  updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
   doorAnimation=THREE.MathUtils.damp(doorAnimation,garageDoorTarget,5,dt);garageDoor.position.y=doorAnimation;
   if(garageReleaseActive){
    garageReleaseElapsed+=dt;
@@ -1178,10 +1188,10 @@ function animate(){
    }
   }
   const distance=infected.position.distanceTo(player.position);
-  if(garageRush&&infectedReleased&&Math.hypot(infected.position.x,infected.position.z+20)<2.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
-  const lineOfSight=hasLineOfSight();
-  const visible=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
-  if(garageRush){infectedAggro=true;searchTimer=999;}
+  if(garageRush&&infectedReleased&&Math.hypot(infected.position.x-15.7,infected.position.z-14.95)<1.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
+  const lineOfSight=hasLineOfSight(infected),visible=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
+  if(garageRush&&visible&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;searchTimer=4;}
+  else if(garageRush){infectedAggro=false;searchTimer=0;}
   else if(visible&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;searchTimer=4;if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){research=Math.min(100,research+5);localStorage.setItem("gardenRunResearch",String(research));researchEncounterAwarded=true;updateCollectibles();renderShopIfOpen();}}
   else if(infectedAggro){
    // Hiding behind an obstacle makes the infected lose the player faster.
@@ -1194,9 +1204,9 @@ function animate(){
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&(infectedAggro||garageRush)&&infectedStun<=0){
    pathTimer-=dt;
-   if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,garageRush?0:player.position.x,garageRush?-20:player.position.z);pathIndex=0;pathTimer=.35;}
+   if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:player.position.x,garageRush?14.95:player.position.z);pathIndex=0;pathTimer=.35;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
-   const target=chasePath[pathIndex]||(garageRush?new THREE.Vector3(0,0,-20):player.position);
+   const target=chasePath[pathIndex]||(garageRush?new THREE.Vector3(15.7,0,14.95):player.position);
    const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
    if(dir.lengthSq()>.01){
     dir.normalize();const step=INFECTED_SPEED*dt*(starriSlowTimer>0?.55:1),nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;
@@ -1214,8 +1224,9 @@ function animate(){
    enemy.stun=Math.max(0,enemy.stun-dt);
    if(!enemy.released||enemy.stun>0)continue;
    const enemyDistance=enemy.group.position.distanceTo(player.position);
-   if(enemy.garageRush){enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x,enemy.group.position.z+20)<2.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
-   else if(enemyDistance<8&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;}
+   const enemyVisible=enemyDistance<10&&hasLineOfSight(enemy.group)&&skyInvisibleTimer<=0;
+   if(enemy.garageRush){if(enemyVisible&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.garageRush=false;enemy.aggro=true;enemy.search=4;}else{enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x-15.7,enemy.group.position.z-14.95)<1.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}}
+   else if(enemyVisible&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;}
    else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
    const chasing=enemy.aggro&&!enemy.garageRush;
    if(!trainingMode&&chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
@@ -1223,7 +1234,7 @@ function animate(){
     if(enemy.postKeyHunt){if(enemy.group.position.distanceTo(enemy.patrolTarget)<.9){enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
     else{enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;if(enemy.patrolPause<=0.7){for(let attempt=0;attempt<10;attempt++){const point=randomGardenPatrolPoint();if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}}}}}
    }
-   const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(0,0,-20):(chasing?player.position:enemy.patrolTarget));
+   const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?player.position:enemy.patrolTarget));
    if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
     if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.35:0.55;}
@@ -1258,7 +1269,7 @@ function animate(){
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
   if(garageOpenForKey&&!keyCollected){const gd=Math.hypot(player.position.x,player.position.z+20);if(gd<3&&gd<nearestDistance){nearestDistance=gd;nearbyTask="garage";}}
-  if(keyCollected&&Math.hypot(player.position.x-14,player.position.z-14)<3)reachBus();
+  if(keyCollected&&busInterior(player.position.x,player.position.z))reachBus();
   interactButton.textContent=nearbyTask==="garage"?"ЗАБРАТЬ КЛЮЧИ":"ПОЧИНИТЬ ЩИТОК";
   interactButton.style.display=nearbyTask&&!activeTask?"block":"none";
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
@@ -1270,7 +1281,7 @@ function animate(){
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
    if(Math.abs(nextX)<22.8&&!garageSolidAt(nextX,player.position.z)&&(flightTimer>0||!playerCollides(nextX,player.position.z)))player.position.x=nextX;
    if(Math.abs(nextZ)<22.8&&!garageSolidAt(player.position.x,nextZ)&&(flightTimer>0||!playerCollides(player.position.x,nextZ)))player.position.z=nextZ;
-   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=(phillyForm==="nightmare"?1.35:1.05)+Math.abs(Math.sin(walkTime))*.08;if(zlatiSplit)setZlatiPartPositions();
+   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(running?15:10);body.position.y=(phillyForm==="nightmare"?1.35:1.05)+Math.abs(Math.sin(walkTime*2))*.025;for(const limb of limbRig.arms)limb.pivot.rotation.x=Math.sin(walkTime)*.72*limb.side;for(const limb of limbRig.legs)limb.pivot.rotation.x=-Math.sin(walkTime)*.82*limb.side;if(zlatiSplit)setZlatiPartPositions();
   }else body.position.y=1.05;
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4+player.position.y*.65,player.position.z+Math.cos(yaw)*-7);
   camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);
