@@ -318,8 +318,8 @@ function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visib
 function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}item.taken=true;item.group.visible=false;playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
- if(!trainingMode){cones+=3;const type=item.characterType;if(infectedResearch[type]>=100)infectedNotebookCurrency[type]=(infectedNotebookCurrency[type]||0)+1;else infectedResearch[type]=Math.min(100,(infectedResearch[type]||0)+1);saveInfectedResearch();}updateCollectibles();playGameSound("collect");renderShopIfOpen();updateResearchStand();
- document.querySelector("#status").textContent=trainingMode?"Блокнот найден!":(infectedResearch[item.characterType]>=100?"Блокнот найден! +3 шишки · +1 особый блокнот":"Блокнот найден! +3 шишки · "+item.characterType+" +1% исследования");
+ let specialNotebook=false;if(!trainingMode){cones+=3;const type=item.characterType;specialNotebook=(infectedResearch[type]||0)>=100;if(specialNotebook)infectedNotebookCurrency[type]=(infectedNotebookCurrency[type]||0)+1;else infectedResearch[type]=Math.min(100,(infectedResearch[type]||0)+1);saveInfectedResearch();}updateCollectibles();playGameSound("collect");renderShopIfOpen();updateResearchStand();
+ document.querySelector("#status").textContent=trainingMode?"Блокнот найден!":(specialNotebook?"Блокнот найден! +3 шишки · +1 особый блокнот":"Блокнот найден! +3 шишки · "+item.characterType+" +1% исследования");
 }
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
