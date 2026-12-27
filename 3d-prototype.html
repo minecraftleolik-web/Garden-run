@@ -319,7 +319,7 @@ const extraInfected=[-0.75,0.75].map((offset,index)=>{
  const clone=infected.clone(true);
  clone.traverse(obj=>{if(obj.isMesh&&obj.material)obj.material=obj.material.clone();});
  clone.scale.setScalar(.92);clone.position.set(offset,0,-20);scene.add(clone);
- return {group:clone,home:new THREE.Vector3(index===0?-6:6,0,-15),path:[],pathTimer:0,pathIndex:0,stun:0};
+ return {group:clone,home:new THREE.Vector3(index===0?-6:6,0,-15),path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,search:0};
 });
 const infectedHome=new THREE.Vector3(0,0,-15.6);
 let infectedAggro=false,patrolAngle=0,searchTimer=0;
@@ -333,7 +333,7 @@ function finishRun(title,message){
 }
 function restartRun(){
  hearts=3;updateHearts();stamina=100;player.position.set(0,0,14);infected.position.set(0,0,-20);
- extraInfected.forEach((enemy,i)=>{enemy.group.position.set(i===0?-.75:.75,0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.stun=0;});
+ extraInfected.forEach((enemy,i)=>{enemy.group.position.set(i===0?-.75:.75,0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.stun=0;enemy.aggro=false;enemy.search=0;});
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
  garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;
  endModal.style.display="none";document.querySelector("#start").style.display="none";
@@ -478,13 +478,18 @@ function animate(){
   for(const enemy of extraInfected){
    enemy.stun=Math.max(0,enemy.stun-dt);
    if(enemy.stun>0)continue;
-   const goal=garageRush?new THREE.Vector3(0,0,-20):enemy.home;
+   const enemyDistance=enemy.group.position.distanceTo(player.position);
+   if(garageRush){enemy.aggro=false;enemy.search=0;}
+   else if(enemyDistance<8){enemy.aggro=true;enemy.search=3;}
+   else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
+   const chasing=enemy.aggro&&!garageRush;
+   const goal=garageRush?new THREE.Vector3(0,0,-20):(chasing?player.position:enemy.home);
    enemy.pathTimer-=dt;
-   if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=.55;}
+   if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||garageRush)?0.35:0.55;}
    while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
    const target=enemy.path[enemy.pathIndex]||goal;
    const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
-   if(dir.lengthSq()>.04){dir.normalize();const step=(garageRush?5.1:2.1)*dt;
+   if(dir.lengthSq()>.04){dir.normalize();const step=(garageRush?5.1:chasing?3.2:2.1)*dt;
     const nx=enemy.group.position.x+dir.x*step,nz=enemy.group.position.z+dir.z*step;
     if(!collides(nx,enemy.group.position.z))enemy.group.position.x=nx;
     if(!collides(enemy.group.position.x,nz))enemy.group.position.z=nz;
