@@ -219,7 +219,7 @@ function getCharacterSpeedStars(){
  if(selectedCharacter==="Chestly")return chestlySplit?3:2;
  return 3;
 }
-function getCharacterWalkSpeed(){return WALK_SPEED_BY_STARS[getCharacterSpeedStars()]||4.2;}
+function getCharacterWalkSpeed(){const s=getCharacterStat("Speed"),lo=Math.max(1,Math.min(5,Math.floor(s))),hi=Math.max(1,Math.min(5,Math.ceil(s))),a=WALK_SPEED_BY_STARS[lo],b=WALK_SPEED_BY_STARS[hi];return a+(b-a)*(s-Math.floor(s));}
 const characterDetails={
  Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★ · Страх 3★ · Храбрость 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
  Rebekka:{role:"Персонаж, специализирующийся на выполнении заданий.",stats:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★ · Страх 2★ · Храбрость 5★",passive:"В мультиплеере получает +1★ к Страху, если в команде есть Филли или Злати.",active:"На 10 секунд получает Скорость 5★, а остальные основные характеристики становятся 1★. Перезарядка — 30 секунд."},
@@ -1276,16 +1276,16 @@ function updateAbilityButton(){
 
 function throwCardyCard(){if(cardyThrown&&!cardyThrown.taken){document.querySelector("#status").textContent="Подбери предыдущую карту!";return;}const g=new THREE.Group(),c=new THREE.Mesh(new THREE.BoxGeometry(.48,.68,.045),mat(0xf5f0e5)),m=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.05),mat(0xc94e58));g.add(c);m.position.z=.03;g.add(m);const x=player.position.x+Math.sin(yaw)*1.5,z=player.position.z+Math.cos(yaw)*1.5;g.position.set(x,.22,z);scene.add(g);cardyThrown={group:g,x,z,taken:false};document.querySelector("#status").textContent="Карта Карди брошена — подбери её!";}
 function buildChestlyToy(kind){const g=new THREE.Group();if(kind==="car"){const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.35,.58),mat(0xc58a48));b.position.y=.35;g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(.48,.28,.48),mat(0x5d9ec4));cab.position.set(-.05,.62,0);g.add(cab);for(const x of [-.3,.3])for(const z of [-.29,.29]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,10),mat(0x302a27));w.rotation.z=Math.PI/2;w.position.set(x,.17,z);g.add(w);}}else{const t=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.3),mat(0xb68b59));t.position.y=.9;g.add(t);const h=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.34),mat(0xc99c67));h.position.y=1.38;g.add(h);const cap=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.42),mat(0x4c83bd));cap.position.y=1.58;g.add(cap);const tool=new THREE.Mesh(new THREE.BoxGeometry(.08,.55,.08),mat(0x9ca5a5));tool.position.set(.32,.85,.2);g.add(tool);const box=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.25),mat(0x426c9c));box.position.set(-.35,.35,.05);g.add(box);}return g;}
-function toggleChestlyParts(){if(abilityCooldown>0)return;if(!chestlySplit){chestlySplit=true;const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.position.set(player.position.x+1,0,player.position.z);plumber.position.set(player.position.x-1,0,player.position.z);parkWorld.add(car,plumber);chestlyParts=[{kind:"car",group:car},{kind:"plumber",group:plumber}];document.querySelector("#status").textContent="Машинка и сантехник вышли из сундука!";}else{chestlySplit=false;chestlyParts.forEach(p=>parkWorld.remove(p.group));chestlyParts=[];document.querySelector("#status").textContent="Игрушки вернулись в Чейстли.";}abilityCooldown=60;updateAbilityButton();}
+function toggleChestlyParts(){if(abilityCooldown>0)return;if(!chestlySplit){chestlySplit=true;const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.position.set(player.position.x+1,0,player.position.z);plumber.position.set(player.position.x-1,0,player.position.z);parkWorld.add(car,plumber);chestlyParts=[{kind:"car",group:car},{kind:"plumber",group:plumber}];ensureChestlyCommandUI();document.querySelector("#chestlyCommands").style.display="grid";document.querySelector("#status").textContent="Машинка и сантехник вышли из сундука!";}else{chestlySplit=false;chestlyParts.forEach(p=>parkWorld.remove(p.group));chestlyParts=[];const panel=document.querySelector("#chestlyCommands");if(panel)panel.style.display="none";document.querySelector("#status").textContent="Игрушки вернулись в Чейстли.";}abilityCooldown=60;updateAbilityButton();}
 function ensureChestlyCommandUI(){
  if(document.querySelector("#chestlyCommands"))return;
  const box=document.createElement("div");box.id="chestlyCommands";box.style.cssText="display:none;position:fixed;left:50%;bottom:105px;transform:translateX(-50%);z-index:15;background:#284d3c;border:2px solid #d6bd83;border-radius:16px;padding:10px;gap:7px;grid-template-columns:repeat(2,minmax(120px,1fr));width:min(360px,94vw)";
  box.innerHTML="<b style='grid-column:1/-1;text-align:center;color:white'>🧸 Команды игрушкам</b><button data-cmd='help-me'>Помоги мне</button><button data-cmd='help-handyman'>Помоги сантехнику</button><button data-cmd='distract'>Отвлеки заражённых</button><button data-cmd='follow'>Следуй за мной</button>";
- box.querySelectorAll("button[data-cmd]").forEach(b=>b.onclick=()=>{if(chestlyCommandCooldown>0){document.querySelector("#status").textContent="Команды перезаряжаются: "+Math.ceil(chestlyCommandCooldown)+"с";return;}chestlyCommand=b.dataset.cmd;chestlyCommandCooldown=15;box.style.display="none";document.querySelector("#status").textContent="Чейстли: команда принята — "+b.textContent;});
+ box.querySelectorAll("button[data-cmd]").forEach(b=>b.onclick=()=>{if(chestlyCommandCooldown>0){document.querySelector("#status").textContent="Команды перезаряжаются: "+Math.ceil(chestlyCommandCooldown)+"с";return;}chestlyCommand=b.dataset.cmd;chestlyCommandCooldown=15;box.style.display="grid";document.querySelector("#status").textContent="Чейстли: команда принята — "+b.textContent;});
  document.body.append(box);
 }
 function updateChestlyParts(dt){
- if(!chestlySplit)return;ensureChestlyCommandUI();const unfinished=taskPanels.filter(t=>!t.done);
+ if(!chestlySplit){const panel=document.querySelector("#chestlyCommands");if(panel)panel.style.display="none";return;}ensureChestlyCommandUI();document.querySelector("#chestlyCommands").style.display="grid";const unfinished=taskPanels.filter(t=>!t.done);
  for(const p of chestlyParts){
   const g=p.group;let tx=player.position.x,tz=player.position.z;
   if(p.kind==="car"){
@@ -1319,6 +1319,11 @@ function showRandomStats(){
  randomStatsPanel.querySelector("#randomStatsText").textContent=Object.entries(randomStats).map(([k,v])=>({Speed:"Скорость",Stamina:"Стамина",Work:"Работа",Skill:"Навык",Fear:"Страх",Bravery:"Храбрость"}[k]+": "+v+"★")).join(" · ");randomStatsPanel.style.display="grid";
 }
 
+function spawnInfectedCard(owner){const g=new THREE.Group(),card=new THREE.Mesh(new THREE.BoxGeometry(.4,.58,.04),mat(0x342b42)),sigil=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),mat(0xc95b78));g.add(card);sigil.position.z=.03;g.add(sigil);const a=Math.random()*Math.PI*2,r=.8+Math.random()*1.8,x=owner.position.x+Math.cos(a)*r,z=owner.position.z+Math.sin(a)*r;g.position.set(x,.22,z);scene.add(g);infectedCardDrops.push({group:g,x,z,life:30});}
+function updateInfectedCardDrops(dt){for(const c of infectedCardDrops){c.life-=dt;c.group.rotation.y+=dt*.8;if(c.life<=0)c.group.visible=false;if(c.life>0&&Math.hypot(player.position.x-c.x,player.position.z-c.z)<1.05){const stats=["Speed","Stamina","Work","Skill"],stat=stats[Math.floor(Math.random()*stats.length)],delta=[.5,1,1.5,2][Math.floor(Math.random()*4)];randomsDebuffStat=stat;randomsDebuffDelta=delta;randomsDebuffTimer=7;c.life=0;c.group.visible=false;document.querySelector("#status").textContent="Заражённая карта Карди: "+stat+" −"+delta+"★ на 7 секунд!";}}infectedCardDrops=infectedCardDrops.filter(c=>c.life>0);}
+function applyRandomsDebuff(){const keys=["Speed","Stamina","Work","Skill","Fear","Bravery"];randomsDebuffStat=keys[Math.floor(Math.random()*keys.length)];randomsDebuffDelta=[.5,1,1.5,2][Math.floor(Math.random()*4)];randomsDebuffTimer=7;document.querySelector("#status").textContent="Заражённый Рэндомс ослабил "+randomsDebuffStat+" на "+randomsDebuffDelta+"★ на 7 секунд!";}
+function cardyEscapeReward(){if(selectedCharacter!=="Cardy")return;infectedStun=Math.max(infectedStun,1.5);stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);document.querySelector("#status").textContent="Карди скрылась: заражённый оглушён, +10% выносливости!";}
+function updateChestlyInfectedHelpers(dt){for(const e of [{group:infected,type:infected.userData.characterType,aggro:infectedAggro||garageRush,holder:infected},...extraInfected.map(v=>({group:v.group,type:v.characterType,aggro:v.aggro||v.garageRush,holder:v}))]){if(e.type!=="Chestly")continue;const h=e.holder;if(!h.chestlyHelpers){const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.scale.setScalar(.85);plumber.scale.setScalar(.85);car.position.copy(e.group.position).add(new THREE.Vector3(1,0,0));plumber.position.copy(e.group.position).add(new THREE.Vector3(-1,0,0));scene.add(car,plumber);h.chestlyHelpers=[car,plumber];h.chestlySupport=Math.random()<.5?"car":"plumber";}const car=h.chestlyHelpers[0],plumber=h.chestlyHelpers[1],target=e.aggro?player.position:e.group.position;const move=(g,t,speed)=>{const dx=t.x-g.position.x,dz=t.z-g.position.z,d=Math.hypot(dx,dz);if(d>.5){g.position.x+=dx/d*Math.min(d,speed*dt);g.position.z+=dz/d*Math.min(d,speed*dt);g.rotation.y=Math.atan2(dx,dz);}};if(h.chestlySupport==="car"){move(car,new THREE.Vector3(target.x+Math.sin(clock.elapsedTime*2)*1.5,0,target.z+Math.cos(clock.elapsedTime*2)*1.5),4.9);move(plumber,new THREE.Vector3(e.group.position.x-1,0,e.group.position.z+1),1.6);}else{move(plumber,new THREE.Vector3(target.x-1.6,0,target.z-1.6),4.1);move(car,new THREE.Vector3(e.group.position.x+1,0,e.group.position.z),1.6);}}}
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);
@@ -1410,7 +1415,7 @@ function animate(){
     const eye=enemy.group.children[eyeIndex];if(eye.material&&eye.material.emissive){const glow=enemy.stun>0?0x9b7aff:(enemy.aggro||enemy.garageRush?0xff425b:0x000000);eye.material.emissive.setHex(glow);eye.material.emissiveIntensity=glow===0x000000?0:.8;}
    }
   }
-  const distance=infected.position.distanceTo(player.position);
+  const distance=infected.position.distanceTo(player.position);if(infected.userData.characterType==="Randoms"){infected.userData.randomsPulse=(infected.userData.randomsPulse??60)-dt;if(infected.userData.randomsPulse<=0){applyRandomsDebuff();infected.userData.randomsPulse=60;}}if(infected.userData.characterType==="Cardy"){infected.userData.cardPulse=(infected.userData.cardPulse??0)-dt;if(infected.userData.cardPulse<=0){for(let k=0;k<3;k++)spawnInfectedCard(infected);infected.userData.cardPulse=30;}}
   if(garageRush&&infectedReleased&&Math.hypot(infected.position.x-15.7,infected.position.z-14.95)<1.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
   const lineOfSight=hasLineOfSight(infected),visible=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
   if(garageRush&&visible&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;searchTimer=4;}
@@ -1420,7 +1425,7 @@ function animate(){
    // Hiding behind an obstacle makes the infected lose the player faster.
    if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
    searchTimer-=dt;
-   if(distance>14||searchTimer<=0){infectedAggro=false;if(selectedCharacter==="Cardy"){infectedStun=Math.max(infectedStun,1.5);stamina=Math.min(MAX_STAMINA,stamina+MAX_STAMINA*.1);document.querySelector("#status").textContent="Карди скрылась: заражённый оглушён, +10% выносливости!";}}
+   if(distance>14||searchTimer<=0){infectedAggro=false;cardyEscapeReward();}
   }
   const chasingEyeCount=(infectedAggro&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.stun<=0&&!garageRush).length;
   eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
@@ -1444,27 +1449,27 @@ function animate(){
    else{dir.normalize();const step=1.35*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
   }
   for(const enemy of extraInfected){
-   enemy.stun=Math.max(0,enemy.stun-dt);
+   enemy.stun=Math.max(0,enemy.stun-dt);if(enemy.characterType==="Randoms"){enemy.randomsPulse=(enemy.randomsPulse??60)-dt;if(enemy.randomsPulse<=0){applyRandomsDebuff();enemy.randomsPulse=60;}}if(enemy.characterType==="Cardy"){enemy.cardPulse=(enemy.cardPulse??0)-dt;if(enemy.cardPulse<=0){for(let k=0;k<3;k++)spawnInfectedCard(enemy.group);enemy.cardPulse=30;}}
    if(!enemy.released||enemy.stun>0)continue;
    const enemyDistance=enemy.group.position.distanceTo(player.position);
    const enemyVisible=enemyDistance<10&&hasLineOfSight(enemy.group)&&skyInvisibleTimer<=0;
    if(enemy.garageRush){if(enemyVisible&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.garageRush=false;enemy.aggro=true;enemy.search=4;}else{enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x-15.7,enemy.group.position.z-14.95)<1.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}}
    else if(enemyVisible&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;if(!enemy.researchEncounterAwarded){awardInfectedResearch(enemy.characterType,5);enemy.researchEncounterAwarded=true;}}
-   else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
+   else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0){enemy.aggro=false;cardyEscapeReward();}}
    const chasing=enemy.aggro&&!enemy.garageRush;
    if(!trainingMode&&chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
    if(!chasing&&!enemy.garageRush){
     if(enemy.postKeyHunt){if(enemy.group.position.distanceTo(enemy.patrolTarget)<.9){enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
     else{enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;if(enemy.patrolPause<=0.7){for(let attempt=0;attempt<10;attempt++){const point=randomGardenPatrolPoint();if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}}}}}
    }
-   const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?player.position:enemy.patrolTarget));
+   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?player.position:(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
    if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
     if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.35:0.55;}
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex]||goal;
     const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
-    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46))*dt*(chasing&&starriSlowTimer>0?.55:1);
+    if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.inspectTimer>0?4.6:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46)))*dt*(chasing&&starriSlowTimer>0?.55:1);
      const nx=enemy.group.position.x+dir.x*step,nz=enemy.group.position.z+dir.z*step;
      if(!collides(nx,enemy.group.position.z))enemy.group.position.x=nx;
      if(!collides(enemy.group.position.x,nz))enemy.group.position.z=nz;
@@ -1492,7 +1497,7 @@ function animate(){
   for(const leaf of leafPickups){if(!leaf.taken&&Math.hypot(player.position.x-leaf.x,player.position.z-leaf.z)<1.15)collectLeaf(leaf);}
   for(const item of itemPickups){if(!item.taken&&Math.hypot(player.position.x-item.x,player.position.z-item.z)<1.25)collectItem(item);}
   if(selectedCharacter==="Cardy"&&cardyThrown&&!cardyThrown.taken&&Math.hypot(player.position.x-cardyThrown.x,player.position.z-cardyThrown.z)<1.25){cardyThrown.taken=true;scene.remove(cardyThrown.group);const stat=["Speed","Stamina","Work","Skill"][Math.floor(Math.random()*4)],delta=Math.random()<.5?1.5:-1.5;cardBuffStat=stat;cardBuffDelta=delta;cardBuffTimer=12;document.querySelector("#status").textContent="Карта Карди: "+stat+" "+(delta>0?"+":"")+delta+"★ на 12 секунд!";cardyThrown=null;}
-  if(selectedCharacter==="Cartony")updateCartonyMap();
+  if(selectedCharacter==="Cartony")updateCartonyMap();updateInfectedCardDrops(dt);updateChestlyInfectedHelpers(dt);
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
   if(garageOpenForKey&&!keyCollected){const gd=Math.hypot(player.position.x,player.position.z+20);if(gd<3&&gd<nearestDistance){nearestDistance=gd;nearbyTask="garage";}}
