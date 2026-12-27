@@ -19,6 +19,9 @@
   #taskModal{position:fixed;inset:0;display:none;place-items:center;background:#10291dbb;z-index:10;color:white;text-align:center}
   #taskCard{width:min(360px,calc(100% - 32px));padding:22px;border:2px solid #ffffffaa;border-radius:22px;background:#234c37f5;box-shadow:0 12px 40px #10291d88}
   #taskCard h2{margin:0 0 8px}#rootProgress{font-size:22px;margin:12px}#cutBtn{background:#f4d66d}#closeTask{display:block;margin:10px auto 0;background:#d7e8d5;color:#294532;font-size:14px}
+  #notice{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#fff2b8;color:#4a3920;font-weight:bold;display:none;z-index:6;text-align:center}
+  #endModal{position:fixed;inset:0;display:none;place-items:center;background:#10291ddd;z-index:20;color:white;text-align:center}
+  #endCard{width:min(350px,calc(100% - 32px));padding:24px;border-radius:22px;background:#234c37;border:2px solid #ffffffaa}#endCard h2{margin-top:0}
   @media(pointer:coarse){#interact{bottom:178px}}
   @media(pointer:coarse){#joystick{display:block}#run{display:block}#help{bottom:18px;left:auto;right:12px;transform:none;white-space:normal;max-width:180px;font-size:11px}}
 </style>
@@ -31,6 +34,7 @@
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="taskCount">0/3 щитки</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ОБЫСКАТЬ ЩИТОК</button>
+<div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
 <div id="start"><div id="panel"><h1>Garden Run</h1><p>Первый 3D-прототип: небольшой садовый лабиринт и камера от третьего лица.</p><button id="play">Играть</button></div></div>
 <script type="module">
@@ -174,7 +178,24 @@ const infectedFace=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12),mat(0x9b75
 for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mat(0x21142b));e.position.set(x,1.62,.5);infected.add(e);}
 infected.position.set(-14,0,14);
 const infectedHome=new THREE.Vector3(-14,0,14);
-let infectedAggro=false,patrolAngle=0,searchTimer=0;const patrolTarget=new THREE.Vector3(-11.8,0,14);
+let infectedAggro=false,patrolAngle=0,searchTimer=0;
+let hearts=3,hitCooldown=0,infectedStun=0,shieldTimer=0,noticeTimer=0,gameOver=false;
+const patrolTarget=new THREE.Vector3(-11.8,0,14);
+const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
+function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat(3-hearts);}
+function finishRun(title,message){
+ gameOver=true;started=false;document.querySelector("#endTitle").textContent=title;
+ document.querySelector("#endText").textContent=message;endModal.style.display="grid";
+}
+function restartRun(){
+ hearts=3;updateHearts();stamina=100;player.position.set(0,0,14);infected.position.copy(infectedHome);
+ infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;
+ endModal.style.display="none";document.querySelector("#start").style.display="none";
+ taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});
+ document.querySelector("#taskCount").textContent="0/3 щитки";
+ document.querySelector("#status").textContent="Исследуй садовый лабиринт";
+}
+document.querySelector("#restart").addEventListener("click",restartRun);
 let chasePath=[],pathTimer=0,pathIndex=0;
 const INFECTED_SPEED=4.1;
 function findPath(sx,sz,tx,tz){
@@ -246,10 +267,13 @@ const clock=new THREE.Clock();let walkTime=0,stamina=100;
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  if(started){
+  hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
+  noticeEl.style.display=shieldTimer>0?"block":"none";
+  if(shieldTimer>0)noticeEl.textContent="🛡 ЩИТ + СКОРОСТЬ";
   const distance=infected.position.distanceTo(player.position);
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight;
-  if(visible){infectedAggro=true;searchTimer=4;}
+  if(visible&&infectedStun<=0){infectedAggro=true;searchTimer=4;}
   else if(infectedAggro){
    // Hiding behind an obstacle makes the infected lose the player faster.
    if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
@@ -257,7 +281,7 @@ function animate(){
    if(distance>14||searchTimer<=0)infectedAggro=false;
   }
   eyeIndicator.style.display=infectedAggro?"block":"none";
-  if(infectedAggro){
+  if(infectedAggro&&infectedStun<=0){
    pathTimer-=dt;
    if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,player.position.x,player.position.z);pathIndex=0;pathTimer=.35;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
@@ -269,7 +293,7 @@ function animate(){
     if(!collides(infected.position.x,nz))infected.position.z=nz;
     infected.rotation.y=Math.atan2(dir.x,dir.z);
    }
-  }else{
+  }else if(infectedStun<=0){
    const toHome=new THREE.Vector3(infectedHome.x-infected.position.x,0,infectedHome.z-infected.position.z);
    if(toHome.length()>.45){
     toHome.normalize();const step=.9*dt,nx=infected.position.x+toHome.x*step,nz=infected.position.z+toHome.z*step;
@@ -289,13 +313,20 @@ function animate(){
     }
    }
   }
+  if(infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
+   hearts=Math.max(0,hearts-1);updateHearts();hitCooldown=1.5;infectedStun=3;shieldTimer=3;
+   infectedAggro=false;searchTimer=0;
+   const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);
+   if(away.lengthSq()>.01){away.normalize();infected.position.addScaledVector(away,1.8);}
+   if(hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
+  }
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
   interactButton.style.display=nearbyTask&&!activeTask?"block":"none";
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;if(running)stamina=Math.max(0,stamina-12*dt);else stamina=Math.min(100,stamina+20*dt);document.querySelector("#staminaFill").style.width=stamina+"%";
-  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=running?7.2:4.2;
+  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(running?7.2:4.2)*(shieldTimer>0?1.25:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    if(!collides(player.position.x+dx,player.position.z))player.position.x+=dx;
