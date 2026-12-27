@@ -89,10 +89,16 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bd7d1);
 scene.fog=new THREE.Fog(0x9bd7d1,32,75);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,120);
+const routeParams=new URLSearchParams(location.search);
+const requestedMap=Number(routeParams.get("map"));
+const MAP_VARIANT=[1,2,3].includes(requestedMap)?requestedMap:1+Math.floor(Math.random()*3);
+const MAP_NAMES={1:"Цветочный лабиринт",2:"Сумеречная роща",3:"Мшистая поляна"};
+if(!routeParams.has("map")){routeParams.set("map",String(MAP_VARIANT));history.replaceState(null,"",location.pathname+"?"+routeParams.toString());}
+function mapCoords(x,z,w=0,d=0){if(MAP_VARIANT===2)return [-x,z,w,d];if(MAP_VARIANT===3)return [-z,x,d,w];return [x,z,w,d];}
 const hemi=new THREE.HemisphereLight(0xeaffef,0x55734c,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const grass=mat(0x6bb96c), hedge=mat(0x287a48), hedgeTop=mat(0x39985a), wood=mat(0x987044), flowerMats=[mat(0xffe18a),mat(0xffa7c7),mat(0xffffff)];
+const grass=mat(MAP_VARIANT===2?0x526d61:MAP_VARIANT===3?0x91b99a:0x6bb96c), hedge=mat(MAP_VARIANT===2?0x315b58:MAP_VARIANT===3?0x477b56:0x287a48), hedgeTop=mat(MAP_VARIANT===2?0x54847b:MAP_VARIANT===3?0x78a96b:0x39985a), wood=mat(0x987044), flowerMats=MAP_VARIANT===2?[mat(0xb7a2ef),mat(0xd0a6d9),mat(0xd4e8d8)]:MAP_VARIANT===3?[mat(0xffd18a),mat(0xff9b82),mat(0xf3edc6)]:[mat(0xffe18a),mat(0xffa7c7),mat(0xffffff)];
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const obstacles=[];
 function block(x,z,w,d,h=2.8,material=hedge){
@@ -106,9 +112,10 @@ block(-11,-18,16,1.2);block(11,-18,16,1.2);block(0,18,38,1.2);block(-18,0,1.2,37
  [-13,0,9,1.2],[-5,-2,8,1.2],[5,0,9,1.2],[13,1,7,1.2],
  [-10,10,1.2,10],[-2,11,1.2,9],[7,10,1.2,10],[13,13,1.2,1.2],
  [-14,6,1.2,5],[1,5,1.2,6]
-].forEach(a=>block(...a));
+].forEach(a=>block(...mapCoords(...a)));
 // Little wooden crates
-for(const [x,z] of [[-7,5],[8,-5],[13,-6],[-14,-12]]){
+for(const [baseX,baseZ] of [[-7,5],[8,-5],[13,-6],[-14,-12]]){
+ const [x,z]=mapCoords(baseX,baseZ);
  const c=new THREE.Mesh(new THREE.BoxGeometry(1.25,1.25,1.25),wood);c.position.set(x,.63,z);c.castShadow=true;c.receiveShadow=true;scene.add(c);
  obstacles.push({minX:x-1.1,maxX:x+1.1,minZ:z-1.1,maxZ:z+1.1});
 }
@@ -335,12 +342,13 @@ function tasksForPark(park){
 // identical after refresh, while avoiding the bus, garage, spawn and blocked tiles.
 function makeTaskSpots(count){
  const candidates=[];
- for(let x=-15;x<=15;x+=3)for(let z=-15;z<=15;z+=3){
+ for(let baseX=-15;baseX<=15;baseX+=3)for(let baseZ=-15;baseZ<=15;baseZ+=3){
+  const [x,z]=mapCoords(baseX,baseZ);
   if(Math.hypot(x-14,z-14)<5.5||Math.hypot(x,z+20)<5.5||Math.hypot(x,z-14)<4.5)continue;
   if(obstacles.some(o=>x>o.minX-.35&&x<o.maxX+.35&&z>o.minZ-.35&&z<o.maxZ+.35))continue;
   candidates.push([x,z]);
  }
- let seed=(PARK_NUMBER*9301+49297)>>>0;
+ let seed=(PARK_NUMBER*9301+49297+MAP_VARIANT*1777)>>>0;
  const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let i=candidates.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
  const chosen=[];
@@ -352,7 +360,7 @@ function makeTaskSpots(count){
 }
 const requiredTasks=tasksForPark(PARK_NUMBER);
 const taskSpots=makeTaskSpots(requiredTasks);
-document.querySelector("#parkLabel").textContent="Парк "+PARK_NUMBER;
+document.querySelector("#parkLabel").textContent="Парк "+PARK_NUMBER+" · "+MAP_NAMES[MAP_VARIANT];
 taskSpots.slice(0,requiredTasks).forEach(p=>makeTaskPanel(...p));
 let activeTask=null,nearbyTask=null;
 const taskModal=document.querySelector("#taskModal"),rootProgress=document.querySelector("#rootProgress");
@@ -735,6 +743,8 @@ function finishRun(title,message){
 function goToNextPark(){
  const next=Math.min(PARK_NUMBER+1,999);
  const url=new URL(location.href);url.searchParams.set("park",String(next));
+ url.searchParams.set("map",String(1+Math.floor(Math.random()*3)));
+ url.searchParams.set("continue","1");
  location.href=url.toString();
 }
 function restartRun(){
@@ -1149,6 +1159,10 @@ function animate(){
  renderer.render(scene,camera);
 }
 animate();
+if(routeParams.get("continue")==="1"){
+ document.querySelector("#endModal").style.display="none";
+ enterPark(false);
+}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body></html>
