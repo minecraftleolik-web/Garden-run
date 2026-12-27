@@ -13,7 +13,7 @@
 <div class="controls"><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><button class="run" id="run">RUN</button><button id="interact">USE<br>(E)</button></div>
 <div class="overlay" id="menu"><div class="panel"><h2>🌙 Ночной лагерь</h2><p>Добро пожаловать в Garden Run! Выполни 5 заданий, избегай заражённого и доберись до автобуса.</p><p id="saveInfo">Парк 1 · Шишки: 0</p><button id="start">Начать забег</button><button id="resetSave">Сбросить сохранение</button></div></div>
 <div class="overlay hidden" id="end"><div class="panel"><h2 id="endTitle">Этаж завершён</h2><p id="endText"></p><button id="next">Следующий парк</button><button id="home">В лагерь</button></div></div>
-<div class="overlay hidden" id="task"><div class="panel"><h2>⚡ Электрощит</h2><p id="taskText">Нажми и удерживай кнопку, чтобы выполнить задание.</p><div class="bar"><i id="taskBar"></i></div><button id="work">Выполнять задание</button><button id="leaveTask">Отойти</button></div></div>
+<div class="overlay hidden" id="task"><div class="panel"><h2 id="taskTitle">⚡ Электрощит</h2><p id="taskText">Восстанови питание!</p><div id="taskGame"></div><button id="leaveTask">Отойти</button></div></div>
 </section>
 <aside><h2 style="margin:0 0 10px;color:#d9ebc8">Парк <b id="floor">1</b></h2><div>❤️ Здоровье: <b id="hp">3</b></div><div class="bar"><i id="hpbar"></i></div><div>⚡ Выносливость</div><div class="bar"><i id="stambar"></i></div><div>📦 Задания: <b id="tasks">0/5</b></div><p id="enemy" class="small">Заражённый: —</p><p id="hint" class="small">Подойди к голубому щиту и нажми E.</p><button id="restart">Перезапустить парк</button><p class="small"><b>Управление</b><br>ПК: WASD / стрелки, Shift — бег, E — щит.<br>iPad: стрелки и RUN, USE — взаимодействие.</p></aside></main>
 <script>
@@ -33,11 +33,79 @@ function move(o,dx,dy){if(!blocked(o.x+dx,o.y,o.r))o.x+=dx;if(!blocked(o.x,o.y+d
 function reset(){hp=3;stamina=100;player={x:105,y:75,r:14};enemy={x:440,y:545,r:17};tasks=spots.map(p=>({...p,done:false}));invuln=0;activeTask=-1;progress=0;chooseEnemy();running=true;gameOver=false;$('menu').classList.add('hidden');$('end').classList.add('hidden');$('task').classList.add('hidden');updateUI()}
 function finish(won){running=false;gameOver=true;$('endTitle').textContent=won?'Парк пройден! 🌼':'Заражённый поймал тебя';$('endText').textContent=won?'Все 5 щитов выполнены! Ты получил 15 шишек.':'Попробуй ещё раз: используй укрытия и береги выносливость.';$('next').style.display=won?'block':'none';$('end').classList.remove('hidden')}
 function updateUI(){$('floor').textContent=floor;$('hp').textContent=hp;$('hpbar').style.width=(hp/3*100)+'%';$('stambar').style.width=stamina+'%';$('tasks').textContent=tasks.filter(t=>t.done).length+'/5';$('enemy').textContent='Заражённый: '+enemyName+' · '+enemyRarity;$('saveInfo').textContent='Парк '+floor+' · Шишки: '+cones}
-function startTask(){if(!running)return;let idx=tasks.findIndex(t=>!t.done&&Math.hypot(player.x-t.x,player.y-t.y)<34);if(idx<0){$('hint').textContent='Подойди ближе к голубому электрощиту.';return}activeTask=idx;progress=0;$('taskText').textContent='Удерживай кнопку «Выполнять задание», пока шкала не заполнится.';$('taskBar').style.width='0%';$('task').classList.remove('hidden');running=false}
-let workHeld=false;
-function taskFrame(){if(activeTask<0)return;if(workHeld){progress=Math.min(100,progress+1.4);$('taskBar').style.width=progress+'%';if(progress>=100){tasks[activeTask].done=true;activeTask=-1;workHeld=false;$('task').classList.add('hidden');running=true;cones+=5;save();$('hint').textContent='Щит готов! Найди следующий.';updateUI();}}}
-$('work').addEventListener('pointerdown',e=>{e.preventDefault();workHeld=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('work').addEventListener(ev,()=>workHeld=false));
-$('leaveTask').onclick=()=>{activeTask=-1;workHeld=false;$('task').classList.add('hidden');running=true};
+let taskType=null, timingPosition=0, timingDirection=1, timingHits=0, timingNeeded=15, wirePairs=[], selectedWire=null, vinesLeft=0;
+const skillLevel=3, workLevel=3;
+function completeTask(){
+  if(activeTask<0)return;
+  tasks[activeTask].done=true;activeTask=-1;running=true;
+  $('task').classList.add('hidden');cones+=5;save();
+  $('hint').textContent='Щиток восстановлен! Найди следующий.';
+  updateUI();
+}
+function startTask(){
+  if(!running)return;
+  let idx=tasks.findIndex(t=>!t.done&&Math.hypot(player.x-t.x,player.y-t.y)<34);
+  if(idx<0){$('hint').textContent='Подойди ближе к голубому электрощиту.';return}
+  activeTask=idx;running=false;
+  taskType=['timing','wires','vines'][idx%3];
+  $('task').classList.remove('hidden');
+  if(taskType==='timing'){
+    timingHits=0;timingNeeded=[20,17,15,13,10][workLevel-1]||15;
+    $('taskTitle').textContent='⚡ Тайминг';
+    $('taskText').textContent='Останови бегунок в зелёной зоне! Нужно попасть '+timingNeeded+' раз.';
+    $('taskGame').innerHTML='<div style="height:34px;background:#34483a;border-radius:8px;position:relative;overflow:hidden;margin:16px 0"><div id="timingZone" style="position:absolute;left:42%;width:16%;height:100%;background:#79c96c"></div><div id="timingMarker" style="position:absolute;left:0%;top:0;width:5px;height:100%;background:#fff"></div></div><p>Попадания: <b id="timingCount">0</b> / '+timingNeeded+'</p><button id="timingStop">СТОП!</button>';
+    const zone=$('timingZone');const zoneWidth=8+skillLevel*3;
+    zone.style.left=(50-zoneWidth/2)+'%';zone.style.width=zoneWidth+'%';
+    $('timingStop').onclick=()=>{
+      if(activeTask<0)return;
+      const left=parseFloat($('timingMarker').style.left)||0;
+      const z=parseFloat(zone.style.left), zw=parseFloat(zone.style.width);
+      if(left>=z-1&&left<=z+zw-1){timingHits++;$('timingCount').textContent=timingHits;if(timingHits>=timingNeeded)completeTask();}
+      else $('taskText').textContent='Промах! Лови зелёную зону. Осталось попаданий: '+(timingNeeded-timingHits)+'.';
+    };
+  } else if(taskType==='wires'){
+    const count=[10,9,8,7,6][skillLevel-1]||8;
+    const colors=['#e65b55','#55a9e6','#e8c34f','#9a70d6','#59c78b','#e88ac5','#d88a45','#65d4d0','#a6c85b','#a5a5e8'];
+    wirePairs=Array.from({length:count},(_,i)=>({id:i,color:colors[i%colors.length],done:false}));
+    selectedWire=null;
+    $('taskTitle').textContent='🔌 Провода';
+    $('taskText').textContent='Соедини пары проводов одинакового цвета.';
+    $('taskGame').innerHTML='<div id="wireBoard" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><p id="wireCount">Осталось пар: '+count+'</p>';
+    const board=$('wireBoard');
+    wirePairs.forEach(pair=>{
+      ['A','B'].forEach(side=>{
+        const b=document.createElement('button');b.textContent=side+' · '+(pair.id+1);b.dataset.wire=pair.id;b.style.borderColor=pair.color;b.style.background=pair.color+'55';b.style.minHeight='38px';
+        b.onclick=()=>{
+          if(pair.done)return;
+          if(selectedWire===null){selectedWire=pair.id;b.style.outline='3px solid #fff';}
+          else if(selectedWire===pair.id){pair.done=true;selectedWire=null;Array.from(board.querySelectorAll('[data-wire="'+pair.id+'"]')).forEach(el=>{el.disabled=true;el.textContent='✓';el.style.opacity='.35'});const left=wirePairs.filter(p=>!p.done).length;$('wireCount').textContent='Осталось пар: '+left;if(left===0)completeTask();}
+          else {selectedWire=null;Array.from(board.querySelectorAll('button')).forEach(el=>el.style.outline='');$('taskText').textContent='Цвета не совпали — попробуй ещё раз.';}
+        };board.appendChild(b);
+      });
+    });
+  } else {
+    vinesLeft=[10,9,8,7,6][skillLevel-1]||8;
+    $('taskTitle').textContent='🌿 Заросший щиток';
+    $('taskText').textContent='Щиток опутан лианами и корнями. Нажимай на заросли, чтобы срезать их!';
+    const roots=Array.from({length:vinesLeft},(_,i)=>'<button data-vine="'+i+'" style="min-height:54px;font-size:23px;background:#315b3b;border-color:#76a86c">🌿</button>').join('');
+    $('taskGame').innerHTML='<div style="padding:12px;background:#293b2d;border:2px solid #6c9860;border-radius:12px"><div style="font-size:28px;margin-bottom:8px">⚡ ▧ ⚡</div><div id="vineBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">'+roots+'</div></div><p id="vineCount">Осталось срезать: '+vinesLeft+'</p>';
+    $('vineBoard').querySelectorAll('[data-vine]').forEach(b=>b.onclick=()=>{
+      if(b.disabled)return;b.disabled=true;b.textContent='✂️';b.style.opacity='.35';
+      vinesLeft--;$('vineCount').textContent='Осталось срезать: '+vinesLeft;
+      if(vinesLeft===0)completeTask();
+    });
+  }
+}
+function taskFrame(){
+  if(activeTask<0)return;
+  if(taskType==='timing'){
+    timingPosition+=timingDirection*1.35;
+    if(timingPosition>=96){timingPosition=96;timingDirection=-1}
+    if(timingPosition<=0){timingPosition=0;timingDirection=1}
+    const marker=$('timingMarker');if(marker)marker.style.left=timingPosition+'%';
+  }
+}
+$('leaveTask').onclick=()=>{activeTask=-1;$('task').classList.add('hidden');running=true};
 function interact(){if(!running)return;startTask()}
 $('start').onclick=reset;$('restart').onclick=reset;$('next').onclick=()=>{floor++;save();reset()};$('home').onclick=()=>{$('end').classList.add('hidden');$('menu').classList.remove('hidden');$('saveInfo').textContent='Парк '+floor+' · Шишки: '+cones};
 $('resetSave').onclick=()=>{floor=1;cones=0;save();$('saveInfo').textContent='Парк 1 · Шишки: 0'};
