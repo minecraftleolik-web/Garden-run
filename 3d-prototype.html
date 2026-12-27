@@ -176,8 +176,8 @@ function showCharacterInfo(character){
  document.querySelector("#characterInfoTitle").textContent=character.name;
  document.querySelector("#characterInfoRole").textContent=info.role||character.description;
  document.querySelector("#characterInfoStats").textContent="⭐ Характеристики: "+(info.stats||"Пока не указаны.");
- document.querySelector("#characterInfoPassive").textContent=info.passive||"Пока не указана.";
- document.querySelector("#characterInfoActive").textContent=info.active||"Пока не указана.";
+ document.querySelector("#characterInfoPassive").textContent="🌿 "+(info.passive||"Пока не указана.");
+ document.querySelector("#characterInfoActive").textContent="✨ "+(info.active||"Пока не указана.");
  document.querySelector("#characterInfoModal").style.display="grid";
 }
 document.querySelector("#closeCharacterInfo").addEventListener("click",()=>{document.querySelector("#characterInfoModal").style.display="none";});
@@ -922,13 +922,14 @@ function activateCharacterAbility(){
 }
 abilityButton.addEventListener("click",activateCharacterAbility);
 function updateAbilityButton(){
- const supported=["Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky"].includes(selectedCharacter);
+ const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky"].includes(selectedCharacter);
  abilityButton.style.display=supported&&started?"block":"none";
  const active=selectedCharacter==="Chiki"?flightTimer>0:selectedCharacter==="Rebekka"?rebekkaBoostTimer>0:selectedCharacter==="Starri"?starriBoostTimer>0:selectedCharacter==="Sky"?skyInvisibleTimer>0:selectedCharacter==="Landy"?(abilityTimer>0||landyWorkTimer>0):selectedCharacter==="Bob"?abilityTimer>0:false;
  const cd=selectedCharacter==="Chiki"?flightCooldown:abilityCooldown;
- abilityButton.disabled=active||cd>0;
- const names={Chiki:"ПОЛЁТ",Rebekka:"РЫВОК",Bob:"ЛАЙ",Starri:"ЗВЁЗДНАЯ ЗОНА",Landy:landySongMode?"СПОКОЙНАЯ ПЕСНЯ":"БЫСТРАЯ ПЕСНЯ",Daisy:"ПОВЕРНУТЬ ГРАНЬ",Sky:"РАСТВОРИТЬСЯ"};
- abilityButton.textContent=active?"АКТИВНО":cd>0?"ОТКАТ "+Math.ceil(cd)+"с":names[selectedCharacter]||"СПОСОБНОСТЬ";
+ const icons={Danny:"💚",Rebekka:"🌺",Bob:"🌰",Chiki:"🐦",Starri:"⭐",Landy:"🎵",Daisy:"🧩",Sky:"☁️",Sweetie:"🍬",Philly:"🌱",Zlati:"🌷"};
+ const names={Danny:"ПАССИВКА · +1 СЕРДЦЕ",Chiki:"ПОЛЁТ",Rebekka:"РЫВОК",Bob:"ЛАЙ",Starri:"ЗВЁЗДНАЯ ЗОНА",Landy:landySongMode?"СПОКОЙНАЯ ПЕСНЯ":"БЫСТРАЯ ПЕСНЯ",Daisy:"ПОВЕРНУТЬ ГРАНЬ",Sky:"РАСТВОРИТЬСЯ"};
+ abilityButton.disabled=selectedCharacter==="Danny"||active||cd>0;
+ abilityButton.textContent=selectedCharacter==="Danny"?icons.Danny+" "+names.Danny:icons[selectedCharacter]+" "+(active?"АКТИВНО":cd>0?"ОТКАТ "+Math.ceil(cd)+"с":names[selectedCharacter]||"СПОСОБНОСТЬ");
 }
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
