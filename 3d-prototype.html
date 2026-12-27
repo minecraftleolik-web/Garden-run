@@ -305,7 +305,8 @@ function completeTask(task){
  task.done=true;
  const count=taskPanels.filter(t=>t.done).length;
  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
- playGameSound("task");\n if(count===requiredTasks)openGarageForKey();
+ playGameSound("task");
+ if(count===requiredTasks)openGarageForKey();
  document.querySelector("#status").textContent="Задание выполнено!";
  setTimeout(()=>{taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";},650);
 }
