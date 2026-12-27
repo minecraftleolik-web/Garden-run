@@ -1194,7 +1194,7 @@ function animate(){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;
-  if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=4.2;
+  if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=selectedCharacter==="Bob"?4.6:4.2;
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    let nx=player.position.x+dx,nz=player.position.z+dz;
@@ -1355,7 +1355,7 @@ function animate(){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
   const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0;const zlatiStaminaFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?.65:1.6):1;if(running)stamina=Math.max(0,stamina-12*dt*zlatiStaminaFactor);else stamina=Math.min(100,stamina+20*dt*(selectedCharacter==="Zlati"&&zlatiSplit&&zlatiActivePart==="legs"?1.25:1));document.querySelector("#staminaFill").style.width=stamina+"%";
-  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const zlatiSpeedFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?1.35:.72):1;const speed=(flightTimer>0?5.2:(running?7.2:4.2))*zlatiSpeedFactor*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
+  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const zlatiSpeedFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?1.35:.72):1;const speed=(flightTimer>0?5.2:(running?7.2:(selectedCharacter==="Bob"?4.6:4.2)))*zlatiSpeedFactor*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
