@@ -1200,7 +1200,7 @@ function showGardenLoading(duration=7000,subtitle="Подготавливаем 
  const tips=["Проверь характеристики персонажа перед забегом.","Не забывай собирать блокноты заражённых.","Некоторые предметы могут спасти в трудный момент.","Смотри по сторонам: заражённые могут быть рядом.","Работа и навык помогают проходить щитки быстрее."];
  return new Promise(resolve=>{const start=performance.now();function tick(now){if(sequence!==loadingSequence){resolve();return;}const p=Math.min(1,(now-start)/duration);fill.style.width=(p*100).toFixed(0)+"%";percent.textContent=Math.floor(p*100)+"%";if(p>=1){screen.classList.add("fade");setTimeout(()=>{if(sequence===loadingSequence){screen.style.display="none";loadingActive=false;}resolve();},460);return;}if(p>.22&&p<.24)caption.textContent=tips[Math.floor(Math.random()*tips.length)];requestAnimationFrame(tick);}requestAnimationFrame(tick);});
 }
-async function enterPark(isTraining=false){if(loadingActive)return;await showGardenLoading(7000,isTraining?"Готовим тренировочную площадку...":"Готовим лабиринт и заражённых...");enterParkImmediate(isTraining);}
+async function enterPark(isTraining=false){if(loadingActive)return;await showGardenLoading(7000,isTraining?"Загружаем тренировочную карту...":"Загружаем первый этаж...");enterParkImmediate(isTraining);}
 function updateLobbyInteraction(){
  const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
  const researchDistance=Math.hypot(player.position.x-7,player.position.z+4);
@@ -1538,7 +1538,7 @@ function animate(){
  renderer.render(scene,camera);
 }
 animate();
-showGardenLoading(7000,"Загружаем Garden Run...").then(()=>{
+showGardenLoading(7000,"Загружаем ночное лобби...").then(()=>{
  if(routeParams.get("continue")==="1"){
   document.querySelector("#endModal").style.display="none";
   enterParkImmediate(false);
