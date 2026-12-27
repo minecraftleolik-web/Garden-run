@@ -613,11 +613,14 @@ function applyCharacterAppearance(){
    ear.position.set(side*.29,1.92,.1);ear.rotation.z=side*-.22;characterAccessory.add(ear);
   }
  }else if(character.id==="Chiki"){
-  const wingMat=mat(0x67b85d),featherMat=mat(0xffd66e);
+  const wingMat=mat(0x67b85d),featherMat=mat(0xffd66e),wings=[];
   for(const side of [-1,1]){
-   const wing=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),wingMat);wing.scale.set(.55,1.35,.35);wing.position.set(side*.48,1.15,.02);wing.rotation.z=side*-.35;characterAccessory.add(wing);
-   const feather=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),featherMat);feather.scale.set(.8,1.35,.35);feather.position.set(side*.52,1.42,.12);characterAccessory.add(feather);
+   const wingPivot=new THREE.Group();wingPivot.position.set(side*.4,1.2,.02);characterAccessory.add(wingPivot);
+   const wing=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),wingMat);wing.scale.set(.55,1.35,.35);wing.position.set(side*.16,0,0);wing.rotation.z=side*-.35;wingPivot.add(wing);
+   const feather=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),featherMat);feather.scale.set(.8,1.35,.35);feather.position.set(side*.2,.27,.1);wingPivot.add(feather);
+   wings.push({pivot:wingPivot,side});
   }
+  characterAccessory.userData.chikiWings=wings;
   const crest=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),mat(0x75b95b));crest.scale.set(.65,1.4,.4);crest.position.set(0,2.02,.08);characterAccessory.add(crest);
  }else if(character.id==="Starri"){
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.27),mat(0xffe36b));star.position.set(0,2.02,.08);characterAccessory.add(star);
@@ -1099,7 +1102,17 @@ function updateAbilityButton(){
 }
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);abilityCooldown=Math.max(0,abilityCooldown-dt);phillySecondaryCooldown=Math.max(0,phillySecondaryCooldown-dt);phillyRoarTimer=Math.max(0,phillyRoarTimer-dt);zlatiSwitchTimer=Math.max(0,zlatiSwitchTimer-dt);abilityTimer=Math.max(0,abilityTimer-dt);rebekkaBoostTimer=Math.max(0,rebekkaBoostTimer-dt);starriBoostTimer=Math.max(0,starriBoostTimer-dt);starriSlowTimer=Math.max(0,starriSlowTimer-dt);landyWorkTimer=Math.max(0,landyWorkTimer-dt);skyInvisibleTimer=Math.max(0,skyInvisibleTimer-dt);starZone.visible=starriSlowTimer>0;starZone.position.set(player.position.x,.055,player.position.z);updateAbilityButton();player.position.y=flightTimer>0?3.15+Math.sin(performance.now()*.008)*.08:0;if(zlatiSplit){setZlatiPartPositions();zlatiLegsGroup.visible=zlatiLegsHP>0;zlatiTorsoGroup.visible=zlatiTorsoHP>0;}
+ flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);
+  if(selectedCharacter==="Chiki"){
+   const flapTime=performance.now()*.001,flying=flightTimer>0;
+   const flapSpeed=flying?22:5.5,flapAmount=flying?.92:.16;
+   for(const wing of (characterAccessory.userData.chikiWings||[])){
+    wing.pivot.rotation.z=wing.side*(-.12+Math.sin(flapTime*flapSpeed)*flapAmount);
+    wing.pivot.rotation.x=flying?Math.sin(flapTime*flapSpeed*.5)*.16:0;
+   }
+   body.rotation.z=flying?Math.sin(flapTime*7)*.055:0;
+   body.rotation.x=flying?-.12:0;
+  }else{body.rotation.z=0;body.rotation.x=0;}abilityCooldown=Math.max(0,abilityCooldown-dt);phillySecondaryCooldown=Math.max(0,phillySecondaryCooldown-dt);phillyRoarTimer=Math.max(0,phillyRoarTimer-dt);zlatiSwitchTimer=Math.max(0,zlatiSwitchTimer-dt);abilityTimer=Math.max(0,abilityTimer-dt);rebekkaBoostTimer=Math.max(0,rebekkaBoostTimer-dt);starriBoostTimer=Math.max(0,starriBoostTimer-dt);starriSlowTimer=Math.max(0,starriSlowTimer-dt);landyWorkTimer=Math.max(0,landyWorkTimer-dt);skyInvisibleTimer=Math.max(0,skyInvisibleTimer-dt);starZone.visible=starriSlowTimer>0;starZone.position.set(player.position.x,.055,player.position.z);updateAbilityButton();player.position.y=flightTimer>0?3.15+Math.sin(performance.now()*.008)*.08:0;if(zlatiSplit){setZlatiPartPositions();zlatiLegsGroup.visible=zlatiLegsHP>0;zlatiTorsoGroup.visible=zlatiTorsoHP>0;}
  if(selectedCharacter==="Sky"&&skyInvisibleTimer<=0){player.traverse(obj=>{if(obj.isMesh&&obj.material){obj.material.transparent=false;obj.material.opacity=1;}});}
  if(!started&&lobby.visible){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
