@@ -159,7 +159,7 @@ let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones
  if(legacyResearch>0&&!localStorage.getItem("gardenRunResearchMigrated")){infectedResearch.Danny=Math.max(infectedResearch.Danny,Math.min(100,legacyResearch));localStorage.setItem("gardenRunResearchMigrated","1");}
  function saveInfectedResearch(){localStorage.setItem("gardenRunResearchByInfected",JSON.stringify(infectedResearch));localStorage.setItem("gardenRunNotebookCurrency",JSON.stringify(infectedNotebookCurrency));}
  function totalResearchPercent(){return Math.round(INFECTED_RESEARCH_TYPES.reduce((sum,type)=>sum+infectedResearch[type],0)/INFECTED_RESEARCH_TYPES.length);}
- function awardInfectedResearch(type,amount){if(!INFECTED_RESEARCH_TYPES.includes(type))return;const before=infectedResearch[type];if(before>=100){infectedNotebookCurrency[type]=(infectedNotebookCurrency[type]||0)+1;}else{infectedResearch[type]=Math.min(100,before+amount);if(before<100&&infectedResearch[type]===100){} }saveInfectedResearch();updateResearchStand();renderShopIfOpen();}
+ function awardInfectedResearch(type,amount){if(!INFECTED_RESEARCH_TYPES.includes(type))return;const before=infectedResearch[type];if(before<100){infectedResearch[type]=Math.min(100,before+amount);saveInfectedResearch();updateResearchStand();renderShopIfOpen();}}
 let selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";
 const characterCatalog=[
  {id:"Danny",name:"Дэнни",cost:0,shop:"cones",color:0x62bd62,face:0x82d879,description:"Стартовый · все основные характеристики 3★ · пассивно +1 сердце"},
