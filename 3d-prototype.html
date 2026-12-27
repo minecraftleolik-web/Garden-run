@@ -926,7 +926,7 @@ function goToNextPark(){
  location.href=url.toString();
 }
 function restartRun(){
- maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
+ maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Chestly"?1:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
  extraInfected.forEach((enemy,i)=>{enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20));enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.researchEncounterAwarded=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
@@ -1181,7 +1181,7 @@ interactButton.addEventListener("click",()=>{
  else if(started){openTask(nearbyTask);}
 });
 function enterPark(isTraining=false){
- trainingMode=isTraining;if(selectedCharacter==="Randoms")rollRandomStats();randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
+ trainingMode=isTraining;if(selectedCharacter==="Randoms")rollRandomStats();stamina=Math.min(stamina,getMaxStamina());randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
  lobby.remove(player);parkWorld.add(player);
  lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
@@ -1276,18 +1276,20 @@ function updateAbilityButton(){
 
 function throwCardyCard(){if(cardyThrown&&!cardyThrown.taken){document.querySelector("#status").textContent="Подбери предыдущую карту!";return;}const g=new THREE.Group(),c=new THREE.Mesh(new THREE.BoxGeometry(.48,.68,.045),mat(0xf5f0e5)),m=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.05),mat(0xc94e58));g.add(c);m.position.z=.03;g.add(m);const x=player.position.x+Math.sin(yaw)*1.5,z=player.position.z+Math.cos(yaw)*1.5;g.position.set(x,.22,z);scene.add(g);cardyThrown={group:g,x,z,taken:false};document.querySelector("#status").textContent="Карта Карди брошена — подбери её!";}
 function buildChestlyToy(kind){const g=new THREE.Group();if(kind==="car"){const b=new THREE.Mesh(new THREE.BoxGeometry(.95,.35,.58),mat(0xc58a48));b.position.y=.35;g.add(b);const cab=new THREE.Mesh(new THREE.BoxGeometry(.48,.28,.48),mat(0x5d9ec4));cab.position.set(-.05,.62,0);g.add(cab);for(const x of [-.3,.3])for(const z of [-.29,.29]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,10),mat(0x302a27));w.rotation.z=Math.PI/2;w.position.set(x,.17,z);g.add(w);}}else{const t=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.3),mat(0xb68b59));t.position.y=.9;g.add(t);const h=new THREE.Mesh(new THREE.BoxGeometry(.38,.34,.34),mat(0xc99c67));h.position.y=1.38;g.add(h);const cap=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.42),mat(0x4c83bd));cap.position.y=1.58;g.add(cap);const tool=new THREE.Mesh(new THREE.BoxGeometry(.08,.55,.08),mat(0x9ca5a5));tool.position.set(.32,.85,.2);g.add(tool);const box=new THREE.Mesh(new THREE.BoxGeometry(.34,.24,.25),mat(0x426c9c));box.position.set(-.35,.35,.05);g.add(box);}return g;}
-function toggleChestlyParts(){if(abilityCooldown>0)return;if(!chestlySplit){chestlySplit=true;const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.position.set(player.position.x+1,0,player.position.z);plumber.position.set(player.position.x-1,0,player.position.z);parkWorld.add(car,plumber);chestlyParts=[{kind:"car",group:car},{kind:"plumber",group:plumber}];ensureChestlyCommandUI();document.querySelector("#chestlyCommands").style.display="grid";document.querySelector("#status").textContent="Машинка и сантехник вышли из сундука!";}else{chestlySplit=false;chestlyParts.forEach(p=>parkWorld.remove(p.group));chestlyParts=[];const panel=document.querySelector("#chestlyCommands");if(panel)panel.style.display="none";document.querySelector("#status").textContent="Игрушки вернулись в Чейстли.";}abilityCooldown=60;updateAbilityButton();}
+function toggleChestlyParts(){if(abilityCooldown>0)return;if(!chestlySplit){chestlySplit=true;const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.position.set(player.position.x+1,0,player.position.z);plumber.position.set(player.position.x-1,0,player.position.z);parkWorld.add(car,plumber);chestlyParts=[{kind:"car",group:car,hp:1},{kind:"plumber",group:plumber,hp:1}];ensureChestlyCommandUI();document.querySelector("#chestlyCommands").style.display="grid";document.querySelector("#status").textContent="Машинка и сантехник вышли из сундука!";}else{chestlySplit=false;chestlyParts.forEach(p=>parkWorld.remove(p.group));chestlyParts=[];const panel=document.querySelector("#chestlyCommands");if(panel)panel.style.display="none";document.querySelector("#status").textContent="Игрушки вернулись в Чейстли.";}abilityCooldown=60;updateAbilityButton();}
 function ensureChestlyCommandUI(){
  if(document.querySelector("#chestlyCommands"))return;
  const box=document.createElement("div");box.id="chestlyCommands";box.style.cssText="display:none;position:fixed;left:50%;bottom:105px;transform:translateX(-50%);z-index:15;background:#284d3c;border:2px solid #d6bd83;border-radius:16px;padding:10px;gap:7px;grid-template-columns:repeat(2,minmax(120px,1fr));width:min(360px,94vw)";
- box.innerHTML="<b style='grid-column:1/-1;text-align:center;color:white'>🧸 Команды игрушкам</b><button data-cmd='help-me'>Помоги мне</button><button data-cmd='help-handyman'>Помоги сантехнику</button><button data-cmd='distract'>Отвлеки заражённых</button><button data-cmd='follow'>Следуй за мной</button>";
+ box.innerHTML="<b style='grid-column:1/-1;text-align:center;color:white'>🧸 Команды игрушкам</b><button data-cmd='help-me'>Помоги мне</button><button data-cmd='help-handyman'>Помоги сантехнику</button><button data-cmd='distract'>Отвлеки заражённых</button><button data-cmd='follow'>Следуй за мной</button><button data-revive='car'>Восстановить машинку · 100🍃</button><button data-revive='plumber'>Восстановить сантехника · 100🍃</button><button data-revive='both' style='grid-column:1/-1'>Восстановить обе части · 200🍃</button>";
  box.querySelectorAll("button[data-cmd]").forEach(b=>b.onclick=()=>{if(chestlyCommandCooldown>0){document.querySelector("#status").textContent="Команды перезаряжаются: "+Math.ceil(chestlyCommandCooldown)+"с";return;}chestlyCommand=b.dataset.cmd;chestlyCommandCooldown=15;box.style.display="grid";document.querySelector("#status").textContent="Чейстли: команда принята — "+b.textContent;});
+ box.querySelectorAll("button[data-revive]").forEach(b=>b.onclick=()=>{const kind=b.dataset.revive,targets=kind==="both"?chestlyParts:chestlyParts.filter(p=>p.kind===kind);if(!targets.some(p=>p.hp<=0)){document.querySelector("#status").textContent="Эта часть уже в порядке.";return;}const cost=kind==="both"?200:100;if(leaves<cost){document.querySelector("#status").textContent="Нужно "+cost+" листьев для ремонта.";return;}leaves-=cost;targets.forEach(p=>{p.hp=1;p.group.visible=true;});updateInventory();saveWallet();document.querySelector("#status").textContent="Игрушечная часть восстановлена!";});
+
  document.body.append(box);
 }
 function updateChestlyParts(dt){
  if(!chestlySplit){const panel=document.querySelector("#chestlyCommands");if(panel)panel.style.display="none";return;}ensureChestlyCommandUI();document.querySelector("#chestlyCommands").style.display="grid";const unfinished=taskPanels.filter(t=>!t.done);
  for(const p of chestlyParts){
-  const g=p.group;let tx=player.position.x,tz=player.position.z;
+  if(p.hp<=0)continue;const g=p.group;let tx=player.position.x,tz=player.position.z;
   if(p.kind==="car"){
    if(keyCollected&&escapeTimer<=10){tx=15.7;tz=14.95;}
    else if(chestlyCommand==="distract"){const targets=[infected,...extraInfected.map(e=>e.group)];const target=targets.sort((a,b)=>a.position.distanceTo(g.position)-b.position.distanceTo(g.position))[0];if(target){tx=target.position.x+Math.sin(clock.elapsedTime*2)*2.8;tz=target.position.z+Math.cos(clock.elapsedTime*2)*2.8;}}
@@ -1300,6 +1302,7 @@ function updateChestlyParts(dt){
    else p.taskWorkTimer=10;
   }else if(unfinished.length<=1){tx=15.7;tz=14.95;}else{tx=player.position.x-2;tz=player.position.z+1;}
   const dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);if(d>.35){const step=Math.min(d,(p.kind==="car"?4.8:1.6)*dt),nx=g.position.x+dx/d*step,nz=g.position.z+dz/d*step;if(!collides(nx,g.position.z))g.position.x=nx;if(!collides(g.position.x,nz))g.position.z=nz;g.rotation.y=Math.atan2(dx,dz);}
+  const threats=[infected,...extraInfected.map(e=>e.group)];if(threats.some(e=>e.position.distanceTo(g.position)<.72)){p.hp=0;g.visible=false;document.querySelector("#status").textContent=(p.kind==="car"?"Машинка":"Сантехник")+" потерял 1 HP! Можно восстановить за 100 листьев.";}
  }
 }
 function updateCartonyMap(){
