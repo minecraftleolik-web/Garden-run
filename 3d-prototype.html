@@ -61,7 +61,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="lobbyMenu"></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
+<div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Тренируй персонажей и учись чинить щитки без опасности.</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><h2>Стэбли 🌱 Магазин</h2><p id="shopWallet">🪙 Шишки: 0</p><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p><button id="closeTrader">Назад в лобби</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -334,7 +334,7 @@ function openTask(task){
  if(task.type==="vines"){
   document.querySelector("#taskCard h2").textContent="Заросший щиток";
   document.querySelector("#taskCard p").textContent="Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!";
-  rootProgress.textContent="Осталось зарослей: "+task.roots;mini.innerHTML="";
+  rootProgress.textContent="Осталось зарослей: "+task.roots;task.rootSequence=Array.from({length:3},()=>Math.floor(Math.random()*3));task.rootStep=0;cut.style.display="none";mini.innerHTML='<div id="rootHint"></div><div id="rootButtons" style="display:flex;gap:8px;justify-content:center"></div>';for(let i=0;i<3;i++){const b=document.createElement("button");b.textContent="КНОПКА "+(i+1);b.addEventListener("click",()=>pressRootButton(task,i));document.querySelector("#rootButtons").appendChild(b);}updateRootPrompt(task);
  }else if(task.type==="timing"){
   document.querySelector("#taskCard h2").textContent="Стабилизация напряжения";
   document.querySelector("#taskCard p").textContent="Останови бегунок в зелёной зоне три раза.";
@@ -372,11 +372,12 @@ function stopTiming(){
 function renderWireButtons(task){
  const grid=document.querySelector("#wireGrid");if(!grid)return;
  const colors=["#e35e55","#4e9bd4","#e5bd45"];
+ const shuffled=[0,1,2].sort(()=>Math.random()-.5);task.wireTargets=shuffled;
  grid.innerHTML="";
  for(let side=0;side<2;side++)for(let i=0;i<3;i++){
-  const colorIndex=side===0?i:(i+1)%3;
+  const colorIndex=side===0?i:shuffled[i];
   const btn=document.createElement("button");btn.textContent=side===0?"ВЫХОД "+(i+1):"ВХОД "+(i+1);
-  btn.style.background=colors[colorIndex];btn.dataset.side=String(side);btn.dataset.color=String(colorIndex);
+  btn.style.background=colors[colorIndex];btn.dataset.side=String(side);btn.dataset.color=String(colorIndex);btn.dataset.colorName=["красный","синий","жёлтый"][colorIndex];
   btn.addEventListener("click",()=>chooseWire(task,btn));grid.appendChild(btn);
  }
 }
@@ -384,7 +385,7 @@ function chooseWire(task,btn){
  if(activeTask!==task||btn.disabled)return;
  if(btn.dataset.side==="0"){
   if(task.wireSelected)task.wireSelected.disabled=false;
-  task.wireSelected=btn;btn.disabled=true;document.querySelector("#miniHint").textContent="Теперь выбери такой же цвет справа.";return;
+  task.wireSelected=btn;btn.disabled=true;document.querySelector("#miniHint").textContent="Теперь найди справа провод цвета: "+task.wireSelected.dataset.colorName+".";return;
  }
  if(!task.wireSelected){document.querySelector("#miniHint").textContent="Сначала выбери провод слева.";return;}
  if(task.wireSelected.dataset.color===btn.dataset.color){
@@ -396,6 +397,8 @@ function chooseWire(task,btn){
  task.wireSelected=null;document.querySelector("#rootProgress").textContent="Пары: "+task.wirePairs+"/3";
  if(task.wirePairs>=3)completeTask(task);
 }
+function updateRootPrompt(task){const target=task.rootSequence[task.rootStep];const hint=document.querySelector("#rootHint");if(hint)hint.textContent="Нажми КНОПКУ "+(target+1)+" · "+(task.rootStep+1)+"/3";}
+function pressRootButton(task,index){if(activeTask!==task||task.type!=="vines")return;if(index===task.rootSequence[task.rootStep]){task.rootStep++;const next=task.group.children.find(child=>child.userData.root&&child.visible);if(next)next.visible=false;if(task.rootStep>=3){completeTask(task);return;}updateRootPrompt(task);}else{task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);document.querySelector("#rootHint").textContent="Не та кнопка! Попробуй заново.";setTimeout(()=>{if(activeTask===task)updateRootPrompt(task);},650);}}
 function cutRoot(){
  if(!activeTask||activeTask.type!=="vines")return;
  activeTask.roots--;
@@ -495,6 +498,8 @@ function applyCharacterAppearance(){
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
+document.querySelector("#closeTraining").addEventListener("click",()=>{document.querySelector("#trainingModal").style.display="none";});
+document.querySelector("#startTraining").addEventListener("click",()=>{document.querySelector("#trainingModal").style.display="none";enterPark(true);});
 document.querySelector("#shopItems").addEventListener("click",()=>{});
 // First infected prototype: patrols nearby, then chases when the player enters its detection radius.
 const infected=new THREE.Group();scene.add(infected);
@@ -654,6 +659,10 @@ for(const child of [...scene.children]){scene.remove(child);parkWorld.add(child)
 scene.add(parkWorld);
 parkWorld.visible=false;
 const lobby=new THREE.Group();scene.add(lobby);
+let trainingMode=false;
+const trainingPortal=new THREE.Group();trainingPortal.position.set(7,0,1);lobby.add(trainingPortal);
+const portalRing=new THREE.Mesh(new THREE.TorusGeometry(1.35,.16,10,40),new THREE.MeshStandardMaterial({color:0x9de8d1,emissive:0x287f78,emissiveIntensity:1.2}));portalRing.position.y=1.65;trainingPortal.add(portalRing);
+const portalCore=new THREE.Mesh(new THREE.CircleGeometry(1.18,32),new THREE.MeshBasicMaterial({color:0x4c9b9b,transparent:true,opacity:.38,side:THREE.DoubleSide}));portalCore.position.y=1.65;trainingPortal.add(portalCore);
 parkWorld.remove(player);lobby.add(player);player.position.set(0,0,5);
 scene.background=new THREE.Color(0x101d2b);
 const lobbyAmbient=new THREE.HemisphereLight(0xc9dcff,0x293d32,1.8);scene.add(lobbyAmbient);
@@ -708,24 +717,29 @@ const traderModal=document.querySelector("#traderModal");
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
 interactButton.addEventListener("click",()=>{
  if(!started&&lobbyAction==="trader"){renderShop();traderModal.style.display="grid";interactButton.style.display="none";}
- else if(!started&&lobbyAction==="gate"){enterPark();}
+ else if(!started&&lobbyAction==="gate"){enterPark(false);}
+ else if(!started&&lobbyAction==="training"){document.querySelector("#trainingModal").style.display="grid";interactButton.style.display="none";}
  else if(started){openTask(nearbyTask);}
 });
-function enterPark(){
+function enterPark(isTraining=false){
+ trainingMode=isTraining;
  lobby.remove(player);parkWorld.add(player);
  lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
  document.querySelector("#hud").style.display="block";
  document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
- interactButton.style.display="none";player.position.set(0,0,14);yaw=0;pitch=.22;started=true;beginGarageRelease();
+ interactButton.style.display="none";player.position.set(0,0,14);yaw=0;pitch=.22;started=true;
+ if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 function updateLobbyInteraction(){
  const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
  const gateDistance=Math.hypot(player.position.x,player.position.z+8.5);
+ const portalDistance=Math.hypot(player.position.x-7,player.position.z-1);
  lobbyAction=null;
  if(traderDistance<2.8){lobbyAction="trader";interactButton.textContent="ПОГОВОРИТЬ СО СТЭБЛИ";}
  else if(gateDistance<3.2){lobbyAction="gate";interactButton.textContent="🌿 ВОЙТИ В ПАРК";}
+ else if(portalDistance<2.8){lobbyAction="training";interactButton.textContent="🌀 РЕЖИМ ТРЕНИРОВКИ";}
  interactButton.style.display=lobbyAction?"block":"none";
 }
 const clock=new THREE.Clock();let walkTime=0,stamina=100,flightTimer=0,flightCooldown=0;
@@ -825,7 +839,7 @@ function animate(){
     if(!collides(infected.position.x,nz))infected.position.z=nz;
     infected.rotation.y=Math.atan2(dir.x,dir.z);
    }
-  }else if(infectedReleased&&infectedStun<=0){
+  }else if(!trainingMode&&infectedReleased&&infectedStun<=0){
    const dir=new THREE.Vector3(patrolTarget.x-infected.position.x,0,patrolTarget.z-infected.position.z);
    if(dir.length()<.7){
     const nextPoint=randomGardenPatrolPoint();patrolTarget.copy(nextPoint);chasePath=[];pathTimer=0;
@@ -844,7 +858,7 @@ function animate(){
    else if(enemyDistance<8){enemy.aggro=true;enemy.search=3;}
    else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0)enemy.aggro=false;}
    const chasing=enemy.aggro&&!garageRush;
-   if(chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
+   if(!trainingMode&&chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
    if(!chasing&&!garageRush){
     enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);
     if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){
@@ -857,7 +871,7 @@ function animate(){
      }
     }
    }
-   const goal=garageRush?new THREE.Vector3(0,0,-20):(chasing?player.position:enemy.patrolTarget);
+   const goal=trainingMode?enemy.patrolTarget:(garageRush?new THREE.Vector3(0,0,-20):(chasing?player.position:enemy.patrolTarget));
    if(enemy.patrolPause<=0||chasing||garageRush){
     enemy.pathTimer-=dt;
     if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||garageRush)?0.35:0.55;}
