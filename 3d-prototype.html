@@ -60,7 +60,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="exitTraining" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:#d7e8d5;color:#294532">ВЫЙТИ ИЗ ТРЕНИРОВКИ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="breakModal"><div id="breakCard"><h2>☕ Перерыв между этажами</h2><p>Выбери одну карточку! У тебя есть 10 секунд.</p><div id="breakTimer">⏱ 15</div><div id="breakCards"><button data-card="0" aria-label="Карточка 1">❔</button><button data-card="1" aria-label="Карточка 2">❔</button><button data-card="2" aria-label="Карточка 3">❔</button></div><p id="breakResult">Карточки пока пустые — выбери одну.</p><button id="breakNext" style="display:none">Следующий этаж</button></div></div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
-<div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
+<div id="researchModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:13;color:white;text-align:center;padding:16px"><div style="width:min(390px,100%);padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:4px 0">📚 Исследования</h2><button id="closeResearch" style="padding:8px 12px">✕</button></div><p>Здесь можно просматривать собранные знания о заражённых.</p><div style="font-size:30px;font-weight:bold;margin:16px 0" id="researchPercent">0%</div><div style="height:16px;border-radius:10px;background:#173526;overflow:hidden;border:1px solid #b9d88b"><div id="researchProgressFill" style="height:100%;width:0%;background:#a9d77b"></div></div><p id="researchNotebookInfo">Блокноты дают +1% исследования каждый. Встреча с заражённым даёт дополнительные +5%.</p><button id="closeResearchBottom">Вернуться в лобби</button></div></div><div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
 <div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Выбери любого персонажа и потренируйся чинить щитки без опасности.</p><div id="trainingCharacters" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:42vh;overflow:auto;margin:12px 0"></div><p id="trainingCharacterInfo">Выбран: Дэнни</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:16px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><h2 style="margin:4px 0">Стэбли 🌱 Магазин</h2><button id="closeTrader" aria-label="Закрыть магазин" style="flex:0 0 auto;padding:8px 12px;font-size:20px;line-height:1">✕</button></div><p id="shopWallet">🌰 Шишки: 0 · 🌱 Ростки: 0</p><div id="shopTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><button data-tab="characters">🌼 Персонажи · 🌰</button><button data-tab="items">🎲 Предметы-персонажи · 🌱</button><button data-tab="exchange">🔄 Обмен</button></div><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><div id="shopItemsTab" style="display:none;gap:10px;text-align:left;padding:12px;border-radius:12px;background:#ffffff12"><p style="margin:0">🌱 Живые персонажи-предметы, которых можно приобрести за ростки.</p><div id="shopSproutCharacters" style="display:grid;gap:10px"></div></div><div id="shopExchange" style="display:none;text-align:left;padding:12px;border-radius:12px;background:#ffffff12;gap:10px"><p>Обменяй валюту в любую сторону:</p><button id="conesToSprouts" style="width:100%">🌰 10 шишек → 🌱 1 росток</button><button id="sproutsToCones" style="width:100%">🌱 1 росток → 🌰 10 шишек</button><p id="exchangeMessage" aria-live="polite">Выбери обмен.</p></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p></div></div><div id="characterInfoModal" style="position:fixed;inset:0;display:none;place-items:center;background:#06170edb;z-index:20;color:white;text-align:center;padding:14px"><div style="width:min(440px,100%);max-height:88vh;overflow:auto;padding:20px;border-radius:20px;background:#244d3b;border:2px solid #c5dda0;text-align:left"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="characterInfoTitle" style="margin:4px 0;text-align:center;flex:1"></h2><button id="closeCharacterInfoTop" aria-label="Закрыть описание" style="padding:7px 11px;font-size:18px">✕</button></div><div id="characterInfoModel" style="height:190px;margin:10px 0 14px;border-radius:16px;background:radial-gradient(ellipse at 50% 70%,#63845c,#183b2c 72%);display:grid;place-items:center;overflow:hidden"></div><p id="characterInfoRole"></p><div id="characterInfoStats" style="padding:10px;border-radius:12px;background:#ffffff12"></div><h3>🌿 Пассивная способность</h3><p id="characterInfoPassive"></p><h3>✨ Активная способность</h3><p id="characterInfoActive"></p><button id="closeCharacterInfo" style="width:100%">Назад в магазин</button></div></div>
 <script type="module">
 import * as THREE from 'three';
@@ -690,6 +690,9 @@ function applyCharacterAppearance(){
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
+function updateResearchStand(){const value=Math.max(0,Math.min(100,research));document.querySelector("#researchPercent").textContent=Math.floor(value)+"%";document.querySelector("#researchProgressFill").style.width=value+"%";document.querySelector("#researchNotebookInfo").textContent="Собрано блокнотов на текущем этаже: "+notebookCount+"/3. Каждый блокнот даёт +1% исследования, встреча с заражённым — +5%.";} 
+document.querySelector("#closeResearch").addEventListener("click",()=>{document.querySelector("#researchModal").style.display="none";});
+document.querySelector("#closeResearchBottom").addEventListener("click",()=>{document.querySelector("#researchModal").style.display="none";});
 let trainingCharacterSelection="Danny";
 function renderTrainingCharacters(){
  const host=document.querySelector("#trainingCharacters");host.innerHTML="";
@@ -723,7 +726,7 @@ document.querySelector("#exitTraining").addEventListener("click",()=>{
  document.querySelector("#exitTraining").style.display="none";
  document.querySelector("#hud").style.display="none";
  document.querySelector("#abilityButton").style.display="none";
- document.querySelector("#help").textContent="WASD / стрелки — ходить · мышь / палец — камера · подойди к Стэбли или воротам";
+ document.querySelector("#help").textContent="WASD / стрелки — ходить · мышь / палец — камера · подойди к Стэбли, стенду исследований или воротам";
  document.querySelector("#help").style.display="";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
  player.position.set(0,0,5);yaw=Math.PI;pitch=.22;
@@ -959,6 +962,14 @@ const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.65,.18,1.35),mat(0x557c49));
 for(let i=0;i<7;i++){
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.64,.035,1.28),mat(i%2?0x789b5b:0xe6c78a));stripe.position.set(-1.92+i*.64,3.15,.05);stall.add(stripe);
 }
+// Пустой стенд исследований: здесь нет торговца, только просмотр прогресса.
+const researchStand=new THREE.Group();researchStand.position.set(7,0,-4);lobby.add(researchStand);
+const researchWood=mat(0x80502f),researchTrim=mat(0xc58b50);
+const researchDesk=new THREE.Mesh(new THREE.BoxGeometry(3.2,.9,.9),researchWood);researchDesk.position.set(0,.52,0);researchDesk.castShadow=true;researchStand.add(researchDesk);
+const researchDeskTop=new THREE.Mesh(new THREE.BoxGeometry(3.35,.14,1.02),mat(0xd6a76b));researchDeskTop.position.set(0,1.04,0);researchStand.add(researchDeskTop);
+for(const x of [-1.4,1.4]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1.05,.14),researchTrim);leg.position.set(x,.5,.34);researchStand.add(leg);}
+const researchSign=new THREE.Mesh(new THREE.BoxGeometry(2.2,.58,.12),lobbyGold);researchSign.position.set(0,2.05,-.28);researchStand.add(researchSign);
+const researchSignLine=new THREE.Mesh(new THREE.BoxGeometry(1.45,.09,.04),mat(0x31543a));researchSignLine.position.set(0,2.05,-.205);researchStand.add(researchSignLine);
 // Горшок с розовым цветком-лицом стоит прямо на прилавке.
 const potGroup=new THREE.Group();potGroup.position.set(0,0,-.72);stall.add(potGroup);
 const potMat=mat(0xb96e48),potRimMat=mat(0xe0a078);
@@ -1061,6 +1072,7 @@ interactButton.addEventListener("click",()=>{
  if(!started&&lobbyAction==="trader"){renderShop();traderModal.style.display="grid";interactButton.style.display="none";}
  else if(!started&&lobbyAction==="gate"){enterPark(false);}
  else if(!started&&lobbyAction==="training"){document.querySelector("#trainingModal").style.display="grid";interactButton.style.display="none";}
+ else if(!started&&lobbyAction==="research"){updateResearchStand();document.querySelector("#researchModal").style.display="grid";interactButton.style.display="none";}
  else if(started){openTask(nearbyTask);}
 });
 function enterPark(isTraining=false){
@@ -1078,12 +1090,14 @@ function enterPark(isTraining=false){
 }
 function updateLobbyInteraction(){
  const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
+ const researchDistance=Math.hypot(player.position.x-7,player.position.z+4);
  const gateDistance=Math.hypot(player.position.x,player.position.z+8.5);
  const portalDistance=Math.hypot(player.position.x-7,player.position.z-1);
  lobbyAction=null;
  if(traderDistance<2.8){lobbyAction="trader";interactButton.textContent="ПОГОВОРИТЬ СО СТЭБЛИ";}
  else if(gateDistance<3.2){lobbyAction="gate";interactButton.textContent="🌿 ВОЙТИ В ПАРК";}
  else if(portalDistance<2.8){lobbyAction="training";interactButton.textContent="🌀 РЕЖИМ ТРЕНИРОВКИ";}
+ else if(researchDistance<2.8){lobbyAction="research";interactButton.textContent="📚 ПОСМОТРЕТЬ ИССЛЕДОВАНИЯ";}
  interactButton.style.display=lobbyAction?"block":"none";
 }
 const clock=new THREE.Clock();let walkTime=0,stamina=100,flightTimer=0,flightCooldown=0;
