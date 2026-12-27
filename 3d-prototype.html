@@ -751,7 +751,7 @@ function goToNextPark(){
  location.href=url.toString();
 }
 function restartRun(){
- maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.position.set(0,0,14);infected.position.set(spawnOffsets[0],0,-20);
+ maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";setPhillyForm("human");player.position.set(0,0,14);infected.position.set(spawnOffsets[0],0,-20);
  extraInfected.forEach((enemy,i)=>{enemy.group.position.set(spawnOffsets[i+1],0,-20);enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
@@ -950,7 +950,7 @@ function enterPark(isTraining=false){
  document.querySelector("#hud").style.display="block";
  document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
- interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"?4:3;hearts=maxHearts;updateHearts();player.position.set(0,0,14);yaw=0;pitch=.22;started=true;
+ interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;hearts=maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";setPhillyForm("human");player.position.set(0,0,14);yaw=0;pitch=.22;started=true;
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 function updateLobbyInteraction(){
@@ -967,8 +967,31 @@ const clock=new THREE.Clock();let walkTime=0,stamina=100,flightTimer=0,flightCoo
 let abilityTimer=0,abilityCooldown=0,rebekkaBoostTimer=0,starriBoostTimer=0,starriSlowTimer=0,landyWorkTimer=0,skyInvisibleTimer=0,landySongMode=0;
 const starZone=new THREE.Mesh(new THREE.RingGeometry(2.15,2.38,48),new THREE.MeshBasicMaterial({color:0xffe36b,side:THREE.DoubleSide,transparent:true,opacity:.8}));starZone.rotation.x=-Math.PI/2;starZone.visible=false;scene.add(starZone);
 const abilityButton=document.querySelector("#abilityButton");
+const secondaryAbilityButton=document.createElement("button");secondaryAbilityButton.id="secondaryAbilityButton";secondaryAbilityButton.style.cssText="display:none;position:fixed;right:24px;bottom:205px;z-index:7;background:#d7c4f2;color:#35234b;max-width:190px";document.body.appendChild(secondaryAbilityButton);
+let phillyForm="human",phillySecondaryCooldown=0,phillyRoarTimer=0;
+let zlatiSplit=false,zlatiActivePart="legs",zlatiSwitchTimer=0,zlatiLegsHP=2,zlatiTorsoHP=2;
+let zlatiLegsGroup=null,zlatiTorsoGroup=null;
+function plastic(color){return new THREE.MeshPhysicalMaterial({color,roughness:.18,metalness:0,clearcoat:.95,clearcoatRoughness:.12});}
+function buildZlatiParts(){
+ const purple=plastic(0x9c75d2),light=plastic(0xd3b5f2);zlatiLegsGroup=new THREE.Group();zlatiTorsoGroup=new THREE.Group();
+ for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),purple);leg.position.set(x,.43,0);leg.castShadow=true;zlatiLegsGroup.add(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),light);shoe.scale.set(1,.55,1.35);shoe.position.set(x,.12,.08);zlatiLegsGroup.add(shoe);}
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.48,5,10),purple);torso.position.y=1.18;torso.castShadow=true;zlatiTorsoGroup.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12),light);head.position.set(0,1.78,.08);head.castShadow=true;zlatiTorsoGroup.add(head);
+ const eyeMat2=mat(0x30213e);for(const x of [-.11,.11]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat2);eye.position.set(x,1.82,.36);zlatiTorsoGroup.add(eye);}
+ for(const x of [-.48,.48]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.4,4,8),purple);arm.position.set(x,1.2,0);arm.rotation.z=x<0?-.3:.3;zlatiTorsoGroup.add(arm);}
+ const bow=new THREE.Mesh(new THREE.TorusGeometry(.17,.065,6,12),light);bow.position.set(0,2.1,.04);zlatiTorsoGroup.add(bow);
+ parkWorld.add(zlatiLegsGroup,zlatiTorsoGroup);zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;
+}
+buildZlatiParts();
+function setZlatiPartPositions(){if(!zlatiSplit)return;const active=zlatiActivePart==="legs"?zlatiLegsGroup:zlatiTorsoGroup;active.position.set(player.position.x,0,player.position.z);}
+function startZlatiSplit(){if(zlatiSplit)return;zlatiSplit=true;zlatiActivePart="legs";zlatiSwitchTimer=10;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiTorsoGroup.position.set(player.position.x,0,player.position.z);zlatiLegsGroup.position.set(player.position.x+1.25,0,player.position.z);player.position.copy(zlatiLegsGroup.position);player.visible=false;zlatiLegsGroup.visible=true;zlatiTorsoGroup.visible=true;document.querySelector("#status").textContent="Злати разделилась: управляй ногами. Переключение через 10 секунд.";}
+function useZlatiAbility(){if(!zlatiSplit){startZlatiSplit();return;}const other=zlatiActivePart==="legs"?zlatiTorsoGroup:zlatiLegsGroup;if(player.position.distanceTo(other.position)<1.65){zlatiSplit=false;player.position.copy(other.position);player.visible=true;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;abilityCooldown=30;document.querySelector("#status").textContent="Злати снова собрана! Разделение перезаряжается 30 секунд.";return;}if(zlatiSwitchTimer>0)return;zlatiActivePart=zlatiActivePart==="legs"?"torso":"legs";player.position.copy(other.position);zlatiSwitchTimer=10;document.querySelector("#status").textContent=zlatiActivePart==="legs"?"Теперь ты управляешь ногами.":"Теперь ты управляешь туловищем.";}
+function setPhillyForm(form){phillyForm=form;body.geometry=new THREE.BoxGeometry(.78,.82,.66);body.position.y=form==="nightmare"?1.35:1.05;body.scale.set(1,form==="nightmare"?1.55:1,1);face.geometry=new THREE.SphereGeometry(.36,14,10);face.position.y=form==="nightmare"?2.15:1.55;face.scale.setScalar(form==="nightmare"?1.22:1);player.scale.set(1,1,1);characterAccessory.children.filter(o=>o.userData.phillyTail).forEach(o=>characterAccessory.remove(o));if(form==="tailed"){const tail=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.95,5,9),plastic(0x62b95b));tail.position.set(0,.63,-.58);tail.rotation.x=-1.05;tail.userData.phillyTail=true;characterAccessory.add(tail);}}
 function activateCharacterAbility(){
- if(!started||abilityCooldown>0||gameOver)return;
+ if(!started||gameOver)return;
+ if(selectedCharacter==="Zlati"){if(!zlatiSplit&&abilityCooldown>0)return;useZlatiAbility();return;}
+ if(selectedCharacter==="Philly"){if(abilityCooldown>0)return;setPhillyForm(phillyForm==="human"?"nightmare":"human");abilityCooldown=10;return;}
+ if(abilityCooldown>0)return;
  if(selectedCharacter==="Chiki"){if(flightTimer>0)return;flightTimer=5;flightCooldown=50;playGameSound("flight");document.querySelector("#status").textContent="Чики взлетела выше стен!";return;}
  if(selectedCharacter==="Rebekka"){rebekkaBoostTimer=10;abilityCooldown=30;}
  else if(selectedCharacter==="Bob"){abilityTimer=2;abilityCooldown=30;const scare=(group)=>{const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();const nx=group.position.x+away.x*2.2,nz=group.position.z+away.z*2.2;if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;};if(infectedReleased)scare(infected);for(const e of extraInfected)if(e.released)scare(e.group);infectedAggro=false;for(const e of extraInfected)e.aggro=false;searchTimer=0;}
@@ -980,9 +1003,13 @@ function activateCharacterAbility(){
  playGameSound("flight");
 }
 abilityButton.addEventListener("click",activateCharacterAbility);
+secondaryAbilityButton.addEventListener("click",()=>{if(!started||gameOver||selectedCharacter!=="Philly"||phillySecondaryCooldown>0)return;if(phillyForm==="human"){setPhillyForm("tailed");}else if(phillyForm==="tailed"){let best=null,bestD=Infinity;for(const o of obstacles){const cx=(o.minX+o.maxX)/2,cz=(o.minZ+o.maxZ)/2,d=Math.hypot(cx-player.position.x,cz-player.position.z);if(d<bestD){bestD=d;best={x:cx,z:cz};}}if(best){const dir=new THREE.Vector3(best.x-player.position.x,0,best.z-player.position.z).normalize();const nx=player.position.x+dir.x*2.5,nz=player.position.z+dir.z*2.5;if(!playerCollides(nx,nz))player.position.set(nx,0,nz);}phillySecondaryCooldown=30;}else{phillyRoarTimer=3;phillySecondaryCooldown=45;for(const group of [infected,...extraInfected.map(e=>e.group)]){const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();const nx=group.position.x+away.x*2.1,nz=group.position.z+away.z*2.1;if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;}}updateAbilityButton();});
 function updateAbilityButton(){
- const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky"].includes(selectedCharacter);
+ const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky","Philly","Zlati"].includes(selectedCharacter);
  abilityButton.style.display=supported&&started?"block":"none";
+ secondaryAbilityButton.style.display=selectedCharacter==="Philly"&&started?"block":"none";
+ if(selectedCharacter==="Philly"){abilityButton.textContent=phillyForm==="human"?"🌱 КОШМАРНАЯ ФОРМА":"↩ ЧЕЛОВЕЧЕСКАЯ ФОРМА";secondaryAbilityButton.textContent=phillyForm==="human"?"🦎 ФОРМА С ХВОСТОМ":phillyForm==="tailed"?"↩ ЧЕЛОВЕК":"📣 РЁВ";abilityButton.disabled=abilityCooldown>0;secondaryAbilityButton.disabled=phillySecondaryCooldown>0;return;}
+ if(selectedCharacter==="Zlati"){abilityButton.textContent=zlatiSplit?(zlatiSwitchTimer>0?"⏳ ПЕРЕКЛЮЧЕНИЕ":"🔀 ПЕРЕКЛЮЧИТЬ / СОБРАТЬ"):"🌷 РАЗДЕЛИТЬСЯ";abilityButton.disabled=!zlatiSplit&&abilityCooldown>0;return;}
  const active=selectedCharacter==="Chiki"?flightTimer>0:selectedCharacter==="Rebekka"?rebekkaBoostTimer>0:selectedCharacter==="Starri"?starriBoostTimer>0:selectedCharacter==="Sky"?skyInvisibleTimer>0:selectedCharacter==="Landy"?(abilityTimer>0||landyWorkTimer>0):selectedCharacter==="Bob"?abilityTimer>0:false;
  const cd=selectedCharacter==="Chiki"?flightCooldown:abilityCooldown;
  const icons={Danny:"💚",Rebekka:"🌺",Bob:"🌰",Chiki:"🐦",Starri:"⭐",Landy:"🎵",Daisy:"🧩",Sky:"☁️",Sweetie:"🍬",Philly:"🌱",Zlati:"🌷"};
@@ -992,7 +1019,7 @@ function updateAbilityButton(){
 }
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);abilityCooldown=Math.max(0,abilityCooldown-dt);abilityTimer=Math.max(0,abilityTimer-dt);rebekkaBoostTimer=Math.max(0,rebekkaBoostTimer-dt);starriBoostTimer=Math.max(0,starriBoostTimer-dt);starriSlowTimer=Math.max(0,starriSlowTimer-dt);landyWorkTimer=Math.max(0,landyWorkTimer-dt);skyInvisibleTimer=Math.max(0,skyInvisibleTimer-dt);starZone.visible=starriSlowTimer>0;starZone.position.set(player.position.x,.055,player.position.z);updateAbilityButton();player.position.y=flightTimer>0?3.15+Math.sin(performance.now()*.008)*.08:0;
+ flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);abilityCooldown=Math.max(0,abilityCooldown-dt);phillySecondaryCooldown=Math.max(0,phillySecondaryCooldown-dt);phillyRoarTimer=Math.max(0,phillyRoarTimer-dt);zlatiSwitchTimer=Math.max(0,zlatiSwitchTimer-dt);abilityTimer=Math.max(0,abilityTimer-dt);rebekkaBoostTimer=Math.max(0,rebekkaBoostTimer-dt);starriBoostTimer=Math.max(0,starriBoostTimer-dt);starriSlowTimer=Math.max(0,starriSlowTimer-dt);landyWorkTimer=Math.max(0,landyWorkTimer-dt);skyInvisibleTimer=Math.max(0,skyInvisibleTimer-dt);starZone.visible=starriSlowTimer>0;starZone.position.set(player.position.x,.055,player.position.z);updateAbilityButton();player.position.y=flightTimer>0?3.15+Math.sin(performance.now()*.008)*.08:0;if(zlatiSplit){setZlatiPartPositions();zlatiLegsGroup.visible=zlatiLegsHP>0;zlatiTorsoGroup.visible=zlatiTorsoHP>0;}
  if(selectedCharacter==="Sky"&&skyInvisibleTimer<=0){player.traverse(obj=>{if(obj.isMesh&&obj.material){obj.material.transparent=false;obj.material.opacity=1;}});}
  if(!started&&lobby.visible){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
@@ -1149,7 +1176,7 @@ function animate(){
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    if(flightTimer>0||!playerCollides(player.position.x+dx,player.position.z))player.position.x+=dx;
    if(flightTimer>0||!playerCollides(player.position.x,player.position.z+dz))player.position.z+=dz;
-   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=1.05+Math.abs(Math.sin(walkTime))*.08;
+   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=(phillyForm==="nightmare"?1.35:1.05)+Math.abs(Math.sin(walkTime))*.08;if(zlatiSplit)setZlatiPartPositions();
   }else body.position.y=1.05;
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4+player.position.y*.65,player.position.z+Math.cos(yaw)*-7);
   camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);
