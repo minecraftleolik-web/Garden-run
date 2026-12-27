@@ -129,13 +129,34 @@ function makeNotebook(x,z){
  book.position.set(x,.62,z);scene.add(book);notebooks.push({group:book,x,z,taken:false});
 }
 [[-2,14],[8,14],[14,-3]].forEach(p=>makeNotebook(...p));
+// Small synthesized feedback sounds. Audio starts only after the player interacts.
+let gameAudio=null;
+function playGameSound(kind){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!gameAudio)gameAudio=new AudioCtx();
+  if(gameAudio.state==="suspended")gameAudio.resume();
+  const patterns={collect:[880,1175],task:[523,659,784],key:[392,587,784],win:[523,659,784,1047]};
+  const notes=patterns[kind]||[660],now=gameAudio.currentTime;
+  notes.forEach((frequency,index)=>{
+   const oscillator=gameAudio.createOscillator(),gain=gameAudio.createGain();
+   oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,now+index*.085);
+   gain.gain.setValueAtTime(.0001,now+index*.085);
+   gain.gain.exponentialRampToValueAtTime(.075,now+index*.085+.018);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+index*.085+.14);
+   oscillator.connect(gain);gain.connect(gameAudio.destination);
+   oscillator.start(now+index*.085);oscillator.stop(now+index*.085+.15);
+  });
+ }catch(error){/* Sound is optional; gameplay must continue if audio is unavailable. */}
+}
 function updateCollectibles(){
  document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🪙 "+cones;
  document.querySelector("#research").textContent="Исследование: "+research+"%";
 }
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
- cones+=3;research=Math.min(100,research+1);updateCollectibles();
+ cones+=3;research=Math.min(100,research+1);updateCollectibles();playGameSound("collect");
  document.querySelector("#status").textContent="Блокнот найден! +1% исследования, +3 шишки";
 }
  // Three interactive electrical panels, overgrown with roots and vines.
@@ -244,7 +265,7 @@ function completeTask(task){
  task.done=true;
  const count=taskPanels.filter(t=>t.done).length;
  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
- if(count===requiredTasks)openGarageForKey();
+ playGameSound("task");\n if(count===requiredTasks)openGarageForKey();
  document.querySelector("#status").textContent="Задание выполнено!";
  setTimeout(()=>{taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";},650);
 }
@@ -329,7 +350,7 @@ function openGarageForKey(){
 }
 function collectGarageKey(){
  if(!garageOpenForKey||keyCollected)return;
- keyCollected=true;keyGroup.visible=false;garageRush=true;escapeTimer=30;
+ keyCollected=true;keyGroup.visible=false;garageRush=true;escapeTimer=30;playGameSound("key");
  document.querySelector("#floorTimer").textContent="⏱ 30";
  document.querySelector("#status").textContent="Ключи у тебя! Беги к автобусу!";
 }
@@ -338,7 +359,7 @@ function beginGarageRelease(){
  extraInfected.forEach((enemy,index)=>{enemy.released=false;enemy.releaseDelay=.75*(index+1);});
  setGarageOpen(true);
 }
-function reachBus(){finishRun("Этаж пройден!","Ты добрался до автобуса с ключами. Отличная работа! Следующий этаж уже ждёт.");}
+function reachBus(){playGameSound("win");finishRun("Этаж пройден!","Ты добрался до автобуса с ключами. Отличная работа! Следующий этаж уже ждёт.");}
 // Danny-like placeholder character
 const player=new THREE.Group();scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.65,5,10),mat(0x62bd62));body.position.y=1.05;body.castShadow=true;player.add(body);
