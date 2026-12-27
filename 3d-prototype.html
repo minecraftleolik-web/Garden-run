@@ -33,10 +33,10 @@
 <canvas id="game"></canvas>
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="taskCount">0/3 щитки</div><div id="collectCount">📓 0/3 · 🪙 0</div><div id="research">Исследование: 0%</div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
-<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ОБЫСКАТЬ ЩИТОК</button>
+<div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="interact">ПОЧИНИТЬ ЩИТОК</button>
 <div id="notice">ЩИТ АКТИВЕН!</div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
-<div id="start"><div id="panel"><h1>Garden Run</h1><p>Первый 3D-прототип: небольшой садовый лабиринт и камера от третьего лица.</p><button id="play">Играть</button></div></div>
+<div id="start"><div id="panel"><h1>Garden Run</h1><p>Исследуй садовый лабиринт, чини заросшие щитки и собирай блокноты. Но остерегайся заражённого!</p><button id="play">Играть</button></div></div>
 <script type="module">
 import * as THREE from 'three';
 // Prevent browser text selection, callout menus, double-tap zoom and pinch zoom.
@@ -267,7 +267,7 @@ function hasLineOfSight(){
 const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ);
 let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;
 const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)openTask(nearbyTask);});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)openTask(nearbyTask);if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>drag=false);
@@ -291,6 +291,9 @@ function animate(){
   hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);
   noticeEl.style.display=shieldTimer>0?"block":"none";
   if(shieldTimer>0)noticeEl.textContent="🛡 ЩИТ + СКОРОСТЬ";
+  for(const note of notebooks){if(!note.taken){note.group.rotation.y+=dt*1.1;note.group.position.y=.62+Math.sin(clock.elapsedTime*2.4+note.x)*.09;}}
+  if(infectedStun>0){infectedBody.material.emissive.setHex(0x5b4b78);infectedBody.material.emissiveIntensity=.65;}
+  else{infectedBody.material.emissive.setHex(0x000000);infectedBody.material.emissiveIntensity=0;}
   const distance=infected.position.distanceTo(player.position);
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight;
