@@ -94,19 +94,19 @@ const requestedMap=Number(routeParams.get("map"));
 const MAP_VARIANT=[1,2,3].includes(requestedMap)?requestedMap:1+Math.floor(Math.random()*3);
 const MAP_NAMES={1:"Цветочный лабиринт",2:"Сумеречная роща",3:"Мшистая поляна"};
 if(!routeParams.has("map")){routeParams.set("map",String(MAP_VARIANT));history.replaceState(null,"",location.pathname+"?"+routeParams.toString());}
-function mapCoords(x,z,w=0,d=0){if(MAP_VARIANT===2)return [-x,z,w,d];if(MAP_VARIANT===3)return [-z,x,d,w];return [x,z,w,d];}
+function mapCoords(x,z,w=0,d=0){const k=1.25;x*=k;z*=k;w*=k;d*=k;if(MAP_VARIANT===2)return [-x,z,w,d];if(MAP_VARIANT===3)return [-z,x,d,w];return [x,z,w,d];}
 const hemi=new THREE.HemisphereLight(0xeaffef,0x55734c,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0cf,2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
 const grass=mat(MAP_VARIANT===2?0x526d61:MAP_VARIANT===3?0x91b99a:0x6bb96c), hedge=mat(MAP_VARIANT===2?0x315b58:MAP_VARIANT===3?0x477b56:0x287a48), hedgeTop=mat(MAP_VARIANT===2?0x54847b:MAP_VARIANT===3?0x78a96b:0x39985a), wood=mat(0x987044), flowerMats=MAP_VARIANT===2?[mat(0xb7a2ef),mat(0xd0a6d9),mat(0xd4e8d8)]:MAP_VARIANT===3?[mat(0xffd18a),mat(0xff9b82),mat(0xf3edc6)]:[mat(0xffe18a),mat(0xffa7c7),mat(0xffffff)];
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,120),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const obstacles=[];
 function block(x,z,w,d,h=2.8,material=hedge){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
  obstacles.push({minX:x-w/2-.48,maxX:x+w/2+.48,minZ:z-d/2-.48,maxZ:z+d/2+.48});return m;
 }
 // Perimeter and garden maze
-block(-11,-18,16,1.2);block(11,-18,16,1.2);block(0,18,38,1.2);block(-18,0,1.2,37);block(18,0,1.2,37);
+block(-15,-24,20,1.2);block(15,-24,20,1.2);block(0,24,50,1.2);block(-24,0,1.2,49);block(24,0,1.2,49);
 [
  [-10,-11,1.2,12],[-4,-13,1.2,10],[3,-10,1.2,13],[10,-12,1.2,10],
  [-13,0,9,1.2],[-5,-2,8,1.2],[5,0,9,1.2],[13,1,7,1.2],
@@ -121,7 +121,7 @@ for(const [baseX,baseZ] of [[-7,5],[8,-5],[13,-6],[-14,-12]]){
 }
 // Flowers and rounded bushes for a playful garden look
 for(let i=0;i<75;i++){
- const x=(Math.random()-.5)*34,z=(Math.random()-.5)*34;
+ const x=(Math.random()-.5)*44,z=(Math.random()-.5)*44;
  if(Math.abs(x)<3&&Math.abs(z)<3)continue;
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.35,6),mat(0x397d3e));stem.position.set(x,.18,z);scene.add(stem);
  const f=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),flowerMats[i%3]);f.position.set(x,.42,z);scene.add(f);
@@ -138,10 +138,10 @@ function gardenTree(x,z,scale=1){
  crown2.position.set(.58*scale,2.35*scale,.18*scale);crown2.castShadow=true;tree.add(crown2);
  tree.position.set(x,0,z);scene.add(tree);
 }
-[[-23,-22,1.2],[-15,-23,.9],[-5,-23,1.1],[7,-23,1.2],[18,-22,1.0],[23,-12,1.2],[23,3,.95],[22,20,1.2],[10,23,1.0],[-4,23,1.2],[-17,22,1.0],[-23,8,1.1],[-23,-7,.9]].forEach(p=>gardenTree(...p));
+[[-29,-28,1.2],[-19,-29,.9],[-6,-29,1.1],[9,-29,1.2],[23,-28,1.0],[29,-15,1.2],[29,4,.95],[28,25,1.2],[13,29,1.0],[-5,29,1.2],[-22,28,1.0],[-29,10,1.1],[-29,-9,.9]].forEach(p=>gardenTree(...p));
 // Small stepping-stone details near the garden edges.
 const stoneMat=mat(0xb5b39a);
-for(const [x,z] of [[-21,-16],[-20,14],[20,-17],[20,15],[-9,-21],[12,21]]){
+for(const [x,z] of [[-26,-20],[-25,18],[25,-21],[25,19],[-11,-26],[15,26]]){
  const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.42,0),stoneMat);
  stone.position.set(x,.12,z);stone.scale.set(1,.35,.8);stone.rotation.y=Math.random()*Math.PI;
  stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
