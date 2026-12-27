@@ -1192,7 +1192,7 @@ function animate(){
   const chasingEyeCount=(infectedAggro&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.stun<=0&&!garageRush).length;
   eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
-  if(infectedReleased&&infectedAggro&&infectedStun<=0){
+  if(infectedReleased&&(infectedAggro||garageRush)&&infectedStun<=0){
    pathTimer-=dt;
    if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,garageRush?0:player.position.x,garageRush?-20:player.position.z);pathIndex=0;pathTimer=.35;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
