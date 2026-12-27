@@ -926,7 +926,7 @@ function goToNextPark(){
  url.searchParams.set("continue","1");url.searchParams.set("hp",String(hearts));
  location.href=url.toString();
 }
-function restartRun(){
+function restartRunImmediate(){
  maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Chestly"?1:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
  extraInfected.forEach((enemy,i)=>{enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20));enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.researchEncounterAwarded=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
@@ -940,6 +940,7 @@ function restartRun(){
  document.querySelector("#status").textContent="Исследуй садовый лабиринт";
  beginGarageRelease();
 }
+async function restartRun(){if(loadingActive)return;await showGardenLoading(7000,"Готовим новый забег...");restartRunImmediate();}
 document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else restartRun();});
 let chasePath=[],pathTimer=0,pathIndex=0;
 const INFECTED_SPEED=2.7;
