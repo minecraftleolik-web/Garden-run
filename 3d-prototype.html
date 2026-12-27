@@ -454,27 +454,66 @@ function cutRoot(){
 document.querySelector("#cutBtn").addEventListener("click",cutRoot);
 document.querySelector("#closeTask").addEventListener("click",()=>{taskModal.style.display="none";activeTask=null;});
 document.querySelector("#interact").addEventListener("click",()=>openTask(nearbyTask));
-// Garage: the door opens at the beginning to release infected, then closes.
+// Garage: a detailed garden service shed with a working lift-up door.
 const garage=new THREE.Group();scene.add(garage);
-const garageWallMat=mat(0x806344),garageRoofMat=mat(0x5d4938),garageDoorMat=mat(0x3e5544),garageGlowMat=new THREE.MeshStandardMaterial({color:0xffd66d,emissive:0x9b6c20,emissiveIntensity:.35});
-// Open-front garage shell so the infected and player can visibly pass through the entrance.
+const garageWallMat=mat(0x806344),garageRoofMat=mat(0x5d4938),garageDoorMat=mat(0x3e5544),garageTrimMat=mat(0xc69b61),garageGlowMat=new THREE.MeshStandardMaterial({color:0xffd66d,emissive:0x9b6c20,emissiveIntensity:.35});
 const garageBack=new THREE.Mesh(new THREE.BoxGeometry(5.2,3.8,.25),garageWallMat);garageBack.position.set(0,1.9,-22.1);garageBack.castShadow=true;garage.add(garageBack);
-for(const x of [-2.48,2.48]){const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.25,3.8,4.2),garageWallMat);sideWall.position.set(x,1.9,-20);sideWall.castShadow=true;garage.add(sideWall);}
-const garageHeader=new THREE.Mesh(new THREE.BoxGeometry(5.2,.55,.25),garageWallMat);garageHeader.position.set(0,3.55,-18);garage.add(garageHeader);
-const garageRoof=new THREE.Mesh(new THREE.BoxGeometry(5.8,.35,4.8),garageRoofMat);garageRoof.position.set(0,3.95,-20);garageRoof.castShadow=true;garage.add(garageRoof);
+for(const x of [-2.48,2.48]){
+ const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.25,3.8,4.2),garageWallMat);sideWall.position.set(x,1.9,-20);sideWall.castShadow=true;garage.add(sideWall);
+ const post=new THREE.Mesh(new THREE.BoxGeometry(.32,3.9,.32),garageTrimMat);post.position.set(x,1.95,-17.93);post.castShadow=true;garage.add(post);
+}
+const garageHeader=new THREE.Mesh(new THREE.BoxGeometry(5.2,.55,.32),garageTrimMat);garageHeader.position.set(0,3.55,-17.96);garage.add(garageHeader);
+const garageRoof=new THREE.Group();garage.add(garageRoof);
+for(const side of [-1,1]){
+ const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(3.15,.2,5.05),garageRoofMat);
+ roofPanel.position.set(side*1.35,4.12,-20);roofPanel.rotation.z=side*.28;roofPanel.castShadow=true;garageRoof.add(roofPanel);
+}
+const roofRidge=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,5.15),garageTrimMat);roofRidge.position.set(0,4.55,-20);garageRoof.add(roofRidge);
 const garageDoor=new THREE.Group();garage.add(garageDoor);
-const doorSlab=new THREE.Mesh(new THREE.BoxGeometry(2.35,2.65,.18),garageDoorMat);doorSlab.position.set(0,1.32,0);doorSlab.castShadow=true;garageDoor.add(doorSlab);
+const doorSlab=new THREE.Mesh(new THREE.BoxGeometry(4.35,2.65,.16),garageDoorMat);doorSlab.position.set(0,1.32,0);doorSlab.castShadow=true;garageDoor.add(doorSlab);
+for(let y=.28;y<2.55;y+=.38){const slat=new THREE.Mesh(new THREE.BoxGeometry(4.2,.055,.2),garageTrimMat);slat.position.set(0,y,.015);garageDoor.add(slat);}
+for(const x of [-1.85,1.85]){const hinge=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,.22),mat(0x303b36));hinge.position.set(x,.25,.04);garageDoor.add(hinge);}
 garageDoor.position.set(0,0,-17.82);
-const garageSign=new THREE.Mesh(new THREE.BoxGeometry(2.3,.55,.18),garageDoorMat);garageSign.position.set(0,3.35,-17.78);garage.add(garageSign);
+const garageSign=new THREE.Mesh(new THREE.BoxGeometry(2.3,.48,.2),garageDoorMat);garageSign.position.set(0,3.34,-17.72);garage.add(garageSign);
+const signLeaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x76a85a));signLeaf.scale.set(.7,1.35,.35);signLeaf.position.set(-.82,3.34,-17.59);garage.add(signLeaf);
+const signLeaf2=signLeaf.clone();signLeaf2.position.x=.82;signLeaf2.rotation.z=Math.PI;garage.add(signLeaf2);
 const keyGroup=new THREE.Group();scene.add(keyGroup);keyGroup.visible=false;
 const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.22,.065,8,18),garageGlowMat);keyRing.position.y=.9;keyGroup.add(keyRing);
 const keyStem=new THREE.Mesh(new THREE.BoxGeometry(.12,.58,.12),garageGlowMat);keyStem.position.set(0,.52,0);keyGroup.add(keyStem);
 const keyTooth=new THREE.Mesh(new THREE.BoxGeometry(.28,.12,.12),garageGlowMat);keyTooth.position.set(.08,.32,0);keyGroup.add(keyTooth);
 keyGroup.position.set(0,0,-20);
+// Bus: rounded-looking layered bodywork, windows, lights, bumpers and a clear passenger door.
 const bus=new THREE.Group();scene.add(bus);
-const busBody=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.4,6),mat(0xd6b94f));busBody.position.y=1.35;busBody.castShadow=true;bus.add(busBody);
-const busWindow=new THREE.Mesh(new THREE.BoxGeometry(3.82,.9,2.1),mat(0x8bcbd0));busWindow.position.set(0,2.05,-.2);bus.add(busWindow);
-for(const x of [-1.25,1.25])for(const z of [-1.9,1.9]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),mat(0x26312b));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);bus.add(wheel);}
+const busYellow=mat(0xd6b94f),busLower=mat(0x9d853c),busGlass=new THREE.MeshStandardMaterial({color:0x8bcbd0,metalness:.12,roughness:.22}),busRubber=mat(0x26312b),busMetal=mat(0x59645b),busLight=new THREE.MeshStandardMaterial({color:0xffefb0,emissive:0x9b7b32,emissiveIntensity:.45});
+const busBody=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.4,6),busYellow);busBody.position.y=1.35;busBody.castShadow=true;bus.add(busBody);
+const busRoof=new THREE.Mesh(new THREE.BoxGeometry(3.72,.18,5.85),busYellow);busRoof.position.set(0,2.58,0);bus.add(busRoof);
+const busBelt=new THREE.Mesh(new THREE.BoxGeometry(3.84,.22,5.95),busLower);busBelt.position.set(0,.72,0);bus.add(busBelt);
+const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(3.25,.95,.07),busGlass);frontGlass.position.set(0,2.05,3.02);bus.add(frontGlass);
+const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(3.25,.8,.07),busGlass);rearGlass.position.set(0,2.02,-3.02);bus.add(rearGlass);
+for(const side of [-1,1]){
+ for(const z of [-1.95,-.65,.65,1.95]){
+  const pane=new THREE.Mesh(new THREE.BoxGeometry(.07,.82,1.05),busGlass);pane.position.set(side*1.92,2.02,z);bus.add(pane);
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.09,.08,1.1),busMetal);frame.position.set(side*1.94,2.47,z);bus.add(frame);
+ }
+ const mirrorStem=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.42),busMetal);mirrorStem.position.set(side*1.98,2.12,2.55);bus.add(mirrorStem);
+ const mirror=new THREE.Mesh(new THREE.BoxGeometry(.18,.34,.28),busMetal);mirror.position.set(side*2.02,2.18,2.72);bus.add(mirror);
+}
+const busDoor=new THREE.Mesh(new THREE.BoxGeometry(.08,1.55,.82),busGlass);busDoor.position.set(1.94,1.55,.95);bus.add(busDoor);
+const doorStripe=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.82),busMetal);doorStripe.position.set(1.96,2.34,.95);bus.add(doorStripe);
+for(const x of [-1.25,1.25]){
+ for(const z of [-1.9,1.9]){
+  const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,16),busRubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);wheel.castShadow=true;bus.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.315,12),busMetal);hub.rotation.z=Math.PI/2;hub.position.set(x*1.01,.48,z);bus.add(hub);
+ }
+}
+const frontBumper=new THREE.Mesh(new THREE.BoxGeometry(3.95,.22,.24),busMetal);frontBumper.position.set(0,.62,3.12);bus.add(frontBumper);
+const rearBumper=frontBumper.clone();rearBumper.position.z=-3.12;bus.add(rearBumper);
+for(const x of [-1.35,1.35]){
+ const headlight=new THREE.Mesh(new THREE.BoxGeometry(.48,.32,.1),busLight);headlight.position.set(x,1.12,3.08);bus.add(headlight);
+ const tailLight=new THREE.Mesh(new THREE.BoxGeometry(.3,.42,.1),mat(0xb94a3d));tailLight.position.set(x,1.18,-3.08);bus.add(tailLight);
+}
+const grill=new THREE.Mesh(new THREE.BoxGeometry(1.05,.42,.08),busMetal);grill.position.set(0,1.12,3.09);bus.add(grill);
+const busBadge=new THREE.Mesh(new THREE.BoxGeometry(.58,.16,.09),mat(0xf0d879));busBadge.position.set(0,1.48,3.1);bus.add(busBadge);
 bus.position.set(14,0,14);
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
 function setGarageOpen(open){garageDoorTarget=open?2.55:0;}
