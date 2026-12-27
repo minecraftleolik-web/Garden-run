@@ -447,8 +447,24 @@ function animate(){
   noticeEl.style.display=shieldTimer>0?"block":"none";
   if(shieldTimer>0)noticeEl.textContent="🛡 ЩИТ + СКОРОСТЬ";
   for(const note of notebooks){if(!note.taken){note.group.rotation.y+=dt*1.1;note.group.position.y=.62+Math.sin(clock.elapsedTime*2.4+note.x)*.09;}}
-  if(infectedStun>0){infectedBody.material.emissive.setHex(0x5b4b78);infectedBody.material.emissiveIntensity=.65;}
-  else{infectedBody.material.emissive.setHex(0x000000);infectedBody.material.emissiveIntensity=0;}
+  // Subtle idle bob and a stronger forward lean while the infected are moving.
+  const infectedMoving=infectedAggro||garageRush;
+  infected.position.y=.035+Math.sin(clock.elapsedTime*5)*.035;
+  infected.rotation.z=THREE.MathUtils.damp(infected.rotation.z,infectedMoving?-.09:Math.sin(clock.elapsedTime*1.8)*.025,5,dt);
+  infectedBody.rotation.z=Math.sin(clock.elapsedTime*6)*.035;
+  const mainGlow=infectedStun>0?0x9b7aff:(infectedAggro||garageRush?0xff425b:0x000000);
+  infectedBody.material.emissive.setHex(infectedStun>0?0x5b4b78:0x000000);
+  infectedBody.material.emissiveIntensity=infectedStun>0?.65:0;
+  for(let eyeIndex=2;eyeIndex<infected.children.length;eyeIndex++){
+   const eye=infected.children[eyeIndex];if(eye.material&&eye.material.emissive){eye.material.emissive.setHex(mainGlow);eye.material.emissiveIntensity=mainGlow===0x000000?0:.8;}
+  }
+  for(const enemy of extraInfected){
+   enemy.group.position.y=.035+Math.sin(clock.elapsedTime*5+enemy.home.x)*.035;
+   enemy.group.rotation.z=THREE.MathUtils.damp(enemy.group.rotation.z,enemy.aggro||garageRush?-.09:Math.sin(clock.elapsedTime*1.8+enemy.home.x)*.025,5,dt);
+   for(let eyeIndex=2;eyeIndex<enemy.group.children.length;eyeIndex++){
+    const eye=enemy.group.children[eyeIndex];if(eye.material&&eye.material.emissive){const glow=enemy.stun>0?0x9b7aff:(enemy.aggro||garageRush?0xff425b:0x000000);eye.material.emissive.setHex(glow);eye.material.emissiveIntensity=glow===0x000000?0:.8;}
+   }
+  }
   const distance=infected.position.distanceTo(player.position);
   const lineOfSight=hasLineOfSight();
   const visible=distance<10&&lineOfSight;
