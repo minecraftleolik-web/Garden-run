@@ -935,6 +935,58 @@ for(let i=0;i<32;i++){
  const x=Math.cos(a)*radius,z=Math.sin(a)*radius;
  const bush=new THREE.Mesh(new THREE.SphereGeometry(.55,8,7),mat(i%2?0x39764a:0x4c8b50));bush.position.set(x,.35,z);bush.scale.y=.7;lobby.add(bush);
 }
+// Дополнительное оформление ночного сада: дорожки, клумбы, скамейки и живые детали.
+const lobbyStoneMat=mat(0x687466),lobbyStoneLight=mat(0x879080),lobbySoilMat=mat(0x493b2c);
+const lobbyPath=new THREE.Group();lobby.add(lobbyPath);
+for(let i=0;i<18;i++){
+ const z=7.8-i*.92;
+ for(const side of [-1,1]){
+  const stone=new THREE.Mesh(new THREE.CylinderGeometry(.48,.55,.12,7),i%3===0?lobbyStoneLight:lobbyStoneMat);
+  stone.position.set(side*(.48+(i%2)*.12),.025,z);stone.rotation.y=(i%4)*.35;stone.scale.set(1,.7,.72);stone.receiveShadow=true;lobbyPath.add(stone);
+ }
+}
+function lobbyFlowerbed(x,z,w,d,seed){
+ const bed=new THREE.Group();bed.position.set(x,0,z);lobby.add(bed);
+ const soilBed=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),lobbySoilMat);soilBed.position.y=.12;bed.add(soilBed);
+ const borderMat=mat(0x80563a);
+ for(const side of [-1,1]){
+  const long=new THREE.Mesh(new THREE.BoxGeometry(w+.16,.28,.16),borderMat);long.position.set(0,.19,side*(d/2));long.castShadow=true;bed.add(long);
+  const short=new THREE.Mesh(new THREE.BoxGeometry(.16,.28,d),borderMat);short.position.set(side*(w/2),.19,0);bed.add(short);
+ }
+ const petalColors=[0xf08ab6,0xffd36e,0xb7a4ed,0xf4eee0,0xe97865];
+ for(let i=0;i<Math.floor(w*2.2);i++){
+  const px=-w*.42+(i/(Math.max(1,Math.floor(w*2.2)-1)))*w*.84;
+  const pz=((i*7+seed)%5-2)*d*.14;
+  const stem2=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.36,6),mat(0x397b43));stem2.position.set(px,.39,pz);bed.add(stem2);
+  const bloom=new THREE.Mesh(new THREE.SphereGeometry(.14,9,8),mat(petalColors[(i+seed)%petalColors.length]));bloom.position.set(px,.62,pz);bloom.scale.set(1,.75,1);bed.add(bloom);
+  const leaf2=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),mat(0x57964d));leaf2.position.set(px+.1,.32,pz+.06);leaf2.scale.set(1.5,.35,.7);bed.add(leaf2);
+ }
+}
+lobbyFlowerbed(-10,1,2.7,3.4,1);lobbyFlowerbed(10,-3,2.8,3.2,2);lobbyFlowerbed(-9,-7,3.2,1.8,3);lobbyFlowerbed(9,8,3.2,1.8,4);
+function lobbyBench(x,z,rot=0){
+ const bench=new THREE.Group();bench.position.set(x,0,z);bench.rotation.y=rot;lobby.add(bench);
+ const woodSeat=mat(0x98633e),woodDark=mat(0x543a2b),metal=mat(0x414c43);
+ for(let i=0;i<3;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(2.15,.12,.22),woodSeat);plank.position.set(0,.72,-.16+i*.2);plank.castShadow=true;bench.add(plank);}
+ for(const x2 of [-.82,.82]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.68,.18),metal);leg.position.set(x2,.36,.0);bench.add(leg);const back=new THREE.Mesh(new THREE.BoxGeometry(.15,1.05,.16),woodDark);back.position.set(x2,1.12,-.36);back.rotation.x=-.12;bench.add(back);}
+ for(let i=0;i<3;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(2.15,.13,.16),woodSeat);plank.position.set(0,1.48,-.36+i*.04);bench.add(plank);}
+}
+lobbyBench(0,10,Math.PI);lobbyBench(11,2,-Math.PI/2);
+function lobbyMushroom(x,z,scale=1){
+ const mush=new THREE.Group();mush.position.set(x,0,z);mush.scale.setScalar(scale);lobby.add(mush);
+ const stem3=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,.42,8),mat(0xe4d9b8));stem3.position.y=.21;mush.add(stem3);
+ const cap3=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),mat(0xc96b62));cap3.scale.y=.48;cap3.position.y=.48;mush.add(cap3);
+ for(let i=0;i<5;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),mat(0xf4e8ce));const a=i/5*Math.PI*2;dot.position.set(Math.cos(a)*.22,.55,Math.sin(a)*.22);mush.add(dot);}
+}
+for(const p of [[-12,5,.8],[-11,-9,.65],[12,-8,.75],[12,7,.6],[-5,11,.55]])lobbyMushroom(p[0],p[1],p[2]);
+const portalFrame=new THREE.Group();portalFrame.position.set(7,0,1);lobby.add(portalFrame);
+for(const x of [-1.65,1.65]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,3.1,8),mat(0x5d8060));post.position.set(x,1.45,0);portalFrame.add(post);}
+const portalTop=new THREE.Mesh(new THREE.TorusGeometry(1.72,.1,8,32,Math.PI),mat(0x8dbb8b));portalTop.position.y=2.8;portalTop.rotation.z=Math.PI;portalFrame.add(portalTop);
+for(let i=0;i<9;i++){const pebble=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),lobbyStoneLight);pebble.position.set(-1.6+i*.4,.12,1.35);pebble.scale.set(1,.4,.7);lobby.add(pebble);}
+const hangingVines=mat(0x3d7848);
+for(const [vx,vz] of [[-13,-8],[13,-8],[-13,8],[13,8]]){
+ const vine=new THREE.Mesh(new THREE.CylinderGeometry(.035,.025,1.4,6),hangingVines);vine.position.set(vx,3.1,vz);vine.rotation.z=.18;lobby.add(vine);
+ for(let j=0;j<4;j++){const leaf3=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),mat(0x5a9a54));leaf3.position.set(vx+(j%2?-.18:.18),2.65-j*.22,vz);leaf3.scale.set(1.5,.5,.65);lobby.add(leaf3);}
+}
 camera.position.set(0,3.4,12);camera.lookAt(0,1,5);
 yaw=Math.PI;pitch=.22;
 document.querySelector("#hud").style.display="none";
