@@ -161,12 +161,12 @@ function renderShopIfOpen(){if(document.querySelector("#traderModal").style.disp
 const characterDetails={
  Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
  Rebekka:{role:"Персонаж, специализирующийся на выполнении заданий.",stats:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★",passive:"Пассивная способность пока не задана.",active:"На 10 секунд получает Скорость 5★, а остальные основные характеристики становятся 1★. Перезарядка — 30 секунд."},
- Bob:{role:"Быстрый персонаж, умеющий отпугивать заражённых.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★",passive:"Пассивная способность пока не задана.",active:"Лай заставляет преследующих заражённых бежать в противоположную сторону на 2 секунды."},
- Chiki:{role:"Цветочная птичка с крыльями-листочками.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 3★ · Страх 4★ · Храбрость 2★",passive:"Пассивная способность заражённой Чики ещё не подключена.",active:"Взлетает выше стен на 5 секунд и перелетает через них. Перезарядка — 50 секунд."},
- Starri:{role:"Звёздный мальчик, который помогает команде ориентироваться ночью.",stats:"Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★",passive:"Светится ночью и лучше видит в темноте.",active:"Создаёт звёздную зону: заражённые замедляются, а игрок ускоряется на 15 секунд. Перезарядка — 60 секунд."},
+ Bob:{role:"Быстрый персонаж с громким голосом.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★",passive:"Пассивная способность пока не задана.",active:"Громкий лай заставляет преследователей отступить на 2 секунды."},
+ Chiki:{role:"Цветочная птичка с крыльями-листочками.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 3★ · Страх 4★ · Храбрость 2★",passive:"Дополнительная пассивная способность пока не задана.",active:"Взлетает выше стен на 5 секунд и перелетает через них. Перезарядка — 50 секунд."},
+ Starri:{role:"Звёздный мальчик, который помогает команде ориентироваться ночью.",stats:"Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★",passive:"Светится ночью и лучше видит в темноте.",active:"Создаёт звёздную зону: противники замедляются, а игрок ускоряется на 15 секунд. Перезарядка — 60 секунд."},
  Landy:{role:"Персонаж-ландыш, поддерживающий команду песнями.",stats:"Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★",passive:"Пассивная способность пока не задана.",active:"Быстрая песня даёт Скорость 5★ на 5 секунд; спокойная песня даёт Работу 5★ на 7 секунд. Общая перезарядка — 30 секунд."},
  Daisy:{role:"Персонаж-кубик Рубика, чьи характеристики связаны с цветами граней.",stats:"Все основные характеристики начинаются с 1★; цвета граней влияют на характеристики, щит и длительность оглушения.",passive:"Постоянный эффект зависит от собранной цветовой комбинации; детали ещё уточняются.",active:"Поворачивает переднюю грань кубика 3×3. Перезарядка — 45 секунд."},
- Sky:{role:"Облачный персонаж, умеющий становиться незаметным для заражённых.",stats:"Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★. Во время превращения: Скорость 3★ · Стамина 1★ · Работа 0★ · Навык 0★.",passive:"Пассивная способность пока не задана.",active:"На 7 секунд становится полупрозрачным, невидимым для заражённых и проходит сквозь них, но не сквозь стены. Перезарядка — 50 секунд."},
+ Sky:{role:"Облачный персонаж, умеющий растворяться в тумане.",stats:"Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★. Во время превращения: Скорость 3★ · Стамина 1★ · Работа 0★ · Навык 0★.",passive:"Пассивная способность пока не задана.",active:"На 7 секунд становится полупрозрачным и проходит сквозь противников, но не сквозь стены. Перезарядка — 50 секунд."},
  Sweetie:{role:"Конфетная девочка, которая умеет восстанавливать здоровье.",stats:"Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★",passive:"Получает Скорость 5★ на 5 секунд в начале и в конце этажа.",active:"Съедает конфету и восстанавливает 1 сердце. Стоимость — 100 листьев."},
  Philly:{role:"Зелёный мальчик из пластиковой пары.",stats:"Точные значения характеристик ещё не внесены в текущую версию справочника.",passive:"Описание пассивной способности нужно восстановить из окончательного дизайна.",active:"Описание активной способности нужно восстановить из окончательного дизайна."},
  Zlati:{role:"Фиолетовая девочка из пластиковой пары.",stats:"Точные значения характеристик ещё не внесены в текущую версию справочника.",passive:"Описание пассивной способности нужно восстановить из окончательного дизайна.",active:"Описание активной способности нужно восстановить из окончательного дизайна."}
@@ -502,6 +502,16 @@ player.position.set(0,0,14);
 const characterAccessory=new THREE.Group();player.add(characterAccessory);
 function applyCharacterAppearance(){
  const character=characterCatalog.find(c=>c.id===selectedCharacter)||characterCatalog[0];
+ body.geometry=new THREE.CapsuleGeometry(.48,.65,5,10);face.geometry=new THREE.SphereGeometry(.38,16,12);body.scale.set(1,1,1);face.scale.set(1,1,1);body.position.set(0,1.05,0);face.position.set(0,1.55,.18);
+ if(character.id==="Bob"){body.geometry=new THREE.DodecahedronGeometry(.52,1);body.scale.set(1,.95,.9);}
+ if(character.id==="Chiki"){body.geometry=new THREE.SphereGeometry(.46,16,12);body.scale.set(.9,1.15,.82);}
+ if(character.id==="Starri"){body.geometry=new THREE.OctahedronGeometry(.53,1);body.scale.set(1,1.12,.8);}
+ if(character.id==="Landy"){body.geometry=new THREE.CapsuleGeometry(.38,.82,5,10);body.scale.set(.9,1.05,.82);}
+ if(character.id==="Daisy"){body.geometry=new THREE.BoxGeometry(.82,.82,.68);face.geometry=new THREE.BoxGeometry(.72,.72,.3);face.position.set(0,1.56,.34);}
+ if(character.id==="Sky"){body.geometry=new THREE.SphereGeometry(.48,16,12);body.scale.set(1.12,.9,.95);}
+ if(character.id==="Sweetie"){body.geometry=new THREE.CylinderGeometry(.34,.48,.95,12);body.position.y=1.0;}
+ if(character.id==="Philly"){body.geometry=new THREE.BoxGeometry(.78,.82,.66);face.geometry=new THREE.SphereGeometry(.36,14,10);}
+ if(character.id==="Zlati"){body.geometry=new THREE.CylinderGeometry(.48,.34,.92,10);body.position.y=1.0;}
  body.material.color.setHex(character.color);face.material.color.setHex(character.face);
  feet.color.setHex(character.color===0x62bd62?0x356d45:character.color);
  characterAccessory.clear();
@@ -547,9 +557,25 @@ function applyCharacterAppearance(){
   for(const side of [-1,1]){const loop=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),bowMat);loop.scale.set(1,.7,.45);loop.position.set(side*.15,2.0,.12);characterAccessory.add(loop);}
   const knot=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),mat(0x8555bd));knot.position.set(0,2,.17);characterAccessory.add(knot);
  }else{
-  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x9be36f));
-  leaf.scale.set(.55,1.2,.35);leaf.position.set(0,1.98,.12);characterAccessory.add(leaf);
+  const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x9be36f));leaf.scale.set(.55,1.2,.35);leaf.position.set(0,1.98,.12);characterAccessory.add(leaf);
  }
+ // Distinct botanical/object silhouettes so the roster is not a set of recoloured clones.
+ const petalColors={Danny:0xffe18a,Rebekka:0xff75a9,Bob:0xc58b45,Chiki:0xffd66e,Starri:0xffe36b,Landy:0xf4fff0,Daisy:0x65b96b,Sky:0xe9f8ff,Sweetie:0xff79ad,Philly:0x8bd56b,Zlati:0xc69aff};
+ const petalColor=mat(petalColors[character.id]||0xffd18a);
+ const petalCount=character.id==="Daisy"?4:character.id==="Bob"?5:6;
+ const petalRadius=character.id==="Chiki"?.48:.39;
+ const petalY=character.id==="Daisy"?2.0:2.08;
+ if(character.id!=="Daisy"&&character.id!=="Sky")for(let i=0;i<petalCount;i++){const a=i/petalCount*Math.PI*2;const p=new THREE.Mesh(new THREE.SphereGeometry(character.id==="Bob"?.16:.13,10,8),petalColor);p.scale.set(.72,1.35,.55);p.position.set(Math.cos(a)*petalRadius,petalY+Math.sin(a)*.08,.08+Math.sin(a)*petalRadius*.35);p.rotation.z=-a;characterAccessory.add(p);}
+ const leafMat=mat(character.id==="Zlati"?0x8cbb68:0x4e9d50);
+ if(["Danny","Rebekka","Bob","Chiki","Starri","Landy","Sweetie","Philly","Zlati"].includes(character.id))for(const side of [-1,1]){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),leafMat);leaf.scale.set(1.45,.42,.55);leaf.position.set(side*.34,.78,.28);leaf.rotation.z=side*-.38;characterAccessory.add(leaf);}
+ if(character.id==="Chiki"){const beak=new THREE.Mesh(new THREE.ConeGeometry(.11,.28,5),mat(0xffa43d));beak.rotation.x=Math.PI/2;beak.position.set(0,1.56,.58);characterAccessory.add(beak);for(const side of [-1,1]){const tail=new THREE.Mesh(new THREE.ConeGeometry(.09,.38,6),featherMat);tail.position.set(side*.13,.78,-.42);tail.rotation.x=-.8;characterAccessory.add(tail);}}
+ if(character.id==="Bob"){const acorn=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),mat(0x79502e));acorn.scale.set(1.15,.48,1);acorn.position.set(0,2.13,.04);characterAccessory.add(acorn);}
+ if(character.id==="Starri"){const orbit=new THREE.Mesh(new THREE.TorusGeometry(.36,.025,6,24),mat(0xffe36b));orbit.position.set(0,2.02,.08);orbit.rotation.x=.8;characterAccessory.add(orbit);}
+ if(character.id==="Daisy"){for(let i=0;i<9;i++){const tile=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.035),mat([0xe84b4b,0x4d83df,0x62b85b,0xf5f0e5,0xf0c52f][i%5]));tile.position.set(-.25+(i%3)*.25,1.34+Math.floor(i/3)*.25,.36);characterAccessory.add(tile);}}
+ if(character.id==="Sky"){const mist=new THREE.Mesh(new THREE.TorusGeometry(.46,.045,7,24),mat(0xdff6ff));mist.position.y=1.02;mist.rotation.x=Math.PI/2;characterAccessory.add(mist);}
+ if(character.id==="Sweetie"){const wrapper=new THREE.Mesh(new THREE.TorusGeometry(.4,.055,7,16),mat(0xffe6a5));wrapper.position.y=1.02;wrapper.rotation.x=Math.PI/2;characterAccessory.add(wrapper);}
+ if(character.id==="Philly"){const sprout=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,7),mat(0x3e9447));sprout.position.set(0,2.06,.08);characterAccessory.add(sprout);}
+ if(character.id==="Zlati"){const tulip=new THREE.Mesh(new THREE.TorusGeometry(.18,.07,6,12),mat(0x9d69d1));tulip.position.set(0,2.12,.08);characterAccessory.add(tulip);}
 }
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
