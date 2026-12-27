@@ -24,6 +24,12 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
   #timingMarker{position:absolute;top:-5px;width:7px;height:32px;border-radius:5px;background:#243c2b;left:0}
   #wireGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#wireGrid button{padding:8px 5px;font-size:12px;color:white;min-height:36px}.invSlot{min-width:58px;min-height:44px;padding:5px!important;background:#284b39!important;border:2px solid #b5d88b!important;color:#fff!important;font-size:12px!important}#wireGrid button:disabled{opacity:.35}#miniHint{font-size:13px;min-height:18px}
   #notice{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:#fff2b8;color:#4a3920;font-weight:bold;display:none;z-index:6;text-align:center}
+#panicVignette{display:none;position:fixed;inset:0;z-index:7;pointer-events:none;border:clamp(10px,2.4vw,25px) solid #d83b36;box-shadow:inset 0 0 70px 20px #c51e2b88;animation:panicPulse 1s ease-in-out infinite alternate}
+#panicBanner{display:none;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9;width:min(440px,calc(100% - 24px));padding:12px 18px;border:3px solid #ffd36b;border-radius:16px;background:#8f2025ed;color:#fff;text-align:center;font-weight:900;font-size:clamp(15px,3vw,22px);text-shadow:0 2px 3px #4a1010;box-shadow:0 6px 24px #4a101099;pointer-events:none;animation:panicBannerPulse 1s ease-in-out infinite alternate}
+#panicBanner strong{font-size:1.35em;color:#ffe27a;margin-left:8px}
+#panicBanner.critical{background:#5e1018f5;border-color:#fff1a8;animation:panicBannerPulse .45s ease-in-out infinite alternate}
+@keyframes panicPulse{from{border-color:#d83b3677;box-shadow:inset 0 0 36px 8px #c51e2b44}to{border-color:#ff554fdd;box-shadow:inset 0 0 85px 24px #c51e2b99}}
+@keyframes panicBannerPulse{from{filter:brightness(.92);transform:translateX(-50%) scale(1)}to{filter:brightness(1.16);transform:translateX(-50%) scale(1.025)}}
   #endModal{position:fixed;inset:0;display:none;place-items:center;background:#10291ddd;z-index:20;color:white;text-align:center}
   #endCard{width:min(350px,calc(100% - 32px));padding:24px;border-radius:22px;background:#234c37;border:2px solid #ffffffaa}#endCard h2{margin-top:0}
   @media(pointer:coarse){#interact{bottom:178px}}
@@ -59,7 +65,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="zlatiHpPanel"><div class="partHp">🦵 Ноги: <span id="zlatiLegsText">2/2</span><div class="hpTrack"><div id="zlatiLegsFill" class="hpFill"></div></div></div><div class="partHp">🧍 Туловище и руки: <span id="zlatiTorsoText">2/2</span><div class="hpTrack"><div id="zlatiTorsoFill" class="hpFill"></div></div></div></div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🌰 0</div><div id="leafCount">🍃 0 листьев</div><div id="inventory" style="display:flex;gap:6px;margin-top:6px"><button class="invSlot" data-slot="0">＋ Пусто</button><button class="invSlot" data-slot="1">＋ Пусто</button><button class="invSlot" data-slot="2">＋ Пусто</button></div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="exitTraining" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:#d7e8d5;color:#294532">ВЫЙТИ ИЗ ТРЕНИРОВКИ</button><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
-<div id="notice">ЩИТ АКТИВЕН!</div><div id="breakModal"><div id="breakCard"><h2>☕ Перерыв между этажами</h2><p>Выбери одну карточку! У тебя есть 10 секунд.</p><div id="breakTimer">⏱ 15</div><div id="breakCards"><button data-card="0" aria-label="Карточка 1">❔</button><button data-card="1" aria-label="Карточка 2">❔</button><button data-card="2" aria-label="Карточка 3">❔</button></div><p id="breakResult">Карточки пока пустые — выбери одну.</p><button id="breakNext" style="display:none">Следующий этаж</button></div></div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
+<div id="panicVignette" aria-hidden="true"></div><div id="panicBanner" role="status" aria-live="assertive">🚨 ПАНИКА! БЕГИ К АВТОБУСУ <strong id="panicTimer">30</strong> сек.</div><div id="notice">ЩИТ АКТИВЕН!</div><div id="breakModal"><div id="breakCard"><h2>☕ Перерыв между этажами</h2><p>Выбери одну карточку! У тебя есть 10 секунд.</p><div id="breakTimer">⏱ 15</div><div id="breakCards"><button data-card="0" aria-label="Карточка 1">❔</button><button data-card="1" aria-label="Карточка 2">❔</button><button data-card="2" aria-label="Карточка 3">❔</button></div><p id="breakResult">Карточки пока пустые — выбери одну.</p><button id="breakNext" style="display:none">Следующий этаж</button></div></div><div id="endModal"><div id="endCard"><h2 id="endTitle">Парк завершён</h2><p id="endText">Попробуй ещё раз!</p><button id="restart">Играть снова</button></div></div>
 <div id="researchModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:13;color:white;text-align:center;padding:16px"><div style="width:min(390px,100%);padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:4px 0">📚 Исследования</h2><button id="closeResearch" style="padding:8px 12px">✕</button></div><p>Здесь можно просматривать собранные знания о заражённых.</p><div id="researchList" style="display:grid;gap:9px;max-height:48vh;overflow:auto;text-align:left;margin:14px 0"></div><p id="researchNotebookInfo">У каждого заражённого отдельное исследование.</p><button id="closeResearchBottom">Вернуться в лобби</button></div></div><div id="taskModal"><div id="taskCard"><h2>Заросший щиток</h2><p>Лианы и корни опутали панель. Обрежь их, чтобы починить щиток!</p><div id="rootProgress">Осталось зарослей: 5</div><div id="miniArea"></div><button id="cutBtn">✂ Обрезать корни</button><button id="closeTask">Закрыть</button></div></div>
 <div id="lobbyMenu"></div><div id="trainingModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:15;color:white;text-align:center"><div style="width:min(390px,calc(100% - 28px));padding:22px;border-radius:20px;background:#244d3b;border:2px solid #b9d88b"><h2>🌀 Портал тренировок</h2><p>Выбери любого персонажа и потренируйся чинить щитки без опасности.</p><div id="trainingCharacters" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:42vh;overflow:auto;margin:12px 0"></div><p id="trainingCharacterInfo">Выбран: Дэнни</p><button id="startTraining">Начать тренировку</button><button id="closeTraining">Назад в лобби</button></div></div><div id="traderModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:12;color:white;text-align:center;overflow:auto"><div style="width:min(440px,calc(100% - 28px));max-height:88vh;overflow:auto;padding:16px;border-radius:22px;background:#234c37f5;border:2px solid #ffffffaa"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><h2 style="margin:4px 0">Стэбли 🌱 Магазин</h2><button id="closeTrader" aria-label="Закрыть магазин" style="flex:0 0 auto;padding:8px 12px;font-size:20px;line-height:1">✕</button></div><p id="shopWallet">🌰 Шишки: 0 · 🌱 Ростки: 0</p><div id="shopTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><button data-tab="characters">🌼 Персонажи · 🌰</button><button data-tab="items">🎲 Предметы-персонажи · 🌱</button><button data-tab="exchange">🔄 Обмен</button></div><div id="shopItems" style="display:grid;gap:10px;text-align:left"></div><div id="shopItemsTab" style="display:none;gap:10px;text-align:left;padding:12px;border-radius:12px;background:#ffffff12"><p style="margin:0">🌱 Живые персонажи-предметы, которых можно приобрести за ростки.</p><div id="shopSproutCharacters" style="display:grid;gap:10px"></div></div><div id="shopExchange" style="display:none;text-align:left;padding:12px;border-radius:12px;background:#ffffff12;gap:10px"><p>Обменяй валюту в любую сторону:</p><button id="conesToSprouts" style="width:100%">🌰 10 шишек → 🌱 1 росток</button><button id="sproutsToCones" style="width:100%">🌱 1 росток → 🌰 10 шишек</button><p id="exchangeMessage" aria-live="polite">Выбери обмен.</p></div><p id="shopMessage" aria-live="polite">Выбери персонажа.</p></div></div><div id="characterInfoModal" style="position:fixed;inset:0;display:none;place-items:center;background:#06170edb;z-index:20;color:white;text-align:center;padding:14px"><div style="width:min(440px,100%);max-height:88vh;overflow:auto;padding:20px;border-radius:20px;background:#244d3b;border:2px solid #c5dda0;text-align:left"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 id="characterInfoTitle" style="margin:4px 0;text-align:center;flex:1"></h2><button id="closeCharacterInfoTop" aria-label="Закрыть описание" style="padding:7px 11px;font-size:18px">✕</button></div><div id="characterInfoModel" style="height:190px;margin:10px 0 14px;border-radius:16px;background:radial-gradient(ellipse at 50% 70%,#63845c,#183b2c 72%);display:grid;place-items:center;overflow:hidden"></div><p id="characterInfoRole"></p><div id="characterInfoStats" style="padding:10px;border-radius:12px;background:#ffffff12"></div><h3>🌿 Пассивная способность</h3><p id="characterInfoPassive"></p><h3>✨ Активная способность</h3><p id="characterInfoActive"></p><button id="closeCharacterInfo" style="width:100%">Назад в магазин</button></div></div>
 <script type="module">
@@ -229,7 +235,7 @@ function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
  const researchRequired=50;
- const requirementsMet=isSproutShop?(research>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&research>=25):(character.id!=="Landy"||research>=25));
+ const requirementsMet=isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25));
  const selected=selectedCharacter===character.id;
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
@@ -258,13 +264,13 @@ function renderShop(){
 }
 
 const bookCover=mat(0x4c72a0),bookPages=mat(0xf2e5bd);
-function makeNotebook(x,z){
+function makeNotebook(x,z,characterType){
  const book=new THREE.Group();
  const cover=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.09),bookCover);cover.castShadow=true;book.add(cover);
  const pages=new THREE.Mesh(new THREE.BoxGeometry(.36,.46,.075),bookPages);pages.position.z=.055;book.add(pages);
- book.position.set(x,.62,z);scene.add(book);notebooks.push({group:book,x,z,taken:false});
+ book.position.set(x,.62,z);scene.add(book);notebooks.push({group:book,x,z,taken:false,characterType});
 }
-[[-2,14],[8,14],[14,-3]].forEach(p=>makeNotebook(...p));
+function populateResearchNotebooks(enemies){notebooks.forEach(note=>scene.remove(note.group));notebooks.length=0;for(const enemy of enemies){for(let i=0;i<3;i++){const [x,z]=pickupPoint();makeNotebook(x,z,enemy.characterType);}}}
 function pickupPoint(){for(let i=0;i<420;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}for(const p of [[30,30],[-30,30],[30,-30],[-30,-30]])if(!obstacles.some(o=>p[0]>o.minX-1&&p[0]<o.maxX+1&&p[1]>o.minZ-1&&p[1]<o.maxZ+1))return p;return [0,0];}
 function makeLeafPickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0x71c95c));leaf.scale.set(1.5,.42,.8);leaf.rotation.z=-.35;g.add(leaf);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.32,6),mat(0x397d3e));stem.position.y=-.12;g.add(stem);g.position.set(x,.45,z);scene.add(g);leafPickups.push({group:g,x,z,taken:false});}
 for(let i=0;i<5;i++)makeLeafPickup();
@@ -307,13 +313,13 @@ function unlockGameAudio(){
 }
 document.addEventListener("pointerdown",unlockGameAudio,{passive:true});
 document.addEventListener("touchstart",unlockGameAudio,{passive:true,once:true});
-function updateCollectibles(){document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🌰 "+cones;updateInventory();saveWallet();}
+function updateCollectibles(){document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/"+notebooks.length+" · 🌰 "+cones;updateInventory();saveWallet();}
 function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves+=5;updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +5 листьев";}
 function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}item.taken=true;item.group.visible=false;playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
- if(!trainingMode)cones+=3;research=Math.min(100,research+1);localStorage.setItem("gardenRunResearch",String(research));updateCollectibles();playGameSound("collect");renderShopIfOpen();
- document.querySelector("#status").textContent=trainingMode?"Блокнот найден!":"Блокнот найден! +3 шишки";
+ if(!trainingMode){cones+=3;const type=item.characterType;if(infectedResearch[type]>=100)infectedNotebookCurrency[type]=(infectedNotebookCurrency[type]||0)+1;else infectedResearch[type]=Math.min(100,(infectedResearch[type]||0)+1);saveInfectedResearch();}updateCollectibles();playGameSound("collect");renderShopIfOpen();updateResearchStand();
+ document.querySelector("#status").textContent=trainingMode?"Блокнот найден!":(infectedResearch[item.characterType]>=100?"Блокнот найден! +3 шишки · +1 особый блокнот":"Блокнот найден! +3 шишки · "+item.characterType+" +1% исследования");
 }
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
@@ -597,6 +603,7 @@ function openGarageForKey(){
 function collectGarageKey(){
  if(!garageOpenForKey||keyCollected)return;
  keyCollected=true;keyGroup.visible=false;garageRush=true;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=true;enemy.postKeyHunt=false;enemy.aggro=false;enemy.search=0;});escapeTimer=30;setBusDoor(true);playGameSound("key");
+ document.querySelector("#panicVignette").style.display="block";document.querySelector("#panicBanner").style.display="block";document.querySelector("#panicTimer").textContent="30";
  document.querySelector("#floorTimer").textContent="⏱ 30";
  document.querySelector("#status").textContent="Ключи у тебя! Беги к автобусу!";
 }
@@ -605,7 +612,7 @@ function beginGarageRelease(){
  extraInfected.forEach((enemy,index)=>{enemy.released=false;enemy.releaseDelay=.75*(index+1);});
  setGarageOpen(true);
 }
-function reachBus(){if(!keyCollected||!busInterior(player.position.x,player.position.z))return;playGameSound("win");finishRun("Этаж пройден!","Ты вошёл в автобус с ключами. Следующий этаж уже ждёт.");}
+function reachBus(){if(!keyCollected||!busInterior(player.position.x,player.position.z))return;document.querySelector("#panicVignette").style.display="none";document.querySelector("#panicBanner").style.display="none";playGameSound("win");finishRun("Этаж пройден!","Ты вошёл в автобус с ключами. Следующий этаж уже ждёт.");}
 // Danny-like placeholder character
 const player=new THREE.Group();scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.65,5,10),mat(0x62bd62));body.position.y=1.05;body.castShadow=true;player.add(body);
@@ -829,7 +836,8 @@ const infectedTypeOffset=(Math.max(1,PARK_NUMBER)-1)%infectedTypes.length;
 infected.userData.characterType=infectedTypes[infectedTypeOffset];
 infected.userData.speed=infectedSpeeds[infected.userData.characterType];
 extraInfected.forEach((enemy,index)=>{enemy.characterType=infectedTypes[(infectedTypeOffset+index+1)%infectedTypes.length];enemy.speed=infectedSpeeds[enemy.characterType];enemy.group.userData.characterType=enemy.characterType;enemy.group.userData.speed=enemy.speed;});
-const allInfected=[{group:infected,rarity:infected.userData.rarity},...extraInfected];
+const allInfected=[{group:infected,rarity:infected.userData.rarity,characterType:infected.userData.characterType},...extraInfected];
+populateResearchNotebooks(allInfected);
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
 let infectedAggro=false,researchEncounterAwarded=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
@@ -839,6 +847,7 @@ const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector
 function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat(maxHearts-hearts);}
 let nextParkAvailable=false;
 function finishRun(title,message){
+ document.querySelector("#panicVignette").style.display="none";document.querySelector("#panicBanner").style.display="none";
  gameOver=true;started=false;nextParkAvailable=title==="Этаж пройден!";
  if(title==="Поймано!"||title==="Время вышло!"){
   const url=new URL(location.href);url.searchParams.set("park","1");url.searchParams.delete("continue");url.searchParams.delete("hp");url.searchParams.set("map",String(1+Math.floor(Math.random()*3)));location.href=url.toString();return;
@@ -872,7 +881,7 @@ function restartRun(){
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
  infectedAggro=false;infectedStun=0;shieldTimer=0;hitCooldown=0;gameOver=false;started=true;researchEncounterAwarded=false;extraInfected.forEach(enemy=>enemy.researchEncounterAwarded=false);
- garageOpenForKey=false;keyCollected=false;escapeTimer=0;garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;startBusDoorCountdown();
+ garageOpenForKey=false;keyCollected=false;escapeTimer=0;document.querySelector("#panicVignette").style.display="none";document.querySelector("#panicBanner").style.display="none";document.querySelector("#panicBanner").classList.remove("critical");garageRush=false;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=false;enemy.postKeyHunt=false;});garageReleaseActive=false;garageReleaseElapsed=0;infectedReleased=false;keyGroup.visible=false;setGarageOpen(false);doorAnimation=0;garageDoor.position.y=0;startBusDoorCountdown();
  endModal.style.display="none";document.querySelector("#restart").textContent="Играть снова";nextParkAvailable=false;document.querySelector("#start").style.display="none";
  taskPanels.forEach(t=>{t.done=false;t.roots=5;t.group.children.forEach(c=>{if(c.userData.root)c.visible=true;});});inventory=[null,null,null];leafPickups.forEach(p=>{p.taken=false;p.group.visible=true;});itemPickups.forEach(p=>{p.taken=false;p.group.visible=true;});updateInventory();
  notebooks.forEach(n=>{n.taken=false;n.group.visible=true;});notebookCount=0;researchEncounterAwarded=false;updateCollectibles();
@@ -1256,7 +1265,7 @@ function animate(){
    const marker=document.querySelector("#timingMarker");if(marker)marker.style.left=(timingPhase*96)+"%";
   }
   if(keyCollected){
-   escapeTimer=Math.max(0,escapeTimer-dt);document.querySelector("#floorTimer").textContent="⏱ "+Math.ceil(escapeTimer);
+   escapeTimer=Math.max(0,escapeTimer-dt);const secondsLeft=Math.ceil(escapeTimer);document.querySelector("#floorTimer").textContent="⏱ "+secondsLeft;document.querySelector("#panicTimer").textContent=String(secondsLeft);if(secondsLeft<=10)document.querySelector("#panicBanner").classList.add("critical");
    if(escapeTimer<=0)finishRun("Время вышло!","Не удалось добраться до автобуса за 30 секунд.");
   }
   noticeEl.style.display=shieldTimer>0?"block":"none";
