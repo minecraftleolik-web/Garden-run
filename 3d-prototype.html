@@ -1538,10 +1538,12 @@ function animate(){
  renderer.render(scene,camera);
 }
 animate();
-if(routeParams.get("continue")==="1"){
- document.querySelector("#endModal").style.display="none";
- enterPark(false);
-}
+showGardenLoading(7000,"Загружаем Garden Run...").then(()=>{
+ if(routeParams.get("continue")==="1"){
+  document.querySelector("#endModal").style.display="none";
+  enterParkImmediate(false);
+ }
+});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body></html>
