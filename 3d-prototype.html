@@ -83,6 +83,26 @@ for(let i=0;i<75;i++){
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.35,6),mat(0x397d3e));stem.position.set(x,.18,z);scene.add(stem);
  const f=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),flowerMats[i%3]);f.position.set(x,.42,z);scene.add(f);
 }
+// Decorative trees around the outside of the maze to make the garden feel larger.
+const treeTrunkMat=mat(0x79502f), treeLeafMats=[mat(0x39834a),mat(0x4b9952),mat(0x65a957)];
+function gardenTree(x,z,scale=1){
+ const tree=new THREE.Group();
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22*scale,.34*scale,2.1*scale,8),treeTrunkMat);
+ trunk.position.y=1.05*scale;trunk.castShadow=true;tree.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.15*scale,12,10),treeLeafMats[Math.floor(Math.random()*treeLeafMats.length)]);
+ crown.position.y=2.55*scale;crown.scale.set(1,1.12,.95);crown.castShadow=true;tree.add(crown);
+ const crown2=new THREE.Mesh(new THREE.SphereGeometry(.72*scale,10,8),treeLeafMats[(Math.floor(Math.random()*treeLeafMats.length)+1)%treeLeafMats.length]);
+ crown2.position.set(.58*scale,2.35*scale,.18*scale);crown2.castShadow=true;tree.add(crown2);
+ tree.position.set(x,0,z);scene.add(tree);
+}
+[[-23,-22,1.2],[-15,-23,.9],[-5,-23,1.1],[7,-23,1.2],[18,-22,1.0],[23,-12,1.2],[23,3,.95],[22,20,1.2],[10,23,1.0],[-4,23,1.2],[-17,22,1.0],[-23,8,1.1],[-23,-7,.9]].forEach(p=>gardenTree(...p));
+// Small stepping-stone details near the garden edges.
+const stoneMat=mat(0xb5b39a);
+for(const [x,z] of [[-21,-16],[-20,14],[20,-17],[20,15],[-9,-21],[12,21]]){
+ const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.42,0),stoneMat);
+ stone.position.set(x,.12,z);stone.scale.set(1,.35,.8);stone.rotation.y=Math.random()*Math.PI;
+ stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
+}
 // Danny-like placeholder character
 const player=new THREE.Group();scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.65,5,10),mat(0x62bd62));body.position.y=1.05;body.castShadow=true;player.add(body);
