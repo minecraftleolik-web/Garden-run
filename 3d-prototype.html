@@ -214,7 +214,7 @@ function setShopTab(tab){activeShopTab=tab;document.querySelector("#shopItems").
 document.querySelectorAll("#shopTabs button").forEach(b=>b.addEventListener("click",()=>setShopTab(b.dataset.tab)));
 document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones<10){document.querySelector("#exchangeMessage").textContent="Не хватает шишек: нужно 10.";return;}cones-=10;sprouts+=1;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −10 🌰, +1 🌱."});
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
-const sproutCharacterPrices={Starri:100,Daisy:50,Sky:100,Sweetie:100,Philly:100,Zlati:100};
+const sproutCharacterPrices={Starri:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75};
 function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
