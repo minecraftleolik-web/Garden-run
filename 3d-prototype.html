@@ -205,6 +205,17 @@ function playGameSound(kind){
   });
  }catch(error){/* Sound is optional; gameplay must continue if audio is unavailable. */}
 }
+// iOS Safari requires Web Audio to be created/resumed directly from a user gesture.
+let audioUnlocked=false;
+function unlockGameAudio(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  if(!gameAudio)gameAudio=new AudioCtx();
+  gameAudio.resume().then(()=>{audioUnlocked=gameAudio.state==="running";}).catch(()=>{});
+ }catch(error){}
+}
+document.addEventListener("pointerdown",unlockGameAudio,{passive:true});
+document.addEventListener("touchstart",unlockGameAudio,{passive:true,once:true});
 function updateCollectibles(){
  document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/3 · 🪙 "+cones;saveWallet();
  document.querySelector("#research").textContent="Исследование: "+research+"%";
