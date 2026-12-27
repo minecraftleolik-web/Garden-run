@@ -143,6 +143,8 @@ function openTask(task){
 function cutRoot(){
  if(!activeTask)return;
  activeTask.roots--;
+ const nextVine=activeTask.group.children.find(child=>child.userData.root&&child.visible);
+ if(nextVine)nextVine.visible=false;
  rootProgress.textContent=activeTask.roots>0?"Осталось зарослей: "+activeTask.roots:"Щиток починен!";
  if(activeTask.roots<=0){
   activeTask.done=true;document.querySelector("#cutBtn").disabled=true;
