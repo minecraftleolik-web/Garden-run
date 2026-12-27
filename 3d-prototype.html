@@ -529,11 +529,12 @@ bus.position.set(14,0,14);
 obstacles.push({minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28});
 let garageDoorTarget=0,garageOpenForKey=false,keyCollected=false,escapeTimer=0,garageRush=false,doorAnimation=0,garageReleaseActive=false,garageReleaseElapsed=0,infectedReleased=false;
 // Solid garage shell: the back and side walls always block movement.
-obstacles.push(
+const garageCollisionWalls=[
  {minX:-2.82,maxX:2.82,minZ:-22.42,maxZ:-21.78},
  {minX:-2.86,maxX:-2.12,minZ:-22.42,maxZ:-17.58},
  {minX:2.12,maxX:2.86,minZ:-22.42,maxZ:-17.58}
-);
+];
+obstacles.push(...garageCollisionWalls);
 function setGarageOpen(open){garageDoorTarget=open?2.55:0;}
 function openGarageForKey(){
  if(garageOpenForKey)return;
@@ -823,6 +824,7 @@ function hasLineOfSight(){
 const collides=(x,z)=>obstacles.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
 const playerCollides=(x,z)=>obstacles.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
+const garageSolidAt=(x,z)=>garageCollisionWalls.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
 function randomGardenPatrolPoint(){
  for(let attempt=0;attempt<36;attempt++){
@@ -1182,8 +1184,9 @@ function animate(){
   if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=(flightTimer>0?5.2:(running?7.2:4.2))*(shieldTimer>0?1.25:1)*(rebekkaBoostTimer>0?1.45:1)*(starriBoostTimer>0?1.25:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
-   if(flightTimer>0||!playerCollides(player.position.x+dx,player.position.z))player.position.x+=dx;
-   if(flightTimer>0||!playerCollides(player.position.x,player.position.z+dz))player.position.z+=dz;
+   const nextX=player.position.x+dx,nextZ=player.position.z+dz;
+   if(Math.abs(nextX)<22.8&&!garageSolidAt(nextX,player.position.z)&&(flightTimer>0||!playerCollides(nextX,player.position.z)))player.position.x=nextX;
+   if(Math.abs(nextZ)<22.8&&!garageSolidAt(player.position.x,nextZ)&&(flightTimer>0||!playerCollides(player.position.x,nextZ)))player.position.z=nextZ;
    player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*10;body.position.y=(phillyForm==="nightmare"?1.35:1.05)+Math.abs(Math.sin(walkTime))*.08;if(zlatiSplit)setZlatiPartPositions();
   }else body.position.y=1.05;
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4+player.position.y*.65,player.position.z+Math.cos(yaw)*-7);
