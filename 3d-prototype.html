@@ -240,7 +240,7 @@ function makeShopCharacterCard(character,currency){
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
- if(isSproutShop&&!requirementsMet)desc.textContent+=" · Нужно 50% исследования.";
+ if(isSproutShop&&!requirementsMet)desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
  if(!isSproutShop&&character.id==="Chiki"&&!requirementsMet)desc.textContent+=" · Сначала купи Боба и найди 25% исследования.";
  if(!isSproutShop&&character.id==="Landy"&&!requirementsMet)desc.textContent+=" · Нужно 25% исследования.";
  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
