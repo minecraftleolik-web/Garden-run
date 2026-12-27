@@ -14,7 +14,7 @@
   #panel h1{margin:0 0 8px;font-size:30px}#panel p{line-height:1.45}
   button{border:0;border-radius:14px;padding:15px 24px;min-height:52px;min-width:52px;background:#f4d66d;color:#3c3924;font-size:17px;font-weight:bold;cursor:pointer;position:relative;touch-action:manipulation;pointer-events:auto}button::before{content:"";position:absolute;inset:-9px;pointer-events:auto}button:active{filter:brightness(.92);transform:scale(.98)}
 button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:transparent}
-  #eye{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:38px;display:none;filter:drop-shadow(0 2px 3px #183c2c)}#run{position:fixed;right:25px;bottom:25px;width:92px;height:92px;border-radius:50%;padding:0;background:#214b36cc;border:3px solid #ffffffbb;color:#fff;font-size:17px;touch-action:none;display:none;user-select:none}#joystick{position:fixed;left:24px;bottom:24px;width:142px;height:142px;border:3px solid #ffffff99;border-radius:50%;background:#183c2c55;display:none;touch-action:none;user-select:none}
+  #eye{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-size:38px;display:none;align-items:center;justify-content:center;gap:12px;filter:drop-shadow(0 2px 3px #183c2c);pointer-events:none;white-space:nowrap}#run{position:fixed;right:25px;bottom:25px;width:92px;height:92px;border-radius:50%;padding:0;background:#214b36cc;border:3px solid #ffffffbb;color:#fff;font-size:17px;touch-action:none;display:none;user-select:none}#joystick{position:fixed;left:24px;bottom:24px;width:142px;height:142px;border:3px solid #ffffff99;border-radius:50%;background:#183c2c55;display:none;touch-action:none;user-select:none}
   #stick{position:absolute;left:50%;top:50%;width:58px;height:58px;transform:translate(-50%,-50%);border:2px solid #ffffffcc;border-radius:50%;background:#f4d66ddd;box-shadow:0 3px 10px #173c2c66;pointer-events:none}
   #interact{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:none;background:#f4d66d;color:#3c3924;padding:12px 18px;z-index:5}
   #taskModal{position:fixed;inset:0;display:none;place-items:center;background:#10291dbb;z-index:10;color:white;text-align:center}
@@ -635,7 +635,9 @@ function animate(){
    searchTimer-=dt;
    if(distance>14||searchTimer<=0)infectedAggro=false;
   }
-  eyeIndicator.style.display=infectedAggro?"block":"none";
+  const chasingEyeCount=(infectedAggro&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.stun<=0&&!garageRush).length;
+  eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
+  eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&infectedAggro&&infectedStun<=0){
    pathTimer-=dt;
    if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,garageRush?0:player.position.x,garageRush?-20:player.position.z);pathIndex=0;pathTimer=.35;}
