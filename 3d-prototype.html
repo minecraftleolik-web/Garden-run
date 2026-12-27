@@ -150,7 +150,7 @@ for(const [x,z] of [[-26,-20],[-25,18],[25,-21],[25,19],[-11,-26],[15,26]]){
 // Research notebooks: collect them to learn about the infected and earn cones.
 const notebooks=[];const leafPickups=[];const itemPickups=[];let leaves=Math.max(0,Number(localStorage.getItem("gardenRunLeaves")||0));let inventory=[null,null,null];const itemDefinitions={water:{name:"Бутылочка воды",icon:"🧴"},fertilizer:{name:"Удобрение",icon:"🌱"},sunjar:{name:"Лучики солнца",icon:"☀️"}};
 let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),sprouts=Math.max(0,Number(localStorage.getItem("gardenRunSprouts")||0));
- const INFECTED_RESEARCH_TYPES=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky"];
+ const INFECTED_RESEARCH_TYPES=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly"];
  let infectedResearch={};let infectedNotebookCurrency={};
  try{infectedResearch=JSON.parse(localStorage.getItem("gardenRunResearchByInfected")||"{}");}catch(e){infectedResearch={};}
  try{infectedNotebookCurrency=JSON.parse(localStorage.getItem("gardenRunNotebookCurrency")||"{}");}catch(e){infectedNotebookCurrency={};}
@@ -172,7 +172,11 @@ const characterCatalog=[
  {id:"Sky",name:"Скай",shop:"sprouts",color:0x9acde8,face:0xd8f3ff,description:"Облачный персонаж · Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★"},
  {id:"Sweetie",name:"Свитти",shop:"sprouts",color:0xe98cae,face:0xffc5d8,description:"Конфетная девочка · Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★"},
  {id:"Philly",name:"Филли",shop:"sprouts",color:0x62b95b,face:0xa3e58b,description:"Зелёный мальчик из пластиковой пары"},
- {id:"Zlati",name:"Злати",shop:"sprouts",color:0x9c75d2,face:0xd3b5f2,description:"Фиолетовая девочка · 4 HP · разделяется на ноги и туловище"}
+ {id:"Zlati",name:"Злати",shop:"sprouts",color:0x9c75d2,face:0xd3b5f2,description:"Фиолетовая девочка · 4 HP · разделяется на ноги и туловище"},
+  {id:"Cardy",name:"Карди",shop:"sprouts",color:0xd85b68,face:0xffd5d9,description:"Три игральные карты"},
+  {id:"Randoms",name:"Рэндомс",shop:"sprouts",color:0x9a83d8,face:0xd8caff,description:"Кубик со случайными характеристиками"},
+  {id:"Cartony",name:"Кэртони",shop:"sprouts",color:0x7ca8d8,face:0xd6e8ff,description:"Картограф лабиринта"},
+  {id:"Chestly",name:"Чейстли",shop:"sprouts",color:0x9b7049,face:0xd4ad7c,description:"Сундук с машинкой и сантехником"}
 ];
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));localStorage.setItem("gardenRunLeaves",String(leaves));}
 function updateInventory(){document.querySelector("#leafCount").textContent="🍃 "+leaves+" листьев";document.querySelectorAll(".invSlot").forEach((b,i)=>{const item=inventory[i];b.textContent=item?itemDefinitions[item].icon+" "+itemDefinitions[item].name:"＋ Пусто";b.disabled=!item;});}
@@ -209,6 +213,10 @@ const characterDetails={
  Sweetie:{role:"Конфетная девочка, которая умеет восстанавливать здоровье.",stats:"Скорость 4★ · Стамина 2★ · Работа 4★ · Навык 1★ · Страх 5★ · Храбрость 1★",passive:"Получает Скорость 5★ на 5 секунд в начале и в конце этажа.",active:"Съедает конфету и восстанавливает 1 сердце. Стоимость — 100 листьев."},
  Philly:{role:"Зелёный пластиковый человечек — одна половина пластиковой пары со Злати.",stats:"Скорость, Стамина, Работа, Навык, Страх и Храбрость — звёздные характеристики; точные значения Филли ещё предстоит внести.",passive:"В мультиплеере, если в команде есть Злати, Филли получает +1★ к Храбрости.",active:"Превращается в две разные формы. Подробные эффекты каждой формы добавим после уточнения."},
  Zlati:{role:"Фиолетовый пластиковый человечек — вторая половина пластиковой пары с Филли; умеет разделяться на ноги и туловище.",stats:"В обычной форме: 4 HP. Ноги: Скорость 5★ · Стамина 5★ · Храбрость 5★ · Работа 1★ · Навык 1★ · Страх 1★. Туловище: Работа 5★ · Навык 5★ · Страх 5★ · Скорость 1★ · Стамина 1★ · Храбрость 1★.",passive:"В мультиплеере, если в команде есть Филли, Злати получает +1★ к Храбрости. Если в команде есть Филли или Злати, Ребекка получает +1★ к Страху.",active:"Разделяется на ноги (2 HP) и туловище (2 HP). Управляет только одной частью; переключение между ними — каждые 10 секунд. Чтобы собраться обратно, нужно подойти к другой части. После сборки повторное разделение доступно через 30 секунд. Неуправляемая часть сама идёт к автобусу после получения ключей со скоростью 5 и неуязвима во время перехода. Если часть уничтожена, её можно восстановить за 150 листьев."}
+  Cardy:{role:"Персонаж из трёх игральных карт.",stats:"Работа 5★ · Скорость 4★ · Стамина 2★ · Навык 1★ · Страх 3★ · Храбрость 4★",passive:"Если заражённый теряет Карди из виду после погони, он оглушается на 1,5 секунды, а Карди восстанавливает 10% выносливости.",active:"Бросает карту. Она случайно меняет одну из четырёх основных характеристик на 1,5★. Перезарядка — 30 секунд."},
+  Randoms:{role:"Персонаж-кубик.",stats:"Все шесть характеристик случайно меняются на каждом этаже: от 1★ до 5★.",passive:"Окно показывает текущие характеристики.",active:"Особая активная способность пока не задана."},
+  Cartony:{role:"Персонаж-карта.",stats:"Скорость 4★ · Стамина 5★ · Навык 2★ · Работа 3★ · Страх 3★ · Храбрость 3★",passive:"Открывает карту всего этажа; предметы отмечаются зелёными маркерами.",active:"Активные метки пока не реализованы."},
+  Chestly:{role:"Игрушечный сундук с деревянной машинкой и сантехником.",stats:"Закрытый: Скорость 2★ · Стамина 2★ · Работа 3★ · Навык 5★ · Страх 4★ · Храбрость 3★. Открытый: Скорость 3★ · Стамина 3★ · Работа 4★ · Навык 4★ · Страх 3★ · Храбрость 2★.",passive:"Содержит две самостоятельные игрушечные части.",active:"Открывает сундук и выпускает машинку и сантехника. Перезарядка — 60 секунд."}
 };
 function showCharacterInfo(character){
  const info=characterDetails[character.id]||{};
@@ -230,7 +238,7 @@ function setShopTab(tab){activeShopTab=tab;document.querySelector("#shopItems").
 document.querySelectorAll("#shopTabs button").forEach(b=>b.addEventListener("click",()=>setShopTab(b.dataset.tab)));
 document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones<10){document.querySelector("#exchangeMessage").textContent="Не хватает шишек: нужно 10.";return;}cones-=10;sprouts+=1;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −10 🌰, +1 🌱."});
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
-const sproutCharacterPrices={Starri:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75};
+const sproutCharacterPrices={Starri:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50};
 function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
@@ -830,8 +838,8 @@ function addRarityMarker(group,rarity){
 }
 addRarityMarker(infected,infected.userData.rarity);
 extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
-const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky"];
-const infectedSpeeds={Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5};
+const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly"];
+const infectedSpeeds={Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
 const infectedTypeOffset=(Math.max(1,PARK_NUMBER)-1)%infectedTypes.length;
 infected.userData.characterType=infectedTypes[infectedTypeOffset];
 infected.userData.speed=infectedSpeeds[infected.userData.characterType];
