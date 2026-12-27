@@ -137,6 +137,7 @@ const interactButton=document.querySelector("#interact");
 function openTask(task){
  if(!task||task.done||activeTask)return;
  activeTask=task;taskModal.style.display="grid";interactButton.style.display="none";
+ document.querySelector("#cutBtn").disabled=false;
  rootProgress.textContent="Осталось зарослей: "+task.roots;
 }
 function cutRoot(){
@@ -144,7 +145,7 @@ function cutRoot(){
  activeTask.roots--;
  rootProgress.textContent=activeTask.roots>0?"Осталось зарослей: "+activeTask.roots:"Щиток починен!";
  if(activeTask.roots<=0){
-  activeTask.done=true;
+  activeTask.done=true;document.querySelector("#cutBtn").disabled=true;
   const count=taskPanels.filter(t=>t.done).length;
   document.querySelector("#taskCount").textContent=count+"/3 щитки";
   activeTask.group.children.forEach(child=>{if(child.userData.root)child.visible=false;});
