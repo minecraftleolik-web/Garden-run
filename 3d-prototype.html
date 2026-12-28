@@ -1085,7 +1085,16 @@ addRarityMarker(infected,infected.userData.rarity);
 extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
 function addInfectedCharacterLook(group,type,index){
  const colors={Cacty:0x55a94d,Wattery:0x72c9dc,Danny:0xe9a3b8,Landy:0xb8d98b,Starri:0x9b86df,Dice:0xe7d9a8,Sweetie:0xf2a0a9,Bob:0x9b7049,Rebekka:0xd9e4ed,Sky:0xb8dce8,Cardy:0xc95768,Randoms:0x9b83d8,Cartony:0x78a6d4,Chestly:0xb78350};
- const accent=mat(colors[type]||0x9b83d8),leaf=mat(0x426e3d),darkLeaf=mat(0x294b32);
+ const catalogEntry=characterCatalog.find(c=>c.id===type),muteColor=(hex,amount=.42)=>new THREE.Color(hex).lerp(new THREE.Color(0x667064),amount),bodyColor=muteColor(catalogEntry?.color??colors[type]??0x9b83d8),faceColor=muteColor(catalogEntry?.face??0xc8b7d8,.38);
+ const accent=mat(bodyColor.getHex()),leaf=mat(0x557747),darkLeaf=mat(0x344d35);
+ // Rebuild the infected base from the ordinary character silhouette, then desaturate it.
+ const base=group.children[0],face=group.children[1];
+ if(base?.isMesh){base.geometry.dispose();const shapes={Cacty:()=>new THREE.CylinderGeometry(.42,.52,1.05,9),Wattery:()=>new THREE.CylinderGeometry(.38,.48,1.05,12),Bob:()=>new THREE.DodecahedronGeometry(.52,1),Chiki:()=>new THREE.SphereGeometry(.46,16,12),Starri:()=>new THREE.OctahedronGeometry(.53,1),Landy:()=>new THREE.CapsuleGeometry(.38,.82,5,10),Dice:()=>new THREE.BoxGeometry(.82,.82,.68),Sky:()=>new THREE.SphereGeometry(.48,16,12),Sweetie:()=>new THREE.CylinderGeometry(.34,.48,.95,12),Philly:()=>new THREE.BoxGeometry(.78,.82,.66),Zlati:()=>new THREE.CylinderGeometry(.48,.34,.92,10),Danny:()=>new THREE.CapsuleGeometry(.48,.65,5,10)};base.geometry=(shapes[type]||shapes.Danny)();base.position.y=type==="Wattery"||type==="Sweetie"||type==="Zlati"?1:1.05;base.scale.set(1,1,1);if(type==="Chiki")base.scale.set(.9,1.15,.82);if(type==="Starri")base.scale.set(1,1.12,.8);if(type==="Sky")base.scale.set(1.12,.9,.95);if(type==="Bob")base.scale.set(1,.95,.9);base.material=base.material.clone();base.material.color.copy(bodyColor);}
+ if(face?.isMesh){face.geometry.dispose();face.geometry=type==="Dice"?new THREE.BoxGeometry(.72,.72,.3):new THREE.SphereGeometry(type==="Wattery"?.31:.36,14,10);face.position.set(0,1.55,type==="Dice"?.34:.18);face.scale.set(1,1,1);face.material=face.material.clone();face.material.color.copy(faceColor);}
+ // Remove the generic infected crown and ring: the ordinary character should remain recognisable.
+ for(const oldPart of [group.children[4],group.children[5]])if(oldPart)group.remove(oldPart);
+ for(let i=6;i<group.children.length;i++){const part=group.children[i];part.traverse?.(obj=>{if(obj.isMesh&&obj.material){obj.material=obj.material.clone();obj.material.color.copy(bodyColor.clone().multiplyScalar(.82));}});}
+
  const add=(geo,material,x,y,z,rz=0)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.z=rz;mesh.castShadow=true;group.add(mesh);return mesh;};
  // Each infected keeps the silhouette and signature accessory of its ordinary character.
  if(type==="Cacty"){
