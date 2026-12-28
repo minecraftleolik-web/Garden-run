@@ -1804,7 +1804,7 @@ function animate(){
    if(phase>=2){
     const dx=player.position.x-twistedStebly.position.x,dz=player.position.z-twistedStebly.position.z,dist=Math.hypot(dx,dz)||1;
     const speed=phase>=3?4.9:4.6;const target=twistedInspectTarget;const moveLen=target?Math.hypot(target.x-twistedStebly.position.x,target.z-twistedStebly.position.z):dist;
-    if(!twistedAttack&&target&&moveLen>1.25){const mx=(target.x-twistedStebly.position.x)/moveLen,mz=(target.z-twistedStebly.position.z)/moveLen;twistedStebly.position.x+=mx*speed*dt;twistedStebly.position.z+=mz*speed*dt;twistedStebly.rotation.y=Math.atan2(mx,mz);}else if(target){twistedInspectTarget=null;}else if(!twistedAttack&&dist>1.55){twistedStebly.position.x+=dx/dist*speed*dt;twistedStebly.position.z+=dz/dist*speed*dt;twistedStebly.rotation.y=Math.atan2(dx,dz);}
+    if(!twistedAttack&&target&&moveLen>1.25){const mx=(target.x-twistedStebly.position.x)/moveLen,mz=(target.z-twistedStebly.position.z)/moveLen;twistedStebly.position.x+=mx*speed*dt;twistedStebly.position.z+=mz*speed*dt;twistedStebly.rotation.y=Math.atan2(mx,mz);}else if(target){twistedInspectTarget=null;twistedStebly.rotation.y=THREE.MathUtils.damp(twistedStebly.rotation.y,Math.atan2(player.position.x-twistedStebly.position.x,player.position.z-twistedStebly.position.z),3,dt);}else if(!twistedAttack&&dist>1.55){twistedStebly.position.x+=dx/dist*speed*dt;twistedStebly.position.z+=dz/dist*speed*dt;twistedStebly.rotation.y=Math.atan2(dx,dz);}
     if(!twistedAttack){
      if(twistedSpikeCooldown<=0){twistedAttack={type:"spikes",time:3,x:player.position.x,z:player.position.z};twistedSpikeCooldown=30;twistedSpikeWarning.position.set(player.position.x,.045,player.position.z);twistedSpikeWarning.visible=true;}
      else if(twistedVineCooldown<=0){const tx=player.position.x, tz=player.position.z;twistedAttack={type:"vine",time:2,x:tx,z:tz};twistedVineCooldown=60;const vx=tx-twistedStebly.position.x,vz=tz-twistedStebly.position.z,len=Math.max(1,Math.hypot(vx,vz));twistedVineWarning.position.set((tx+twistedStebly.position.x)/2,.055,(tz+twistedStebly.position.z)/2);twistedVineWarning.scale.set(.62,1,len);twistedVineWarning.rotation.y=Math.atan2(vx,vz);twistedVineWarning.visible=true;}
@@ -1812,7 +1812,7 @@ function animate(){
    }
    if(twistedAttack){
     twistedAttack.time-=dt;
-    if(twistedAttack.type==="vine"){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,-1.05,8,dt);twistedVineWarning.visible=true;}
+    if(twistedAttack.type==="vine"){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,-1.05,8,dt);twistedVineWarning.visible=true;const reach=Math.max(0,1-twistedAttack.time/2);twistedArm.scale.set(1,1+reach*.35,1+reach*.9);}
     else{twistedSpikeWarning.material.opacity=.45+Math.sin(clock.elapsedTime*12)*.35;twistedSpikeWarning.visible=true;}
     if(twistedAttack.time<=0){
      if(twistedAttack.type==="spikes"){
@@ -1827,14 +1827,14 @@ function animate(){
       const side=Math.abs((player.position.x-twistedStebly.position.x)*vz-(player.position.z-twistedStebly.position.z)*vx)/len;
       if(along>=0&&along<=len+1&&side<.72&&hitCooldown<=0&&shieldTimer<=0&&cactyShieldTimer<=0&&skyInvisibleTimer<=0){
        player.position.x=twistedStebly.position.x+vx/len*Math.max(1.05,len*.48);player.position.z=twistedStebly.position.z+vz/len*Math.max(1.05,len*.48);
-       twistedArm.rotation.x=-1.85;hearts=Math.max(0,hearts-2);updateHearts();hitCooldown=1.5;document.querySelector("#status").textContent="🌿 Твистед Стэбли схватил тебя рукой-лианой и ударил об землю! −2 сердца.";
+       twistedArm.rotation.x=-2.35;player.position.y=.32;setTimeout(()=>{player.position.y=0;},220);hearts=Math.max(0,hearts-2);updateHearts();hitCooldown=1.5;document.querySelector("#status").textContent="🌿 Твистед Стэбли схватил тебя рукой-лианой и ударил об землю! −2 сердца.";
        if(hearts<=0)finishRun("Поймано!","Твистед Стэбли схватил тебя рукой-лианой.");
       }
       twistedVineWarning.visible=false;
      }
      twistedAttack=null;
     }
-   }else if(twistedArm){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,0,5,dt);}
+   }else if(twistedArm){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,0,5,dt);twistedArm.scale.lerp(new THREE.Vector3(1,1,1),Math.min(1,dt*5));}
   }else if(twistedStebly){twistedSpikeWarning.visible=false;twistedVineWarning.visible=false;}
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
   updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
