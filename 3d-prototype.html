@@ -597,7 +597,7 @@ function tasksForPark(park){
 // Deterministic shuffled task positions: each park gets a varied layout that stays
 // identical after refresh, while avoiding the bus, garage, spawn and blocked tiles.
 function makeTaskSpots(count){
- if(SPECIAL_LOTUS_EVENT){const points=[];for(let z=-20;z<=20;z+=4)for(let x=-20;x<=20;x+=4){if(Math.hypot(x,z)<7)continue;points.push([x*1.55,z*1.55]);}let seed=10010;for(let i=points.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[points[i],points[j]]=[points[j],points[i]];}return points.slice(0,count);}
+ if(SPECIAL_LOTUS_EVENT){const first=[],second=[];for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)first.push([x,z]);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)second.push([x,z]);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
  const candidates=[];
  for(let baseX=-15;baseX<=15;baseX+=3)for(let baseZ=-15;baseZ<=15;baseZ+=3){
   const [x,z]=mapCoords(baseX,baseZ);
@@ -618,7 +618,15 @@ function makeTaskSpots(count){
 const requiredTasks=SPECIAL_LOTUS_EVENT?50:tasksForPark(PARK_NUMBER);
 const taskSpots=makeTaskSpots(requiredTasks);
 document.querySelector("#parkLabel").textContent=SPECIAL_LOTUS_EVENT?"🌿 Особый этаж · Твистед Стэбли и лотос":"Парк "+PARK_NUMBER+" · "+MAP_NAMES[MAP_VARIANT]+" · "+EVENT_NAMES[EVENT_VARIANT];
-taskSpots.slice(0,requiredTasks).forEach(p=>makeTaskPanel(...p));
+taskSpots.slice(0,requiredTasks).forEach((p,i)=>{makeTaskPanel(...p);if(SPECIAL_LOTUS_EVENT&&i>=25)taskPanels[i].group.visible=false;});
+const twistedGateBounds=[];const twistedGateMeshes=[];let twistedStage=1,twistedScissorsTaken=false,twistedScissorsGroup=null,twistedRoots=[];let twistedInspectTarget=null;
+if(SPECIAL_LOTUS_EVENT){
+ const gateMat=mat(0x426b38),thornMat=mat(0x2d512e);
+ for(const [x,w] of [[-27.6,14.8],[-9,13.5],[9,13.5],[27.6,14.8]]){const g=new THREE.Group();g.position.set(x,0,0);const trunk=new THREE.Mesh(new THREE.BoxGeometry(w,2.7,.72),gateMat);trunk.position.y=1.35;g.add(trunk);for(let i=0;i<Math.floor(w*1.2);i++){const thorn=new THREE.Mesh(new THREE.ConeGeometry(.16,.65,5),thornMat);thorn.position.set(-w/2+i/(Math.max(1,Math.floor(w*1.2)-1))*w,2.85,.02);thorn.rotation.z=(i%2?-.25:.25);g.add(thorn);}scene.add(g);twistedGateMeshes.push(g);twistedGateBounds.push({minX:x-w/2,maxX:x+w/2,minZ:-.55,maxZ:.55});}
+ for(const x of [-18,0,18]){const gate=new THREE.Group();gate.position.set(x,0,0);for(let i=0;i<5;i++){const root=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.85,4,7),thornMat);root.position.set((i-2)*.7,1.05,0);root.rotation.z=(i-2)*.22;gate.add(root);}scene.add(gate);twistedGateMeshes.push(gate);twistedGateBounds.push({minX:x-2.25,maxX:x+2.25,minZ:-.85,maxZ:.85});}
+ twistedScissorsGroup=new THREE.Group();twistedScissorsGroup.position.set(0,0,4);const scMat=mat(0xd8dfe0),handleMat=mat(0xe98bbd);for(const side of [-1,1]){const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.06,.95),scMat);blade.position.set(side*.13,.5,0);blade.rotation.y=side*.16;twistedScissorsGroup.add(blade);const loop=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,7,18),handleMat);loop.position.set(side*.2,.35,.55);twistedScissorsGroup.add(loop);}scene.add(twistedScissorsGroup);twistedScissorsGroup.visible=false;
+ for(const [x,z] of [[-4,-3],[4,-3],[0,5]]){const rootGroup=new THREE.Group();rootGroup.position.set(x,0,z);const main=new THREE.Mesh(new THREE.CapsuleGeometry(.28,2.1,5,8),mat(0x68472f));main.rotation.z=Math.PI/2;main.position.y=.35;rootGroup.add(main);for(let k=-1;k<=1;k++){const branch=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.9,4,7),mat(0x426b38));branch.position.set(k*.55,.32,k*.25);branch.rotation.z=k*.45;rootGroup.add(branch);}const glow=new THREE.Mesh(new THREE.TorusGeometry(.8,.055,6,24),mat(0x87bd56));glow.rotation.x=Math.PI/2;glow.position.y=.12;rootGroup.add(glow);scene.add(rootGroup);rootGroup.visible=false;twistedRoots.push({type:"lotusRoot",group:rootGroup,x,z,cut:0,done:false});}
+}
 if(SPECIAL_LOTUS_EVENT){const lotus=new THREE.Group();lotus.position.set(0,0,0);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,3.8,10),mat(0x397d42));stem.position.y=1.9;lotus.add(stem);const petalsMat=mat(0xf28acb),petalCore=mat(0xffc7e9);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const petal=new THREE.Mesh(new THREE.SphereGeometry(.72,12,10),petalsMat);petal.scale.set(.72,.18,1.35);petal.position.set(Math.cos(a)*.78,3.75,Math.sin(a)*.78);petal.rotation.y=-a;lotus.add(petal);}const core=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),petalCore);core.position.y=3.82;lotus.add(core);const glow=new THREE.PointLight(0xff8fd1,2.1,18);glow.position.y=4.2;lotus.add(glow);scene.add(lotus);for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=4.8+(i%3)*.35;const vine=new THREE.Mesh(new THREE.TorusGeometry(r,.075,6,64),mat(0x397b43));vine.rotation.x=Math.PI/2;vine.position.y=.12+(i%2)*.08;lotus.add(vine);const flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7),mat(0xff9ed5));flower.position.set(Math.cos(a)*r,.35,Math.sin(a)*r);lotus.add(flower);}}
 let activeTask=null,nearbyTask=null;
 const taskModal=document.querySelector("#taskModal"),rootProgress=document.querySelector("#rootProgress");
@@ -631,6 +639,8 @@ function closeActiveTask(reason){
 document.querySelector("#closeTask").addEventListener("click",()=>closeActiveTask("Задание закрыто."));
 function openTask(task){
  if(task==="garage"){collectGarageKey();return;}
+ if(task==="scissors"){twistedScissorsTaken=true;twistedScissorsGroup.visible=false;document.querySelector("#status").textContent="✂ Ножницы найдены! Теперь подойди к каждому из трёх корней лотоса.";return;}
+ if(task&&task.type==="lotusRoot"){if(!twistedScissorsTaken){document.querySelector("#status").textContent="Сначала найди ножницы!";return;}activeTask=task;taskModal.style.display="grid";interactButton.style.display="none";document.querySelector("#taskCard h2").textContent="Корень лотоса";document.querySelector("#taskCard p").textContent="Обрезай толстый корень. Нужно 15 нажатий.";document.querySelector("#rootProgress").textContent="Нажатия: "+task.cut+"/15";document.querySelector("#miniArea").innerHTML="<div id=\"miniHint\">Нажимай «Обрезать корень», пока он не будет перерезан.</div>";const cut=document.querySelector("#cutBtn");cut.style.display="block";cut.disabled=false;cut.textContent="✂ Обрезать корень";return;}
  if(!task||task.done||activeTask)return;
  activeTask=task;taskModal.style.display="grid";interactButton.style.display="none";
  const mini=document.querySelector("#miniArea"),cut=document.querySelector("#cutBtn");
@@ -667,7 +677,7 @@ function completeTask(task){
  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
  if(!trainingMode){earnCones(5);earnLeaves(5);updateCollectibles();if(selectedCharacter==="Wattery"&&!watteryWaterForm)watteryPassiveTimer=5;}
  playGameSound("task");
- if(trainingMode){task.done=false;if(task.type==="vines"){task.roots=5;task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);}document.querySelector("#taskCount").textContent="♾️ Бесконечные щитки";}else if(count===requiredTasks)openGarageForKey();
+ if(trainingMode){task.done=false;if(task.type==="vines"){task.roots=5;task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);}document.querySelector("#taskCount").textContent="♾️ Бесконечные щитки";}else if(SPECIAL_LOTUS_EVENT&&count===25){twistedStage=2;for(let i=25;i<taskPanels.length;i++)taskPanels[i].group.visible=true;twistedGateBounds.length=0;twistedGateMeshes.forEach(g=>g.visible=false);document.querySelector("#status").textContent="🌿 Корни разошлись! Твистед Стэбли проснулся!";}else if(SPECIAL_LOTUS_EVENT&&count===50){twistedStage=3;twistedScissorsGroup.visible=true;twistedRoots.forEach(root=>root.group.visible=true);document.querySelector("#status").textContent="✂ Найди ножницы и срежь три корня лотоса!";}else if(!SPECIAL_LOTUS_EVENT&&count===requiredTasks)openGarageForKey();
  document.querySelector("#status").textContent=trainingMode?"Задание выполнено! (тренировка)":"Задание выполнено! +5 шишек";
  setTimeout(()=>{taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";},650);
 }
@@ -705,6 +715,7 @@ function chooseWire(task,btn){
 
 
 function cutRoot(){
+ if(activeTask&&activeTask.type==="lotusRoot"){if(activeTask.done)return;activeTask.cut++;document.querySelector("#rootProgress").textContent="Нажатия: "+activeTask.cut+"/15";if(activeTask.cut>=15){activeTask.done=true;activeTask.group.visible=false;twistedInspectTarget=new THREE.Vector3(activeTask.x,0,activeTask.z);document.querySelector("#status").textContent="🌱 Корень перерезан! Твистед Стэбли побежал проверить его.";taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";if(twistedRoots.every(r=>r.done)){keyCollected=true;setBusDoor(true);garageRush=false;document.querySelector("#status").textContent="🌸 Все три корня перерезаны! Беги к автобусу!";}}return;}
  if(!activeTask||activeTask.type!=="vines"||!activeTask.cutReady)return;
  activeTask.cutReady=false;const work=Math.max(1,Math.min(5,Math.round(getCharacterStat("Work"))));const interval=1000+(5-work)*500;document.querySelector("#cutBtn").disabled=true;setTimeout(()=>{if(activeTask&&activeTask.type==="vines"){activeTask.cutReady=true;document.querySelector("#cutBtn").disabled=false;}},interval);
  const cuts=Math.max(1,1+Math.floor((Math.round(getCharacterStat("Work"))-1)/2));activeTask.roots=Math.max(0,activeTask.roots-cuts);
@@ -1298,7 +1309,7 @@ function hasLineOfSight(group=infected){
 const collides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 function safeGardenPoint(px,pz){if(!collides(px,pz))return new THREE.Vector3(px,0,pz);for(let r=1;r<45;r++)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(Math.abs(x)<36.5&&Math.abs(z)<36.5&&!collides(x,z))return new THREE.Vector3(x,0,z);}return new THREE.Vector3(0,0,0);}
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
-const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
+const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||twistedGateBounds.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
 function findChikiLandingPoint(px,pz){if(!playerCollides(px,pz)&&Math.abs(px)<37.1&&Math.abs(pz)<37.1)return new THREE.Vector3(px,0,pz);for(let radius=.35;radius<=7;radius+=.35){const steps=Math.max(16,Math.ceil(radius*12));for(let i=0;i<steps;i++){const angle=i/steps*Math.PI*2,x=px+Math.cos(angle)*radius,z=pz+Math.sin(angle)*radius;if(Math.abs(x)<37.1&&Math.abs(z)<37.1&&!playerCollides(x,z))return new THREE.Vector3(x,0,z);}}return null;}
 const garageSolidAt=(x,z)=>garageCollisionWalls.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
@@ -1780,8 +1791,8 @@ function animate(){
    twistedSpikeCooldown=Math.max(0,twistedSpikeCooldown-dt);twistedVineCooldown=Math.max(0,twistedVineCooldown-dt);
    if(phase>=2){
     const dx=player.position.x-twistedStebly.position.x,dz=player.position.z-twistedStebly.position.z,dist=Math.hypot(dx,dz)||1;
-    const speed=phase>=3?4.9:4.6;
-    if(!twistedAttack&&dist>1.55){twistedStebly.position.x+=dx/dist*speed*dt;twistedStebly.position.z+=dz/dist*speed*dt;twistedStebly.rotation.y=Math.atan2(dx,dz);}
+    const speed=phase>=3?4.9:4.6;const target=twistedInspectTarget;const moveLen=target?Math.hypot(target.x-twistedStebly.position.x,target.z-twistedStebly.position.z):dist;
+    if(!twistedAttack&&target&&moveLen>1.25){const mx=(target.x-twistedStebly.position.x)/moveLen,mz=(target.z-twistedStebly.position.z)/moveLen;twistedStebly.position.x+=mx*speed*dt;twistedStebly.position.z+=mz*speed*dt;twistedStebly.rotation.y=Math.atan2(mx,mz);}else if(target){twistedInspectTarget=null;}else if(!twistedAttack&&dist>1.55){twistedStebly.position.x+=dx/dist*speed*dt;twistedStebly.position.z+=dz/dist*speed*dt;twistedStebly.rotation.y=Math.atan2(dx,dz);}
     if(!twistedAttack){
      if(twistedSpikeCooldown<=0){twistedAttack={type:"spikes",time:3,x:player.position.x,z:player.position.z};twistedSpikeCooldown=30;twistedSpikeWarning.position.set(player.position.x,.045,player.position.z);twistedSpikeWarning.visible=true;}
      else if(twistedVineCooldown<=0){const tx=player.position.x, tz=player.position.z;twistedAttack={type:"vine",time:2,x:tx,z:tz};twistedVineCooldown=60;const vx=tx-twistedStebly.position.x,vz=tz-twistedStebly.position.z,len=Math.max(1,Math.hypot(vx,vz));twistedVineWarning.position.set((tx+twistedStebly.position.x)/2,.055,(tz+twistedStebly.position.z)/2);twistedVineWarning.scale.set(.62,1,len);twistedVineWarning.rotation.y=Math.atan2(vx,vz);twistedVineWarning.visible=true;}
@@ -1974,9 +1985,9 @@ function animate(){
   if(selectedCharacter==="Cartony")updateCartonyMap();updateInfectedCardDrops(dt);updateChestlyInfectedHelpers(dt);
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
-  if(garageOpenForKey&&!keyCollected){const gd=Math.hypot(player.position.x,player.position.z+20);if(gd<3&&gd<nearestDistance){nearestDistance=gd;nearbyTask="garage";}}
+  if(SPECIAL_LOTUS_EVENT&&twistedStage>=3){if(!twistedScissorsTaken){const sd=Math.hypot(player.position.x,player.position.z-4);if(sd<2.8&&sd<nearestDistance){nearestDistance=sd;nearbyTask="scissors";}}else{for(const root of twistedRoots){if(root.done)continue;const rd=Math.hypot(player.position.x-root.x,player.position.z-root.z);if(rd<2.8&&rd<nearestDistance){nearestDistance=rd;nearbyTask=root;}}}}else if(garageOpenForKey&&!keyCollected){const gd=Math.hypot(player.position.x,player.position.z+20);if(gd<3&&gd<nearestDistance){nearestDistance=gd;nearbyTask="garage";}}
   if(keyCollected&&busInterior(player.position.x,player.position.z))reachBus();
-  interactButton.textContent=nearbyTask==="garage"?"ЗАБРАТЬ КЛЮЧИ":"ПОЧИНИТЬ ЩИТОК";
+  interactButton.textContent=nearbyTask==="garage"?"ЗАБРАТЬ КЛЮЧИ":nearbyTask==="scissors"?"✂ ВЗЯТЬ НОЖНИЦЫ":nearbyTask&&nearbyTask.type==="lotusRoot"?"✂ РЕЗАТЬ КОРЕНЬ":"ПОЧИНИТЬ ЩИТОК";
   interactButton.style.display=nearbyTask&&!activeTask?"block":"none";
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
