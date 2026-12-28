@@ -1175,7 +1175,7 @@ function restartRunImmediate(){
  beginGarageRelease();
 }
 async function restartRun(){if(loadingActive)return;restartRunImmediate();}
-document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else location.reload();});
+document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else returnToLobby();});
 let chasePath=[],pathTimer=0,pathIndex=0;
 const INFECTED_SPEED=2.7;
 function findPath(sx,sz,tx,tz){
@@ -1449,6 +1449,23 @@ function showGardenLoading(duration=7000,subtitle="Подготавливаем 
  return new Promise(resolve=>{const start=Date.now();let finished=false;const timer=setInterval(()=>{if(sequence!==loadingSequence){clearInterval(timer);if(!finished){finished=true;resolve();}return;}const p=Math.min(1,(Date.now()-start)/duration);fill.style.width=(p*100).toFixed(0)+"%";percent.textContent=Math.floor(p*100)+"%";if(p>.22&&p<.24)caption.textContent=tips[Math.floor(Math.random()*tips.length)];if(p>=1){clearInterval(timer);screen.classList.add("fade");setTimeout(()=>{if(sequence===loadingSequence){screen.style.display="none";loadingActive=false;}if(!finished){finished=true;resolve();}},460);}},50);});
 }
 async function enterPark(isTraining=false){if(loadingActive)return;if(!isTraining&&PARK_NUMBER===1&&routeParams.get("continue")!=="1")await showGardenLoading(7000,"Открываем ворота первого этажа...");enterParkImmediate(isTraining);}
+function returnToLobby(){
+ if(floorBreakTimer){clearInterval(floorBreakTimer);floorBreakTimer=null;}
+ stopRainEvent();trainingMode=false;started=false;gameOver=false;nextParkAvailable=false;
+ parkWorld.remove(player);lobby.add(player);player.position.set(0,0,5);player.visible=true;
+ parkWorld.visible=false;lobby.visible=true;scene.background=new THREE.Color(0x101d2b);
+ document.querySelector("#hud").style.display="none";
+ document.querySelector("#endModal").style.display="none";
+ document.querySelector("#breakModal").style.display="none";
+ document.querySelector("#panicVignette").style.display="none";
+ document.querySelector("#panicBanner").style.display="none";
+ document.querySelector("#interact").style.display="none";
+ document.querySelector("#eye").style.display="none";
+ document.querySelector("#help").textContent="WASD / стрелки — ходить · мышь / палец — камера · подойди к Стэбли или воротам";
+ document.querySelector("#help").style.display="";
+ if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
+ yaw=Math.PI;pitch=.22;interactButton.style.display="none";
+}
 function startRainEvent(){
  if(!rainSystem){const count=190,positions=new Float32Array(count*6);for(let i=0;i<count;i++){const k=i*6;positions[k]=(Math.random()-.5)*34;positions[k+1]=Math.random()*15;positions[k+2]=(Math.random()-.5)*34;positions[k+3]=positions[k];positions[k+4]=positions[k+1]-.65;positions[k+5]=positions[k+2];}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const rain=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9d8f0,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);rainSystem={rain,positions,count};}
  rainSystem.rain.visible=true;puddles.forEach(p=>scene.remove(p.group));puddles=[];
