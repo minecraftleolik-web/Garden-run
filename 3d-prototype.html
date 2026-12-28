@@ -851,7 +851,7 @@ bus.position.set(14,0,14);
 // Keep the bus solid for the player and infected pathfinding; leave a narrow approach for the exit interaction.
 const busObstacle={minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28};obstacles.push(busObstacle);
 let busDoorOpen=true,busDoorTimer=10,busDoorSlideTarget=0;
-function setBusDoor(open){busDoorOpen=open;busDoorSlideTarget=open?1.02:0;busDoorStep.visible=open;}
+function setBusDoor(open){busDoorOpen=open;busDoorSlideTarget=open?1.02:0;busDoorStep.visible=open;busDoorStepLeft.visible=open;}
 function busDoorway(x,z){return (x>14.75&&x<17.15||x>10.85&&x<13.25)&&z>13.45&&z<16.45;}
 function busInterior(x,z){return x>12.05&&x<15.95&&z>11.05&&z<16.95;}
 function busOccupied(x,z){return x>12.25&&x<15.75&&z>11.15&&z<16.85;}
