@@ -1317,7 +1317,7 @@ function createAstraliHazard(holder){
 const astraliHazards=[];
 if(infected.userData.characterType==="Astrali")astraliHazards.push(createAstraliHazard(infected));
 for(const e of extraInfected)if(e.characterType==="Astrali")astraliHazards.push(createAstraliHazard(e));
-function relocateAstraliPlanets(data){for(const p of data.planets){const spot=pickupPoint();p.group.position.set(spot[0],0,spot[1]);p.timer=0;}}
+function relocateAstraliPlanets(data){for(const p of data.planets){const spot=pickupPoint();p.group.position.set(spot[0],0,spot[1]);}}
 for(const d of astraliHazards)relocateAstraliPlanets(d);
 function updateAstraliHazards(dt){
  for(const d of astraliHazards){const released=d.holder===infected?infectedReleased:d.holder.released;if(!released||trainingMode)continue;d.moveTimer-=dt;if(d.moveTimer<=0){relocateAstraliPlanets(d);d.moveTimer=10;}
@@ -2042,7 +2042,7 @@ function animate(){
   }
   const distance=infected.position.distanceTo(player.position);if(!infectedAggro&&!garageRush&&!postKeyHunt&&infected.userData.characterType==="Cartony"&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==infected.userData.lastPickupSeq){infected.userData.lastPickupSeq=lastPickupEvent.seq;infected.userData.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);infected.userData.inspectTimer=3;pathTimer=0;}if(infected.userData.inspectTimer>0)infected.userData.inspectTimer=Math.max(0,infected.userData.inspectTimer-dt);if(infected.userData.characterType==="Randoms"){infected.userData.randomsPulse=(infected.userData.randomsPulse??60)-dt;if(infected.userData.randomsPulse<=0){applyRandomsDebuff();infected.userData.randomsPulse=60;}}if(infected.userData.characterType==="Cardy"){infected.userData.cardPulse=(infected.userData.cardPulse??0)-dt;if(infected.userData.cardPulse<=0){spawnInfectedCard(infected);infected.userData.cardPulse=30;}}
   if(garageRush&&infectedReleased&&Math.hypot(infected.position.x-15.7,infected.position.z-14.95)<1.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
-  const lineOfSight=hasLineOfSight(infected),canSeeAtRange=distance<17&&lineOfSight&&skyInvisibleTimer<=0,canAcquire=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
+  const lineOfSight=hasLineOfSight(infected),canSeeAtRange=infected.userData.characterType!=="Astrali"&&distance<17&&lineOfSight&&skyInvisibleTimer<=0,canAcquire=infected.userData.characterType!=="Astrali"&&distance<10&&lineOfSight&&skyInvisibleTimer<=0;
   if(garageRush&&canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;searchTimer=3;lastKnownPlayerPosition.copy(player.position);}
   else if(garageRush){infectedAggro=false;searchTimer=0;}
   else if(canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;searchTimer=3;lastKnownPlayerPosition.copy(player.position);if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){awardInfectedResearch(infected.userData.characterType,5);researchEncounterAwarded=true;updateCollectibles();}}
