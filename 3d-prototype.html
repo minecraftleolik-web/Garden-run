@@ -1524,7 +1524,7 @@ function animate(){
   const moving=forward!==0||side!==0;const wantsRun=!!(keys.shift||touchRun);const running=wantsRun&&moving&&stamina>0&&runExhaustedTimer<=0;const zlatiStaminaFactor=selectedCharacter==="Zlati"&&zlatiSplit?(zlatiActivePart==="legs"?.65:1.6):1;const staminaMax=getMaxStamina(),staminaStars=getCharacterStat("Stamina");
   if(running){stamina=Math.max(0,stamina-12*dt*zlatiStaminaFactor*(1.3-staminaStars*.06));if(stamina<=0)runExhaustedTimer=2;}
   else stamina=Math.min(staminaMax,stamina+(14+staminaStars*1.2)*dt*(selectedCharacter==="Zlati"&&zlatiSplit&&zlatiActivePart==="legs"?1.25:1));
-  document.querySelector("#staminaFill").style.width=(stamina/staminaMax*100)+"%;
+  document.querySelector("#staminaFill").style.width=(stamina/staminaMax*100)+"%";
   if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const baseWalkSpeed=getCharacterWalkSpeed();const speed=(flightTimer>0?5.2:(running?baseWalkSpeed+3:baseWalkSpeed))*(shieldTimer>0?1.25:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
