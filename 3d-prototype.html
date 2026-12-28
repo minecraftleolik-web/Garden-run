@@ -137,7 +137,8 @@ function gardenApplyLanguage(lang){
  const select=document.querySelector("#gameLanguage");if(select&&select.value!==lang)select.value=lang;
  gardenProcessNode(document.body,lang);
 }
-const settingsModal=document.querySelector("#settingsModal");document.querySelector("#settingsOpen").addEventListener("click",()=>settingsModal.style.display="grid");document.querySelector("#settingsClose").addEventListener("click",()=>settingsModal.style.display="none");settingsModal.addEventListener("click",e=>{if(e.target===settingsModal)settingsModal.style.display="none";});const cameraSensitivityInput=document.querySelector("#cameraSensitivity"),cameraSensitivityValue=document.querySelector("#cameraSensitivityValue");cameraSensitivityInput.value=String(cameraSensitivity);cameraSensitivityValue.textContent=cameraSensitivity.toFixed(1)+"×";cameraSensitivityInput.addEventListener("input",e=>{cameraSensitivity=Number(e.target.value);cameraSensitivityValue.textContent=cameraSensitivity.toFixed(1)+"×";localStorage.setItem("gardenRunCameraSensitivity",String(cameraSensitivity));});
+let cameraSensitivity=Number(localStorage.getItem("gardenRunCameraSensitivity")||1);if(!Number.isFinite(cameraSensitivity))cameraSensitivity=1;cameraSensitivity=Math.max(.5,Math.min(2,cameraSensitivity));
+ const settingsModal=document.querySelector("#settingsModal");document.querySelector("#settingsOpen").addEventListener("click",()=>settingsModal.style.display="grid");document.querySelector("#settingsClose").addEventListener("click",()=>settingsModal.style.display="none");settingsModal.addEventListener("click",e=>{if(e.target===settingsModal)settingsModal.style.display="none";});const cameraSensitivityInput=document.querySelector("#cameraSensitivity"),cameraSensitivityValue=document.querySelector("#cameraSensitivityValue");cameraSensitivityInput.value=String(cameraSensitivity);cameraSensitivityValue.textContent=cameraSensitivity.toFixed(1)+"×";cameraSensitivityInput.addEventListener("input",e=>{cameraSensitivity=Number(e.target.value);cameraSensitivityValue.textContent=cameraSensitivity.toFixed(1)+"×";localStorage.setItem("gardenRunCameraSensitivity",String(cameraSensitivity));});
 const gardenSavedLanguage=localStorage.getItem("gardenRunLanguage")||"ru";
 document.querySelector("#gameLanguage").value=gardenSavedLanguage;
 document.querySelector("#gameLanguage").addEventListener("change",e=>gardenApplyLanguage(e.target.value));
@@ -1237,7 +1238,7 @@ function randomGardenPatrolPoint(){
  }
  return new THREE.Vector3((Math.random()<.5?-1:1)*12,0,(Math.random()<.5?-1:1)*11);
 }
-let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;let cameraSensitivity=Number(localStorage.getItem("gardenRunCameraSensitivity")||1);if(!Number.isFinite(cameraSensitivity))cameraSensitivity=1;cameraSensitivity=THREE.MathUtils.clamp(cameraSensitivity,.5,2);
+let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)openTask(nearbyTask);if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
