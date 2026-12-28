@@ -963,8 +963,9 @@ function applyCharacterAppearance(){
  }else if(character.id==="Cartony"){
   const brim=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.07,16),mat(0x456b9c));brim.position.set(0,1.91,.08);characterAccessory.add(brim);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,12,9),mat(0x719ed0));cap.scale.set(1,.55,1);cap.position.set(0,2.02,.08);characterAccessory.add(cap);
-  const map=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.045),mat(0xe9dfbd));map.position.set(.43,1.12,.18);map.rotation.z=-.12;characterAccessory.add(map);
-  for(let i=0;i<3;i++){const route=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,.02),mat(0x5b9b69));route.position.set(.43+(i-1)*.1,1.12,.21);route.rotation.z=.4;characterAccessory.add(route);}
+  const mapHolder=new THREE.Group();mapHolder.position.set(0,-.48,.19);mapHolder.rotation.z=-.12;const map=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.045),mat(0xe9dfbd));mapHolder.add(map);
+  for(let i=0;i<3;i++){const route=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,.02),mat(0x5b9b69));route.position.set((i-1)*.1,.02,.034);route.rotation.z=.4;mapHolder.add(route);}
+  const mapArm=limbRig.arms.find(limb=>limb.side===1);if(mapArm)mapArm.pivot.add(mapHolder);else characterAccessory.add(mapHolder);
  }else if(character.id==="Chestly"){
   const lid=new THREE.Mesh(new THREE.BoxGeometry(.88,.16,.72),mat(0x744a2e));lid.position.set(0,1.88,.03);characterAccessory.add(lid);
   for(const x of [-.31,0,.31]){const band=new THREE.Mesh(new THREE.BoxGeometry(.075,.84,.76),mat(0xd5ad69));band.position.set(x,1.28,.03);characterAccessory.add(band);}
