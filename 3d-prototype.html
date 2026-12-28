@@ -1764,13 +1764,13 @@ function damageZlatiActivePart(){if(!zlatiSplit)return false;if(zlatiActivePart=
 let zlatiLegsGroup=null,zlatiTorsoGroup=null;
 function plastic(color){return new THREE.MeshPhysicalMaterial({color,roughness:.18,metalness:0,clearcoat:.95,clearcoatRoughness:.12});}
 function buildZlatiParts(){
- const purple=plastic(0x9c75d2),light=plastic(0xd3b5f2);zlatiLegsGroup=new THREE.Group();zlatiTorsoGroup=new THREE.Group();
- for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),purple);leg.position.set(x,.43,0);leg.castShadow=true;zlatiLegsGroup.add(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),light);shoe.scale.set(1,.55,1.35);shoe.position.set(x,.12,.08);zlatiLegsGroup.add(shoe);}
+ const purple=plastic(0x9c75d2),light=plastic(0xd3b5f2);zlatiLegsGroup=new THREE.Group();zlatiTorsoGroup=new THREE.Group();zlatiLegsGroup.userData.legs=[];zlatiTorsoGroup.userData.arms=[];
+ for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,8),purple);leg.position.set(x,.43,0);leg.castShadow=true;zlatiLegsGroup.add(leg);zlatiLegsGroup.userData.legs.push(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),light);shoe.scale.set(1,.55,1.35);shoe.position.set(x,.12,.08);zlatiLegsGroup.add(shoe);}
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.48,5,10),purple);torso.position.y=1.18;torso.castShadow=true;zlatiTorsoGroup.add(torso);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.31,14,12),light);head.position.set(0,1.78,.08);head.castShadow=true;zlatiTorsoGroup.add(head);
  const eyeMat2=mat(0x30213e);for(const x of [-.11,.11]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat2);eye.position.set(x,1.82,.36);zlatiTorsoGroup.add(eye);}
  for(const x of [-.48,.48]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.4,4,8),purple);arm.position.set(x,1.2,0);arm.rotation.z=x<0?-.3:.3;zlatiTorsoGroup.add(arm);}
- const bow=new THREE.Mesh(new THREE.TorusGeometry(.17,.065,6,12),light);bow.position.set(0,2.1,.04);zlatiTorsoGroup.add(bow);
+ zlatiTorsoGroup.userData.arms=zlatiTorsoGroup.children.filter(o=>o.geometry&&o.geometry.type==="CapsuleGeometry"&&Math.abs(o.position.x)>.4);const bow=new THREE.Mesh(new THREE.TorusGeometry(.17,.065,6,12),light);bow.position.set(0,2.1,.04);zlatiTorsoGroup.add(bow);
  parkWorld.add(zlatiLegsGroup,zlatiTorsoGroup);zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;
 }
 buildZlatiParts();
@@ -1903,7 +1903,20 @@ function updateRandomsInfected(dt){
  }
 }
 function animate(){
- requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(phillyGrappleAnim){const g=phillyGrappleAnim;g.time=Math.min(g.duration,g.time+dt);const p=g.time/g.duration,ease=p*p*(3-2*p);player.position.lerpVectors(g.start,g.target,ease);if(phillyTailMesh){const length=Math.max(.8,g.distance*(1-ease)+.8);phillyTailMesh.scale.y=length;phillyTailMesh.position.set(0,1.05,.2+length*.48);}if(p>=1){phillyGrappleAnim=null;if(phillyTailMesh){phillyTailMesh.scale.y=.8;phillyTailMesh.position.set(0,1.05,.65);}document.querySelector("#status").textContent="Филли подтянулся к стене!";}}
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ if(zlatiSplit&&zlatiLegsGroup&&zlatiTorsoGroup){
+  const time=clock.elapsedTime,legsActive=zlatiActivePart==="legs",torsoActive=zlatiActivePart==="torso";
+  if(!zlatiLegsGroup.userData.animLast)zlatiLegsGroup.userData.animLast=player.position.clone();
+  if(!zlatiTorsoGroup.userData.animLast)zlatiTorsoGroup.userData.animLast=player.position.clone();
+  const current=legsActive?zlatiLegsGroup:zlatiTorsoGroup,last=current.userData.animLast;
+  const isMoving=player.position.distanceTo(last)>.002;last.copy(player.position);
+  const phase=time*(isMoving?11:2.4),swing=isMoving?Math.sin(phase)*.48:Math.sin(phase)*.035;
+  zlatiLegsGroup.userData.legs.forEach((leg,i)=>{const target=legsActive?swing*(i===0?1:-1):Math.sin(time*2.2+i*Math.PI)*.035;leg.rotation.x=THREE.MathUtils.damp(leg.rotation.x,target,10,dt);});
+  zlatiLegsGroup.position.y=THREE.MathUtils.damp(zlatiLegsGroup.position.y,legsActive&&isMoving?Math.abs(Math.sin(phase*2))*.055:Math.sin(time*2.5)*.018,8,dt);
+  zlatiTorsoGroup.position.y=THREE.MathUtils.damp(zlatiTorsoGroup.position.y,torsoActive?Math.sin(time*(isMoving?9:2.1))*(isMoving?.075:.035):Math.sin(time*2)*.025,7,dt);
+  zlatiTorsoGroup.rotation.z=THREE.MathUtils.damp(zlatiTorsoGroup.rotation.z,torsoActive&&isMoving?Math.sin(phase)*.09:Math.sin(time*1.7)*.018,7,dt);
+  zlatiTorsoGroup.userData.arms.forEach((arm,i)=>{const target=torsoActive&&isMoving?Math.sin(phase+(i?Math.PI:0))*.28:Math.sin(time*2.3+i*Math.PI)*.045;arm.rotation.x=THREE.MathUtils.damp(arm.rotation.x,target,8,dt);});
+ }if(phillyGrappleAnim){const g=phillyGrappleAnim;g.time=Math.min(g.duration,g.time+dt);const p=g.time/g.duration,ease=p*p*(3-2*p);player.position.lerpVectors(g.start,g.target,ease);if(phillyTailMesh){const length=Math.max(.8,g.distance*(1-ease)+.8);phillyTailMesh.scale.y=length;phillyTailMesh.position.set(0,1.05,.2+length*.48);}if(p>=1){phillyGrappleAnim=null;if(phillyTailMesh){phillyTailMesh.scale.y=.8;phillyTailMesh.position.set(0,1.05,.65);}document.querySelector("#status").textContent="Филли подтянулся к стене!";}}
  flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);springTimer=Math.max(0,springTimer-dt);cactyShieldTimer=Math.max(0,cactyShieldTimer-dt);cactyBoostTimer=Math.max(0,cactyBoostTimer-dt);cactyCooldown=Math.max(0,cactyCooldown-dt);watteryActiveTimer=Math.max(0,watteryActiveTimer-dt);watteryPassiveTimer=Math.max(0,watteryPassiveTimer-dt);
   if((selectedCharacter==="Chiki"&&chikiWasFlying&&flightTimer<=0)||(springWasActive&&springTimer<=0)){const landing=findChikiLandingPoint(player.position.x,player.position.z);if(landing){player.position.x=landing.x;player.position.z=landing.z;springWasActive=false;}else if(selectedCharacter==="Chiki"){flightTimer=.12;}else{const fallback=findChikiLandingPoint(player.position.x+.8,player.position.z);if(fallback){player.position.x=fallback.x;player.position.z=fallback.z;}springWasActive=false;}}
   chikiWasFlying=selectedCharacter==="Chiki"&&flightTimer>0;
