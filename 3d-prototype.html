@@ -90,6 +90,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
+const EVENT_VARIANT=Math.random()<.34?"night":Math.random()<.5?"rain":"clear";
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(EVENT_VARIANT==="night"?0x111a31:0x9bd7d1);
 scene.fog=new THREE.Fog(0x9bd7d1,32,75);
@@ -98,7 +99,6 @@ const routeParams=new URLSearchParams(location.search);
 const requestedMap=Number(routeParams.get("map"));
 const MAP_VARIANT=Number.isInteger(requestedMap)&&requestedMap>=1&&requestedMap<=10?requestedMap:1+Math.floor(Math.random()*10);
 const MAP_NAMES={1:"Цветочный лабиринт",2:"Сумеречная роща",3:"Мшистая поляна",4:"Янтарный сад",5:"Лавандовые руины",6:"Кристальный бор",7:"Осенний двор",8:"Снежные теплицы",9:"Тропический оазис",10:"Лунные заросли"};
-const EVENT_VARIANT=Math.random()<.34?"night":Math.random()<.5?"rain":"clear";
 const EVENT_NAMES={night:"🌙 Ночь",rain:"🌧️ Дождь",clear:"☀️ Обычная погода"};
 if(!routeParams.has("map")){routeParams.set("map",String(MAP_VARIANT));history.replaceState(null,"",location.pathname+"?"+routeParams.toString());}
 function mapCoords(x,z,w=0,d=0){const k=1.65;x*=k;z*=k;w*=k;d*=k;if(MAP_VARIANT===2)return [-x,z,w,d];if([3,6,9].includes(MAP_VARIANT))return [-z,x,d,w];if([4,7,10].includes(MAP_VARIANT))return [-x,-z,w,d];if([5,8].includes(MAP_VARIANT))return [z,-x,d,w];return [x,z,w,d];}
