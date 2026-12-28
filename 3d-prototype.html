@@ -900,12 +900,62 @@ function addRarityMarker(group,rarity){
 }
 addRarityMarker(infected,infected.userData.rarity);
 extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
+function addInfectedCharacterLook(group,type,index){
+ const colors={Danny:0xe9a3b8,Landy:0xb8d98b,Starri:0x9b86df,Dice:0xe7d9a8,Sweetie:0xf2a0a9,Bob:0x9b7049,Rebekka:0xd9e4ed,Sky:0xb8dce8,Cardy:0xc95768,Randoms:0x9b83d8,Cartony:0x78a6d4,Chestly:0xb78350};
+ const accent=mat(colors[type]||0x9b83d8),leaf=mat(0x426e3d),darkLeaf=mat(0x294b32);
+ const add=(geo,material,x,y,z,rz=0)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.z=rz;mesh.castShadow=true;group.add(mesh);return mesh;};
+ // Each infected keeps the silhouette and signature accessory of its ordinary character.
+ if(type==="Danny"){
+  for(let n=0;n<8;n++){const a=n*Math.PI/4,p=add(new THREE.SphereGeometry(.18,9,7),accent,Math.cos(a)*.35,2.0,Math.sin(a)*.22);p.scale.set(.72,1.35,.65);}
+  add(new THREE.SphereGeometry(.12,8,7),mat(0x6d9a45),0,2.03,.22);
+ }else if(type==="Landy"){
+  for(const x of [-.3,0,.3]){const bell=add(new THREE.SphereGeometry(.16,10,8),accent,x,1.98,.12);bell.scale.set(.8,1.25,.8);add(new THREE.CylinderGeometry(.025,.035,.28,7),leaf,x,1.78,.08);}
+ }else if(type==="Starri"){
+  for(let n=0;n<5;n++){const a=n*Math.PI*2/5,star=add(new THREE.ConeGeometry(.15,.43,4),accent,Math.cos(a)*.28,2.02,.08+Math.sin(a)*.12);star.rotation.z=a;}
+  add(new THREE.SphereGeometry(.11,8,7),accent,0,2.08,.12);
+ }else if(type==="Dice"||type==="Randoms"){
+  const cube=add(new THREE.BoxGeometry(.52,.52,.52),accent,0,2.0,.06,.22);
+  const pip=mat(0x302a37);for(const [x,y] of [[-.13,1.9],[.13,2.1],[0,2.0]])add(new THREE.SphereGeometry(.045,8,6),pip,x,y,.34);
+  if(type==="Randoms"){const mini=add(new THREE.BoxGeometry(.22,.22,.22),mat(0xd9c9ee),.39,1.65,.12,.4);mini.rotation.x=.3;}
+ }else if(type==="Sweetie"){
+  const candy=add(new THREE.SphereGeometry(.19,10,8),accent,0,2.0,.08);candy.scale.set(1.15,.8,.65);
+  for(const side of [-1,1]){const wrap=add(new THREE.ConeGeometry(.11,.24,5),mat(0xf6d8a6),side*.23,2,.08);wrap.rotation.z=side*-.8;}
+ }else if(type==="Bob"){
+  for(const side of [-1,1]){const ear=add(new THREE.ConeGeometry(.16,.42,6),accent,side*.27,1.96,.04);ear.rotation.z=side*-.22;}
+  add(new THREE.SphereGeometry(.12,9,7),mat(0x4c382d),0,1.48,.5);
+ }else if(type==="Rebekka"){
+  const coat=add(new THREE.BoxGeometry(.78,.68,.12),mat(0xdce7e9),0,1.08,.37);coat.rotation.z=.02;
+  add(new THREE.BoxGeometry(.13,.25,.04),mat(0x7192a6),0,1.18,.45);
+  add(new THREE.CylinderGeometry(.07,.1,.25,8),mat(0x82b9a2),.38,1.45,.08);
+ }else if(type==="Sky"){
+  for(const [x,y,z,r] of [[-.3,1.95,.05,.22],[0,2.08,.05,.28],[.3,1.95,.05,.22]]){const cloud=add(new THREE.SphereGeometry(r,10,8),accent,x,y,z);cloud.scale.y=.8;}
+ }else if(type==="Cardy"){
+  for(let n=0;n<3;n++){const card=add(new THREE.BoxGeometry(.25,.42,.045),mat(n===1?0xf8eee0:0xc95768),(n-1)*.22,1.88,.27+Math.abs(n-1)*.025,(n-1)*-.2);add(new THREE.SphereGeometry(.035,7,6),mat(n===1?0xc95768:0xf8eee0),(n-1)*.22,1.92,.31);}
+ }else if(type==="Cartony"){
+  const cap=add(new THREE.SphereGeometry(.27,12,8),accent,0,1.99,.04);cap.scale.y=.5;
+  add(new THREE.BoxGeometry(.5,.055,.23),mat(0x365b80),0,1.91,.22);
+  add(new THREE.BoxGeometry(.3,.22,.035),mat(0xe5d9b8),.37,1.23,.3);
+ }else if(type==="Chestly"){
+  add(new THREE.BoxGeometry(.8,.16,.68),accent,0,1.88,.02);
+  for(const x of [-.3,0,.3])add(new THREE.BoxGeometry(.07,.78,.72),mat(0x63442d),x,1.28,.02);
+  add(new THREE.BoxGeometry(.14,.2,.08),mat(0xd5b56d),0,1.45,.4);
+ }
+ // Thorny vines wind around every infected character, with small leaves and root-like feet.
+ const pts=[new THREE.Vector3(-.43,.42,.08),new THREE.Vector3(-.48,.82,.16),new THREE.Vector3(-.2,1.12,.34),new THREE.Vector3(.25,1.38,.34),new THREE.Vector3(.42,1.72,.12),new THREE.Vector3(.18,1.96,.08)];
+ const curve=new THREE.CatmullRomCurve3(pts),vine=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.045,6,false),darkLeaf);vine.castShadow=true;group.add(vine);
+ for(let n=0;n<4;n++){const t=.18+n*.2,p=curve.getPoint(t),leafMesh=add(new THREE.SphereGeometry(.095,8,6),leaf,p.x+(n%2?.1:-.1),p.y,p.z+.05);leafMesh.scale.set(.65,1.45,.45);leafMesh.rotation.z=n%2?.65:-.65;
+  const thorn=add(new THREE.ConeGeometry(.07,.22,5),darkLeaf,p.x,p.y+.08,p.z+.02);thorn.rotation.z=n%2?-.7:.7;}
+ for(const x of [-.34,.34]){const root=add(new THREE.ConeGeometry(.11,.38,6),leaf,x,.18,.04);root.rotation.z=x<0?-.3:.3;}
+ group.userData.infectedLook=type;
+}
 const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly"];
 const infectedSpeeds={Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
 const infectedTypeOffset=(Math.max(1,PARK_NUMBER)-1)%infectedTypes.length;
 infected.userData.characterType=infectedTypes[infectedTypeOffset];
 infected.userData.speed=infectedSpeeds[infected.userData.characterType];
 extraInfected.forEach((enemy,index)=>{enemy.characterType=infectedTypes[(infectedTypeOffset+index+1)%infectedTypes.length];enemy.speed=infectedSpeeds[enemy.characterType];enemy.group.userData.characterType=enemy.characterType;enemy.group.userData.speed=enemy.speed;});
+addInfectedCharacterLook(infected,infected.userData.characterType,0);
+extraInfected.forEach((enemy,index)=>addInfectedCharacterLook(enemy.group,enemy.characterType,index+1));
 const allInfected=[{group:infected,rarity:infected.userData.rarity,characterType:infected.userData.characterType},...extraInfected];
 populateResearchNotebooks(allInfected);
 updateInfectedSummary(allInfected);
