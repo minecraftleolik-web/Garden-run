@@ -64,7 +64,7 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
 </head>
 <body>
 <div id="loadingScreen"><div id="loadingCard"><div id="loadingFlower">🌼</div><div id="loadingTitle">GARDEN RUN</div><div id="loadingSubtitle">Просыпается сад...</div><div id="loadingTrack"><div id="loadingFill"></div></div><div id="loadingPercent">0%</div><p style="font-size:12px;color:#c9dfc4;margin:16px 0 0">Каждый лабиринт хранит свои секреты</p></div></div>
-<div id="languageControl" style="position:fixed;left:12px;top:12px;z-index:99999;display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:12px;background:#183c2ccc;color:white;font-size:13px;pointer-events:auto"><label for="gameLanguage" style="font-weight:bold">🌐 Language</label><select id="gameLanguage" style="padding:6px 8px;border-radius:8px;border:0;background:#f4f0dc;color:#243b2c;font-weight:bold"><option value="ru">Русский</option><option value="en">English</option></select></div><canvas id="game"></canvas>
+<button id="settingsOpen" aria-label="Настройки" style="position:fixed;right:12px;top:12px;z-index:99999;width:42px;height:42px;padding:0;border-radius:13px;background:#183c2ccc;color:white;font-size:23px;border:1px solid #ffffff66">⚙️</button><div id="settingsModal" style="position:fixed;inset:0;display:none;place-items:center;background:#071b1dcc;z-index:100000;color:white;padding:16px"><div style="width:min(340px,100%);padding:20px;border-radius:18px;background:#244d3b;border:2px solid #b9d88b;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0 0 16px">⚙️ Настройки</h2><button id="settingsClose" style="padding:6px 11px">✕</button></div><label for="gameLanguage" style="display:block;margin:10px 0 6px;font-weight:bold">🌐 Язык / Language</label><select id="gameLanguage" style="width:100%;padding:10px;border-radius:9px;border:0;background:#f4f0dc;color:#243b2c;font-weight:bold"><option value="ru">Русский</option><option value="en">English</option></select><label for="cameraSensitivity" style="display:block;margin:18px 0 6px;font-weight:bold">Чувствительность камеры: <span id="cameraSensitivityValue">1.0×</span></label><input id="cameraSensitivity" type="range" min="0.5" max="2" step="0.1" value="1" style="width:100%;accent-color:#b9d88b"><div style="display:flex;justify-content:space-between;font-size:12px;color:#d4e5d0"><span>Медленно</span><span>Быстро</span></div></div></div><canvas id="game"></canvas>
 <div id="hud"><div id="hearts">♥ ♥ ♥</div><div id="zlatiHpPanel"><div class="partHp">🦵 Ноги: <span id="zlatiLegsText">2/2</span><div class="hpTrack"><div id="zlatiLegsFill" class="hpFill"></div></div></div><div class="partHp">🧍 Туловище и руки: <span id="zlatiTorsoText">2/2</span><div class="hpTrack"><div id="zlatiTorsoFill" class="hpFill"></div></div></div></div><div id="staminaTrack"><div id="staminaFill"></div></div><div id="parkLabel">Парк 1</div><div id="infectedCount">🦠 2 заражённых</div><div id="taskCount">0/4 задания</div><div id="floorTimer"></div><div id="collectCount">📓 0/3 · 🌰 0</div><div id="leafCount">🍃 0 листьев</div><div id="inventory" style="display:flex;gap:6px;margin-top:6px"><button class="invSlot" data-slot="0">＋ Пусто</button><button class="invSlot" data-slot="1">＋ Пусто</button><button class="invSlot" data-slot="2">＋ Пусто</button></div><div id="status">Нажми «Играть»</div></div>
 <div id="help">WASD / стрелки — движение · Shift — бег · мышь / палец — камера</div>
 <div id="joystick"><div id="stick"></div></div><div id="eye">👁️</div><button id="run">БЕГ</button><button id="abilityButton" style="touch-action:none;user-select:none;-webkit-user-select:none;display:none;position:fixed;right:24px;bottom:145px;z-index:7;background:#8bcf9b;color:#173c2c">ВЗЛЕТЕТЬ</button><button id="exitTraining" style="display:none;position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;background:#d7e8d5;color:#294532">ВЫЙТИ ИЗ ТЕСТА</button><button id="testToolsButton" style="display:none;position:fixed;left:12px;top:12px;z-index:12;background:#f2d879;color:#294532">🧪 ИНСТРУМЕНТЫ</button><div id="testTools" style="display:none;position:fixed;inset:0;z-index:18;background:#071b1dcc;place-items:center;color:white;padding:14px;overflow:auto"><div style="width:min(440px,100%);max-height:92vh;overflow:auto;background:#244d3b;border:2px solid #b9d88b;border-radius:18px;padding:16px"><h2>🧪 Полигон тестирования</h2><p>Создавай объекты и проверяй их на тестовой площадке.</p><label>Заражённый персонаж</label><select id="testInfectedChoice" style="width:100%;margin:6px 0 10px;padding:10px"><option value="Danny">Заражённый Дэнни</option><option value="Landy">Заражённая Лэнди</option><option value="Starri">Заражённая Старри</option><option value="Dice">Заражённый Дайс</option><option value="Sweetie">Заражённая Свитти</option><option value="Bob">Заражённый Боб</option><option value="Rebekka">Заражённая Ребекка</option><option value="Sky">Заражённый Скай</option><option value="Cardy">Заражённая Карди</option><option value="Randoms">Заражённый Рэндомс</option><option value="Cartony">Заражённая Кэртони</option><option value="Chestly">Заражённый Чейстли</option></select><button id="spawnTestInfected" style="width:100%">🦠 Создать заражённого</button><label style="display:block;margin-top:12px">Предмет</label><select id="testItemChoice" style="width:100%;margin:6px 0 10px;padding:10px"><option value="water">Бутылочка воды</option><option value="fertilizer">Удобрение</option><option value="sunjar">Лучики солнца</option></select><button id="spawnTestItem" style="width:100%">🎁 Создать предмет</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="testRestoreVitals">❤️ Восстановить HP и выносливость</button><button id="testResetCooldown">⏱ Сбросить откат способности</button></div><button id="clearTestSpawns" style="width:100%;margin-top:8px">🧹 Убрать созданное</button><button id="closeTestTools" style="width:100%;margin-top:8px">Готово</button></div></div><button id="interact">ВЗАИМОДЕЙСТВОВАТЬ</button>
@@ -121,7 +121,7 @@ const GARDEN_TRANSLATIONS={
 "Листочек найден! +5 листьев":"Leaf found! +5 leaves","Инвентарь заполнен — освободи слот.":"Inventory full — free up a slot.","Подобран предмет:":"Item collected:","Вода! Восстановлено 20% максимальной выносливости.":"Water! Restored 20% of maximum Stamina.","Удобрение! Скорость повышена на 4 секунды.":"Fertilizer! Speed increased for 4 seconds.","Здоровье уже полное.":"Health is already full.","Лучики солнца восстановили 1 HP!":"Sunbeams restored 1 HP!","Блокнот найден!":"Notebook found!","+3 шишки":" +3 cones","+1 особый блокнот":"+1 special notebook","задания":"tasks","Заражённые":"Infected","Панель":"Panel","Осталось зарослей:":"Overgrowth remaining:",
 "Починить щиток":"Repair the panel","Найди ключ от автобуса":"Find the bus key","Беги к автобусу":"Run to the bus","Задание завершено!":"Task complete!","Щиток починен!":"Panel repaired!","Ключ найден!":"Key found!","Автобус отправляется!":"The bus is leaving!","ПАНИКА! БЕГИ К АВТОБУСУ":"PANIC! RUN TO THE BUS","сек.":"sec.",
 "Колючая защита":"Thorny Defense","Водяной взрыв":"Water Burst","Восстановление":"Restoration","Скорость":"Speed","Стамина":"Stamina","Работа":"Work","Навык":"Skill",
-"🌐 Language":"🌐 Язык"
+"🌐 Language":"🌐 Язык","Настройки":"Settings","Чувствительность камеры:":"Camera sensitivity:","Медленно":"Slow","Быстро":"Fast","Выйти в меню":"Return to menu"
 
 };
 const gardenOriginalText=new WeakMap(),gardenOriginalAttrs=new WeakMap();
@@ -137,6 +137,7 @@ function gardenApplyLanguage(lang){
  const select=document.querySelector("#gameLanguage");if(select&&select.value!==lang)select.value=lang;
  gardenProcessNode(document.body,lang);
 }
+const settingsModal=document.querySelector("#settingsModal");document.querySelector("#settingsOpen").addEventListener("click",()=>settingsModal.style.display="grid");document.querySelector("#settingsClose").addEventListener("click",()=>settingsModal.style.display="none");settingsModal.addEventListener("click",e=>{if(e.target===settingsModal)settingsModal.style.display="none";});const cameraSensitivityInput=document.querySelector("#cameraSensitivity"),cameraSensitivityValue=document.querySelector("#cameraSensitivityValue");cameraSensitivityInput.value=String(cameraSensitivity);cameraSensitivityValue.textContent=cameraSensitivity.toFixed(1)+"×";cameraSensitivityInput.addEventListener("input",e=>{cameraSensitivity=Number(e.target.value);cameraSensitivityValue.textContent=cameraSensitivity.toFixed(1)+"×";localStorage.setItem("gardenRunCameraSensitivity",String(cameraSensitivity));});
 const gardenSavedLanguage=localStorage.getItem("gardenRunLanguage")||"ru";
 document.querySelector("#gameLanguage").value=gardenSavedLanguage;
 document.querySelector("#gameLanguage").addEventListener("change",e=>gardenApplyLanguage(e.target.value));
@@ -1136,7 +1137,7 @@ function finishRun(title,message){
  const endCard=document.querySelector("#endCard");endCard.classList.add("death");
  document.querySelector("#endTitle").textContent="Ты погиб!";
  document.querySelector("#endText").textContent=message+"\n\n🌰 Заработано шишек за забег: "+runCones+"\n🌳 Последний этаж: "+PARK_NUMBER;
- document.querySelector("#restart").textContent="Попробовать снова";
+ document.querySelector("#restart").textContent="Выйти в меню";
  endModal.style.display="grid";
 }
 let floorBreakTimer=null,floorBreakSelected=-1;
@@ -1173,7 +1174,7 @@ function restartRunImmediate(){
  beginGarageRelease();
 }
 async function restartRun(){if(loadingActive)return;restartRunImmediate();}
-document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else restartRun();});
+document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else location.reload();});
 let chasePath=[],pathTimer=0,pathIndex=0;
 const INFECTED_SPEED=2.7;
 function findPath(sx,sz,tx,tz){
@@ -1236,14 +1237,14 @@ function randomGardenPatrolPoint(){
  }
  return new THREE.Vector3((Math.random()<.5?-1:1)*12,0,(Math.random()<.5?-1:1)*11);
 }
-let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;
+let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;let cameraSensitivity=Number(localStorage.getItem("gardenRunCameraSensitivity")||1);if(!Number.isFinite(cameraSensitivity))cameraSensitivity=1;cameraSensitivity=THREE.MathUtils.clamp(cameraSensitivity,.5,2);
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)openTask(nearbyTask);if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>drag=false);
 canvas.addEventListener('pointercancel',()=>drag=false);
-canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.05,.75);});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006*cameraSensitivity;pitch=THREE.MathUtils.clamp(pitch+dy*.004*cameraSensitivity,-.05,.75);});
 const joystick=document.querySelector("#joystick"),stick=document.querySelector("#stick");
 const joy={x:0,y:0,pointer:null};let touchRun=false;const runButton=document.querySelector("#run");
 runButton.addEventListener("pointerdown",e=>{e.preventDefault();touchRun=true;runButton.setPointerCapture(e.pointerId)});runButton.addEventListener("pointerup",()=>touchRun=false);runButton.addEventListener("pointercancel",()=>touchRun=false);runButton.addEventListener("lostpointercapture",()=>touchRun=false);
