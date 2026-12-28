@@ -841,9 +841,9 @@ bus.position.set(14,0,14);
 const busObstacle={minX:11.72,maxX:16.28,minZ:10.72,maxZ:17.28};obstacles.push(busObstacle);
 let busDoorOpen=true,busDoorTimer=10,busDoorSlideTarget=0;
 function setBusDoor(open){busDoorOpen=open;busDoorSlideTarget=open?1.02:0;busDoorStep.visible=open;}
-function busDoorway(x,z){return x>15.15&&x<16.55&&z>14.35&&z<15.55;}
-function busInterior(x,z){return x>12.25&&x<15.72&&z>11.15&&z<16.85;}
-function busOccupied(x,z){return x>12.25&&x<16.55&&z>11.15&&z<16.85;}
+function busDoorway(x,z){return x>14.75&&x<17.15&&z>13.45&&z<16.45;}
+function busInterior(x,z){return x>11.45&&x<16.75&&z>10.45&&z<17.55;}
+function busOccupied(x,z){return x>12.25&&x<16.75&&z>11.15&&z<16.85;}
 function busBlocks(x,z){const inside=x>busObstacle.minX&&x<busObstacle.maxX&&z>busObstacle.minZ&&z<busObstacle.maxZ;if(!inside)return false;if(busDoorOpen&&(busInterior(x,z)||busDoorway(x,z)))return false;return true;}
 setBusDoor(true);
 function startBusDoorCountdown(){busDoorTimer=10;setBusDoor(true);}
