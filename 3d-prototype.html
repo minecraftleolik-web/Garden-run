@@ -1000,6 +1000,7 @@ function applyCharacterAppearance(){
  if(character.id==="Sweetie"){const wrapper=new THREE.Mesh(new THREE.TorusGeometry(.4,.055,7,16),mat(0xffe6a5));wrapper.position.y=1.02;wrapper.rotation.x=Math.PI/2;characterAccessory.add(wrapper);}
  if(character.id==="Philly"){const sprout=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,7),mat(0x3e9447));sprout.position.set(0,2.06,.08);characterAccessory.add(sprout);}
  if(character.id==="Zlati"){const tulip=new THREE.Mesh(new THREE.TorusGeometry(.18,.07,6,12),mat(0x9d69d1));tulip.position.set(0,2.12,.08);characterAccessory.add(tulip);}
+ body.userData.animBaseY=body.position.y;face.userData.animBaseY=face.position.y;player.userData.animLastX=player.position.x;player.userData.animLastZ=player.position.z;
 }
 function animatePlayerRig(dt,running=false){
  const lastX=player.userData.animLastX,lastZ=player.userData.animLastZ;
@@ -1034,7 +1035,7 @@ function animatePlayerRig(dt,running=false){
  }
  for(const foot of playerFeet){
   const offset=foot.position.x<0?Math.PI:0,footPhase=phase+offset;
-  foot.rotation.x=THREE.MathUtils.damp(foot.rotation.x,moving?Math.sin(footPhase)*.22:Math.sin(clock.elapsedTime*1.2+offset)*.012,10,dt);
+  foot.rotation.x=THREE.MathUtils.damp(foot.rotation.x,moving?-Math.sin(footPhase)*.22:Math.sin(clock.elapsedTime*1.2+offset)*.012,10,dt);
   foot.rotation.z=THREE.MathUtils.damp(foot.rotation.z,moving?Math.cos(footPhase)*.045:0,10,dt);
   foot.position.y=.18+(moving?Math.max(0,Math.sin(footPhase))*(running?.075:.045):0);
  }
