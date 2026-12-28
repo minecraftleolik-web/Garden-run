@@ -222,6 +222,8 @@ if(new URLSearchParams(location.search).get("special")==="lotus"){
   [-21,24,4.5,.9],[-1,25,4.5,.9],[18,24,4.5,.9]
  ];
  lotusMaze.forEach(a=>block(...a,2.25,hedgeTop));
+ // The second half gets its own matching maze instead of sparse, disconnected wall fragments.
+ lotusMaze.forEach(([x,z,w,d])=>block(x,-z,w,d,2.25,hedgeTop));
 }else{
  mazeLayouts[MAP_VARIANT].forEach(a=>block(...a));
 }
@@ -546,7 +548,7 @@ function collectNotebook(item){
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
 const panelWood=mat(0x765034),panelDark=mat(0x253c32),rootMat=mat(0x8c633e),vineMat=mat(0x3c9b50);
-const taskKinds=["vines","timing","tap","fuses","wires"];
+const taskKinds=SPECIAL_LOTUS_EVENT?["vines","timing","tap","wires"]:["vines","timing","tap","fuses","wires"];
 function makeTaskPanel(x,z){
  const type=taskKinds[taskPanels.length%taskKinds.length];
  const group=new THREE.Group();
@@ -595,6 +597,7 @@ for(let i=0;i<7;i++)makeFusePickup();
 const runParams=new URLSearchParams(location.search);
 const PARK_NUMBER=runParams.get("continue")==="1"?Math.max(1,Math.floor(Number(runParams.get("park"))||1)):1;
 const SPECIAL_LOTUS_EVENT=runParams.get("special")==="lotus";
+if(SPECIAL_LOTUS_EVENT){fusePickups.forEach(p=>scene.remove(p.group));fusePickups.length=0;fusesCollected=0;}
 if(runParams.get("continue")!=="1"){localStorage.setItem("gardenRunRunCones","0");localStorage.removeItem("gardenRunFloorBonuses");}
 let runCones=Math.max(0,Number(localStorage.getItem("gardenRunRunCones")||0));
 function infectedForPark(park){if(park>=16)return 4;if(park>=8)return 3;return 2;}
@@ -627,7 +630,7 @@ function tasksForPark(park){
 // Deterministic shuffled task positions: each park gets a varied layout that stays
 // identical after refresh, while avoiding the bus, garage, spawn and blocked tiles.
 function makeTaskSpots(count){
- if(SPECIAL_LOTUS_EVENT){const first=[],second=[];const addSpecialSpot=(target,x,z)=>{const px=x*1.03,pz=z*1.03;if(Math.hypot(px-14,pz-14)<7||Math.hypot(px,pz+20)<7||Math.hypot(px,pz-14)<5.5)return;target.push([x,z]);};for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(first,x,z);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(second,x,z);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
+ if(SPECIAL_LOTUS_EVENT){const first=[],second=[];const addSpecialSpot=(target,x,z)=>{const px=x*1.03,pz=z*1.03;if(Math.hypot(px-14,pz-14)<7||Math.hypot(px,pz+20)<7||Math.hypot(px,pz-14)<5.5)return;if(obstacles.some(o=>px>o.minX-1.1&&px<o.maxX+1.1&&pz>o.minZ-1.1&&pz<o.maxZ+1.1))return;target.push([x,z]);};for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(first,x,z);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(second,x,z);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
  const candidates=[];
  for(let baseX=-15;baseX<=15;baseX+=3)for(let baseZ=-15;baseZ<=15;baseZ+=3){
   const [x,z]=mapCoords(baseX,baseZ);
@@ -1460,7 +1463,8 @@ function hasLineOfSight(group=infected){
 const collides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 function safeGardenPoint(px,pz){if(!collides(px,pz))return new THREE.Vector3(px,0,pz);for(let r=1;r<45;r++)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(Math.abs(x)<36.5&&Math.abs(z)<36.5&&!collides(x,z))return new THREE.Vector3(x,0,z);}return new THREE.Vector3(0,0,0);}
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
-const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||twistedGateBounds.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||twistedHedgeBounds.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
+const insideRotatedBounds=(x,z,o)=>{const dx=x-(o.centerX??(o.minX+o.maxX)/2),dz=z-(o.centerZ??(o.minZ+o.maxZ)/2),a=o.angle||0,rx=dx*Math.cos(a)-dz*Math.sin(a),rz=dx*Math.sin(a)+dz*Math.cos(a);return Math.abs(rx)<(o.halfW??(o.maxX-o.minX)/2)+.12&&Math.abs(rz)<(o.halfD??(o.maxZ-o.minZ)/2)+.12;};
+const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||twistedGateBounds.some(o=>x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||twistedHedgeBounds.some(o=>insideRotatedBounds(x,z,{...o,centerX:(o.minX+o.maxX)/2,centerZ:(o.minZ+o.maxZ)/2,halfW:2.1,halfD:.48}))||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
 function findChikiLandingPoint(px,pz){if(!playerCollides(px,pz)&&Math.abs(px)<37.1&&Math.abs(pz)<37.1)return new THREE.Vector3(px,0,pz);for(let radius=.35;radius<=7;radius+=.35){const steps=Math.max(16,Math.ceil(radius*12));for(let i=0;i<steps;i++){const angle=i/steps*Math.PI*2,x=px+Math.cos(angle)*radius,z=pz+Math.sin(angle)*radius;if(Math.abs(x)<37.1&&Math.abs(z)<37.1&&!playerCollides(x,z))return new THREE.Vector3(x,0,z);}}return null;}
 const garageSolidAt=(x,z)=>garageCollisionWalls.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
