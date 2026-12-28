@@ -1009,7 +1009,7 @@ function finishRun(title,message){
  document.querySelector("#panicVignette").style.display="none";document.querySelector("#panicBanner").style.display="none";
  gameOver=true;started=false;nextParkAvailable=title==="Этаж пройден!";
  if(title==="Поймано!"||title==="Время вышло!"){
-  const url=new URL(location.href);url.searchParams.set("park","1");url.searchParams.delete("continue");url.searchParams.delete("hp");url.searchParams.set("map",String(1+Math.floor(Math.random()*3)));location.href=url.toString();return;
+  const url=new URL(location.href);url.searchParams.set("park","1");url.searchParams.delete("continue");url.searchParams.delete("hp");url.searchParams.set("map",String(1+Math.floor(Math.random()*10)));location.href=url.toString();return;
  }
  if(nextParkAvailable){startFloorBreak();return;}
  document.querySelector("#endTitle").textContent=title;
