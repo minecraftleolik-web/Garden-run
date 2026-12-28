@@ -7,7 +7,7 @@
 <style>
   *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd7a2;font-family:Arial,sans-serif;touch-action:none}
   #game{display:block;width:100%;height:100%;touch-action:none}
-  #trinketLoadout{position:fixed;left:12px;top:62px;z-index:9;display:flex;gap:7px;pointer-events:none}.trinketHudSlot{width:48px;height:48px;display:grid;place-items:center;border:2px solid #d5e8b8;border-radius:12px;background:#183c2cdd;color:#fff;font-size:27px;text-shadow:0 2px 3px #183c2c;box-shadow:0 2px 8px #10291d66}.trinketHudSlot.empty{opacity:.55;font-size:20px}
+  #trinketLoadout{position:fixed;left:66px;top:12px;z-index:9;display:flex;gap:7px;pointer-events:none}.trinketHudSlot{width:48px;height:48px;display:grid;place-items:center;border:2px solid #d5e8b8;border-radius:12px;background:#183c2cdd;color:#fff;font-size:27px;text-shadow:0 2px 3px #183c2c;box-shadow:0 2px 8px #10291d66}.trinketHudSlot.empty{opacity:.55;font-size:20px}
   #hud{position:fixed;right:14px;top:12px;width:210px;padding:10px 12px;border:2px solid #ffffffaa;border-radius:16px;background:#183c2c99;color:#fff;text-shadow:0 2px 4px #31583a;font-weight:bold;font-size:16px;pointer-events:none;text-align:center}#hearts{font-size:25px;letter-spacing:5px}#zlatiHpPanel{display:none;margin:5px 0;padding:6px;border-radius:10px;background:#10291d99;font-size:12px;letter-spacing:0;text-align:left}#zlatiHpPanel .partHp{margin:3px 0}#zlatiHpPanel .hpTrack{height:9px;border:1px solid #fff;border-radius:8px;overflow:hidden;background:#583b52}#zlatiHpPanel .hpFill{height:100%;background:#c59ae9;width:100%;transition:width .12s}#staminaTrack{height:13px;border:2px solid #fff;border-radius:9px;overflow:hidden;margin:5px 0 7px;background:#263d30}#staminaFill{height:100%;width:100%;background:#e8d75c;transition:width .08s}#taskCount{font-size:15px}
   #help{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;border-radius:14px;background:#183c2dcc;color:white;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
   #loadingScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#8bcf91 0,#356b4b 52%,#173b2c 100%);color:#fff;text-align:center;padding:24px;opacity:1;transition:opacity .45s ease}#loadingScreen.fade{opacity:0;pointer-events:none}#loadingCard{width:min(440px,100%);padding:30px 24px;border:2px solid #e8f3c4;border-radius:28px;background:#183c2cdd;box-shadow:0 18px 60px #10291d99}#loadingFlower{font-size:58px;display:inline-block;animation:loadingBloom 1.4s ease-in-out infinite}#loadingTitle{font-size:clamp(28px,7vw,42px);font-weight:900;letter-spacing:1px;margin:8px 0}#loadingSubtitle{color:#d9edc9;min-height:24px;font-size:14px}#loadingTrack{height:15px;margin:22px 0 10px;border:2px solid #dceab7;border-radius:20px;overflow:hidden;background:#294a36}#loadingFill{height:100%;width:0;background:linear-gradient(90deg,#f3d66c,#a8d87a,#e6e9a1);border-radius:20px;transition:width .12s linear}#loadingPercent{font-weight:bold;font-variant-numeric:tabular-nums;color:#f5e49a}@keyframes loadingBloom{0%,100%{transform:rotate(-12deg) scale(.92)}50%{transform:rotate(12deg) scale(1.12)}}#lobbyMenu{display:none}
@@ -863,9 +863,9 @@ function reachBus(){if(!keyCollected||!busInterior(player.position.x,player.posi
 const player=new THREE.Group();scene.add(player);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.65,5,10),mat(0x62bd62));body.position.y=1.05;body.castShadow=true;player.add(body);
 const face=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0x82d879));face.position.set(0,1.55,.18);player.add(face);
+const PLAYER_MODEL_LIFT=.16;
 const eyeMat=new THREE.MeshStandardMaterial({color:0x18251b}),playerEyes=[];
 for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyeMat);e.position.set(x,1.6+PLAYER_MODEL_LIFT,.51);e.userData.animBaseY=e.position.y;player.add(e);playerEyes.push(e);}
-const PLAYER_MODEL_LIFT=.16;
 const feet=mat(0x356d45),playerFeet=[];
 const limbMat=mat(0x356d45),armMat=mat(0x62bd62),limbRig={arms:[],legs:[]};
 for(const side of [-1,1]){
@@ -976,8 +976,16 @@ function applyCharacterAppearance(){
  }else if(character.id==="Cartony"){
   const brim=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.07,16),mat(0x456b9c));brim.position.set(0,1.91,.08);characterAccessory.add(brim);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,12,9),mat(0x719ed0));cap.scale.set(1,.55,1);cap.position.set(0,2.02,.08);characterAccessory.add(cap);
-  const mapHolder=new THREE.Group();mapHolder.position.set(0,-.48,.19);mapHolder.rotation.z=-.12;const map=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.045),mat(0xe9dfbd));mapHolder.add(map);
-  for(let i=0;i<3;i++){const route=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,.02),mat(0x5b9b69));route.position.set((i-1)*.1,.02,.034);route.rotation.z=.4;mapHolder.add(route);}
+  // Compact folded field map, firmly attached to Cartony's right hand.
+  const mapHolder=new THREE.Group();mapHolder.scale.setScalar(.68);mapHolder.position.set(.03,-.43,.2);mapHolder.rotation.set(-.12,0,-.16);
+  const paper=mat(0xf1e4bd),edge=mat(0x92754e),path=mat(0x5d9c67),water=mat(0x78b8cf),pin=mat(0xd85b58);
+  const border=new THREE.Mesh(new THREE.BoxGeometry(.37,.45,.018),edge);mapHolder.add(border);
+  const sheet=new THREE.Mesh(new THREE.BoxGeometry(.34,.42,.025),paper);sheet.position.z=.012;mapHolder.add(sheet);
+  const fold=new THREE.Mesh(new THREE.BoxGeometry(.012,.4,.009),mat(0xc8b78f));fold.position.z=.03;mapHolder.add(fold);
+  const routeA=new THREE.Mesh(new THREE.BoxGeometry(.025,.25,.012),path);routeA.position.set(-.055,.015,.035);routeA.rotation.z=-.38;mapHolder.add(routeA);
+  const routeB=new THREE.Mesh(new THREE.BoxGeometry(.025,.19,.012),path);routeB.position.set(.055,-.075,.035);routeB.rotation.z=.55;mapHolder.add(routeB);
+  const pond=new THREE.Mesh(new THREE.CircleGeometry(.045,12),water);pond.position.set(.095,.12,.035);mapHolder.add(pond);
+  const marker=new THREE.Mesh(new THREE.ConeGeometry(.035,.09,5),pin);marker.position.set(-.09,-.13,.05);mapHolder.add(marker);
   const mapArm=limbRig.arms.find(limb=>limb.side===1);if(mapArm){mapArm.pivot.add(mapHolder);characterAccessory.userData.externalParts.push(mapHolder);}else characterAccessory.add(mapHolder);
  }else if(character.id==="Chestly"){
   const lid=new THREE.Mesh(new THREE.BoxGeometry(.88,.16,.72),mat(0x744a2e));lid.position.set(0,1.88,.03);characterAccessory.add(lid);
