@@ -178,7 +178,7 @@ function gardenTree(x,z,scale=1){
  crown.position.y=2.55*scale;crown.scale.set(1,1.12,.95);crown.castShadow=true;tree.add(crown);
  const crown2=new THREE.Mesh(new THREE.SphereGeometry(.72*scale,10,8),treeLeafMats[(Math.floor(Math.random()*treeLeafMats.length)+1)%treeLeafMats.length]);
  crown2.position.set(.58*scale,2.35*scale,.18*scale);crown2.castShadow=true;tree.add(crown2);
- tree.position.set(x,0,z);scene.add(tree);
+ tree.position.set(x,0,z);scene.add(tree);const trunkRadius=.48*scale;obstacles.push({minX:x-trunkRadius,maxX:x+trunkRadius,minZ:z-trunkRadius,maxZ:z+trunkRadius});
 }
 [[-29,-28,1.2],[-19,-29,.9],[-6,-29,1.1],[9,-29,1.2],[23,-28,1.0],[29,-15,1.2],[29,4,.95],[28,25,1.2],[13,29,1.0],[-5,29,1.2],[-22,28,1.0],[-29,10,1.1],[-29,-9,.9]].forEach(p=>gardenTree(...p));
 // Small stepping-stone details near the garden edges.
@@ -1380,7 +1380,7 @@ async function enterPark(isTraining=false){if(loadingActive)return;if(!isTrainin
 function startRainEvent(){
  if(!rainSystem){const count=190,positions=new Float32Array(count*6);for(let i=0;i<count;i++){const k=i*6;positions[k]=(Math.random()-.5)*34;positions[k+1]=Math.random()*15;positions[k+2]=(Math.random()-.5)*34;positions[k+3]=positions[k];positions[k+4]=positions[k+1]-.65;positions[k+5]=positions[k+2];}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const rain=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9d8f0,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);rainSystem={rain,positions,count};}
  rainSystem.rain.visible=true;puddles.forEach(p=>scene.remove(p.group));puddles=[];
- for(let i=0;i<6;i++){const [x,z]=pickupPoint(),g=new THREE.Group(),radius=.72+Math.random()*.42,water=new THREE.Mesh(new THREE.CircleGeometry(radius,20),new THREE.MeshStandardMaterial({color:0x4b8da9,transparent:true,opacity:.62,roughness:.18}));water.rotation.x=-Math.PI/2;water.position.y=.025;g.add(water);const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,6,22),mat(0x83b9c9));rim.rotation.x=Math.PI/2;rim.position.y=.035;g.add(rim);g.position.set(x,0,z);scene.add(g);puddles.push({group:g,x,z,radius});}
+ for(let i=0;i<12;i++){const [x,z]=pickupPoint(),g=new THREE.Group(),radius=1.15+Math.random()*.55,water=new THREE.Mesh(new THREE.CircleGeometry(radius,28),new THREE.MeshStandardMaterial({color:0x4b8da9,transparent:true,opacity:.66,roughness:.16}));water.rotation.x=-Math.PI/2;water.position.y=.025;g.add(water);const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.04,8,28),mat(0x83b9c9));rim.rotation.x=Math.PI/2;rim.position.y=.035;g.add(rim);const shine=new THREE.Mesh(new THREE.CircleGeometry(radius*.58,20),new THREE.MeshBasicMaterial({color:0xa9dce8,transparent:true,opacity:.13}));shine.rotation.x=-Math.PI/2;shine.position.y=.03;g.add(shine);g.position.set(x,0,z);scene.add(g);puddles.push({group:g,x,z,radius});}
 }
 function stopRainEvent(){if(rainSystem)rainSystem.rain.visible=false;puddles.forEach(p=>scene.remove(p.group));puddles=[];puddleSlowTimer=0;}
 function updateRainEvent(dt){
@@ -1573,7 +1573,7 @@ function animate(){
   updateLobbyInteraction();
  }
  if(started){
-  updateRainEvent(dt);puddleSlowTimer=Math.max(0,puddleSlowTimer-dt);if(EVENT_VARIANT==="rain"&&!trainingMode&&puddles.some(p=>Math.hypot(player.position.x-p.x,player.position.z-p.z)<p.radius))puddleSlowTimer=.25;starriNightLight.visible=EVENT_VARIANT==="night"&&selectedCharacter==="Starri";if(starriNightLight.visible)starriNightLight.intensity=3.2+Math.sin(clock.elapsedTime*3)*.35;updateChestlyParts(dt);
+  updateRainEvent(dt);puddleSlowTimer=Math.max(0,puddleSlowTimer-dt);if(EVENT_VARIANT==="rain"&&!trainingMode&&puddles.some(p=>Math.hypot(player.position.x-p.x,player.position.z-p.z)<p.radius))puddleSlowTimer=5;starriNightLight.visible=EVENT_VARIANT==="night"&&selectedCharacter==="Starri";if(starriNightLight.visible)starriNightLight.intensity=3.2+Math.sin(clock.elapsedTime*3)*.35;updateChestlyParts(dt);
   updateRandomsInfected(dt);
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
   updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
