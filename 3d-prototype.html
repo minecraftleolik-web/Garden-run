@@ -215,28 +215,13 @@ function getCharacterStat(stat){
  if(selectedCharacter==="Philly"&&phillyForm==="tailed")value=({Speed:4,Stamina:3,Work:3,Skill:4,Fear:2,Bravery:4})[stat];
  if(selectedCharacter==="Zlati"&&zlatiSplit)value=(zlatiActivePart==="legs"?{Speed:5,Stamina:5,Work:1,Skill:1,Fear:1,Bravery:5}:{Speed:1,Stamina:1,Work:5,Skill:5,Fear:5,Bravery:1})[stat];
  if(selectedCharacter==="Rebekka"&&rebekkaBoostTimer>0&&stat!=="Speed")value=1;
+ if(selectedCharacter==="Landy"&&landySongMode===1&&abilityTimer>0&&stat==="Speed")value=5;
  if(selectedCharacter==="Landy"&&landySongMode===2&&landyWorkTimer>0&&stat==="Work")value=5;
  if(selectedCharacter==="Cardy"&&cardBuffTimer>0&&cardBuffStat===stat)value+=cardBuffDelta;
  if(randomsDebuffTimer>0&&randomsDebuffStat===stat)value-=randomsDebuffDelta;
  return Math.max(0,Math.min(5,value));
 }
-function getCharacterSpeedStars(){
- if(selectedCharacter==="Rebekka"&&rebekkaBoostTimer>0)return 5;
- if(selectedCharacter==="Landy"&&landySongMode===1&&abilityTimer>0)return 5;
- if(selectedCharacter==="Danny")return 3;
- if(selectedCharacter==="Rebekka")return 2;
- if(selectedCharacter==="Bob"||selectedCharacter==="Chiki"||selectedCharacter==="Sweetie")return 4;
- if(selectedCharacter==="Starri")return 2;
- if(selectedCharacter==="Landy")return 3;
- if(selectedCharacter==="Daisy")return 1;
- if(selectedCharacter==="Sky")return 5;
- if(selectedCharacter==="Philly")return phillyForm==="tailed"?4:phillyForm==="nightmare"?1:3;
- if(selectedCharacter==="Zlati"&&zlatiSplit)return zlatiActivePart==="legs"?5:1;
- if(selectedCharacter==="Cardy"||selectedCharacter==="Cartony")return 4;
- if(selectedCharacter==="Randoms")return randomStats.Speed;
- if(selectedCharacter==="Chestly")return chestlySplit?3:2;
- return 3;
-}
+function getCharacterSpeedStars(){return getCharacterStat("Speed");}
 function getCharacterWalkSpeed(){const s=getCharacterStat("Speed"),lo=Math.max(1,Math.min(5,Math.floor(s))),hi=Math.max(1,Math.min(5,Math.ceil(s))),a=WALK_SPEED_BY_STARS[lo],b=WALK_SPEED_BY_STARS[hi];return a+(b-a)*(s-Math.floor(s));}
 const characterDetails={
  Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★ · Страх 3★ · Храбрость 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
@@ -1369,6 +1354,8 @@ function updateCartonyMap(){
  cartonyMapEl.querySelector("#cartonyMapCanvas").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),x=-38+(e.clientX-r.left)/r.width*76,z=-38+(e.clientY-r.top)/r.height*76;if(cartonyMarkerMode==="infected"){const targets=[infected,...extraInfected.map(v=>v.group)],target=targets.sort((a,b)=>a.position.distanceTo(player.position)-b.position.distanceTo(player.position))[0];cartonyMarkers.push({kind:"infected",target,x,z,until:clock.elapsedTime+5});}else cartonyMarkers.push({kind:cartonyMarkerMode,x,z});});
  }
  cartonyMapEl.style.display=started&&selectedCharacter==="Cartony"?"block":"none";if(!started||selectedCharacter!=="Cartony")return;cartonyMapEl.querySelector("b").textContent=cartonyScanTimer>0?"🗺️ РАЗВЕДКА · "+Math.ceil(cartonyScanTimer)+"с":"🗺️ КАРТА ЭТАЖА";const c=cartonyMapEl.querySelector("#cartonyMapCanvas");c.innerHTML="";
+ const wallLayer=document.createElement("div");wallLayer.style.cssText="position:absolute;inset:0;pointer-events:none";c.append(wallLayer);
+ for(const o of obstacles){const wall=document.createElement("i");wall.style.cssText="position:absolute;background:#71806a;border:1px solid #4d6048;left:"+((o.minX+38)/76*100)+"%;top:"+((o.minZ+38)/76*100)+"%;width:"+((o.maxX-o.minX)/76*100)+"%;height:"+((o.maxZ-o.minZ)/76*100)+"%;opacity:.8";wallLayer.append(wall);}
  const dot=(x,z,color)=>{const d=document.createElement("i");d.style.cssText="position:absolute;width:9px;height:9px;border-radius:50%;background:"+color+";left:"+((x+38)/76*100)+"%;top:"+((z+38)/76*100)+"%;transform:translate(-50%,-50%);border:1px solid #263;pointer-events:none";c.append(d);};
  dot(player.position.x,player.position.z,"#ffffff");for(const p of itemPickups)if(!p.taken)dot(p.x,p.z,"#43a84d");for(const p of leafPickups)if(!p.taken)dot(p.x,p.z,"#43a84d");for(const p of notebooks)if(!p.taken)dot(p.x,p.z,"#43a84d");dot(15.7,14.95,"#e4b52c");if(cartonyScanTimer>0){for(const task of taskPanels)if(!task.done)dot(task.x,task.z,"#2878ff");for(const enemy of [infected,...extraInfected.map(v=>v.group)])dot(enemy.position.x,enemy.position.z,"#e53935");}
  cartonyMarkers=cartonyMarkers.filter(m=>m.kind!=="infected"||m.until>clock.elapsedTime);for(const m of cartonyMarkers){if(m.kind==="infected"&&m.target){m.x=m.target.position.x;m.z=m.target.position.z;}dot(m.x,m.z,m.kind==="shield"?"#2365dc":m.kind==="free"?"#e4b52c":"#e34a4a");}
@@ -1385,6 +1372,19 @@ function updateInfectedCardDrops(dt){for(const c of infectedCardDrops){c.life-=d
 function applyRandomsDebuff(){const keys=["Speed","Stamina","Work","Skill","Fear","Bravery"];randomsDebuffStat=keys[Math.floor(Math.random()*keys.length)];randomsDebuffDelta=[.5,1,1.5,2][Math.floor(Math.random()*4)];randomsDebuffTimer=7;document.querySelector("#status").textContent="Заражённый Рэндомс ослабил "+randomsDebuffStat+" на "+randomsDebuffDelta+"★ на 7 секунд!";}
 function cardyEscapeReward(group=infected){if(selectedCharacter!=="Cardy")return;if(group===infected)infectedStun=Math.max(infectedStun,1.5);else{const e=extraInfected.find(v=>v.group===group);if(e)e.stun=Math.max(e.stun,1.5);}stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);document.querySelector("#status").textContent="Карди скрылась: заражённый оглушён, +10% выносливости!";}
 function updateChestlyInfectedHelpers(dt){for(const e of [{group:infected,type:infected.userData.characterType,aggro:infectedAggro||garageRush,holder:infected},...extraInfected.map(v=>({group:v.group,type:v.characterType,aggro:v.aggro||v.garageRush,holder:v}))]){if(e.type!=="Chestly")continue;const h=e.holder;if(!h.chestlyHelpers){const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.scale.setScalar(.85);plumber.scale.setScalar(.85);car.position.copy(e.group.position).add(new THREE.Vector3(1,0,0));plumber.position.copy(e.group.position).add(new THREE.Vector3(-1,0,0));scene.add(car,plumber);h.chestlyHelpers=[car,plumber];h.chestlySupport=Math.random()<.5?"car":"plumber";}const car=h.chestlyHelpers[0],plumber=h.chestlyHelpers[1],target=e.aggro?player.position:e.group.position;const move=(g,t,speed)=>{g.userData.pathTimer=(g.userData.pathTimer||0)-dt;if(g.userData.pathTimer<=0){g.userData.path=findPath(g.position.x,g.position.z,t.x,t.z);g.userData.pathIndex=0;g.userData.pathTimer=.45;}const path=g.userData.path||[];while(g.userData.pathIndex<path.length&&Math.hypot(g.position.x-path[g.userData.pathIndex].x,g.position.z-path[g.userData.pathIndex].z)<.45)g.userData.pathIndex++;const waypoint=path[g.userData.pathIndex];if(waypoint){const dx=waypoint.x-g.position.x,dz=waypoint.z-g.position.z,d=Math.hypot(dx,dz);if(d>.05){const step=Math.min(d,speed*dt);g.position.x+=dx/d*step;g.position.z+=dz/d*step;g.rotation.y=Math.atan2(dx,dz);}}};if(h.chestlySupport==="car"){move(car,new THREE.Vector3(target.x+Math.sin(clock.elapsedTime*2)*1.5,0,target.z+Math.cos(clock.elapsedTime*2)*1.5),4.9);move(plumber,new THREE.Vector3(e.group.position.x-1,0,e.group.position.z+1),1.6);}else{move(plumber,new THREE.Vector3(target.x-1.6,0,target.z-1.6),4.1);move(car,new THREE.Vector3(e.group.position.x+1,0,e.group.position.z),1.6);}}}
+function updateRandomsInfected(dt){
+ const enemies=[infected,...extraInfected.map(e=>e.group)];
+ for(const enemy of enemies){
+  if(enemy.userData.characterType!=="Randoms"||!enemy.userData.released||trainingMode)continue;
+  enemy.userData.randomsPulse=(enemy.userData.randomsPulse??60)-dt;
+  if(enemy.userData.randomsPulse<=0){
+   enemy.userData.randomsPulse=60;
+   const stats=["Speed","Stamina","Work","Skill","Fear","Bravery"],stat=stats[Math.floor(Math.random()*stats.length)],amount=[.5,1,1.5,2][Math.floor(Math.random()*4)];
+   randomsDebuffStat=stat;randomsDebuffDelta=amount;randomsDebuffTimer=7;
+   document.querySelector("#status").textContent="🎲 Заражённый Рэндомс ослабил "+({Speed:"Скорость",Stamina:"Стамину",Work:"Работу",Skill:"Навык",Fear:"Страх",Bravery:"Храбрость"})[stat]+" на "+amount+"★ на 7 секунд!";
+  }
+ }
+}
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);
@@ -1419,6 +1419,7 @@ function animate(){
  }
  if(started){
   updateChestlyParts(dt);
+  updateRandomsInfected(dt);
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
   updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
   doorAnimation=THREE.MathUtils.damp(doorAnimation,garageDoorTarget,5,dt);garageDoor.position.y=doorAnimation;
