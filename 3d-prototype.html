@@ -927,7 +927,7 @@ function goToNextPark(){
  location.href=url.toString();
 }
 function restartRunImmediate(){
- maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Chestly"?1:3;hearts=maxHearts;updateHearts();stamina=100;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
+ maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Chestly"?1:3;hearts=maxHearts;updateHearts();stamina=100;runExhaustedTimer=0;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
  extraInfected.forEach((enemy,i)=>{enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20));enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.researchEncounterAwarded=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
@@ -1183,7 +1183,7 @@ interactButton.addEventListener("click",()=>{
  else if(started){openTask(nearbyTask);}
 });
 function enterParkImmediate(isTraining=false){
- trainingMode=isTraining;if(selectedCharacter==="Randoms")rollRandomStats();stamina=Math.min(stamina,getMaxStamina());randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
+ trainingMode=isTraining;if(selectedCharacter==="Randoms")rollRandomStats();runExhaustedTimer=0;stamina=Math.min(stamina,getMaxStamina());randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
  lobby.remove(player);parkWorld.add(player);
  lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
