@@ -2036,7 +2036,7 @@ function updateChestlyParts(dt){
      p.taskWorkTimer=Math.max(0,(p.taskWorkTimer??10)-dt);
      if(g.userData.workTimerSprite){const seconds=p.taskWorkTimer.toFixed(1),canvas=g.userData.workTimerCanvas,ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#183b2c";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle="#f1d98c";ctx.lineWidth=7;ctx.strokeRect(4,4,248,88);ctx.fillStyle="#fff";ctx.font="bold 38px sans-serif";ctx.textAlign="center";ctx.fillText("🔧 "+seconds+"с",128,62);g.userData.workTimerTexture.needsUpdate=true;g.userData.workTimerSprite.visible=true;}
      if(g.userData.toolArm)g.userData.toolArm.rotation.z=Math.sin(clock.elapsedTime*10)*.45;
-     if(p.taskWorkTimer<=0){target.done=true;target.group.visible=false;cones+=5;updateTaskCount();updateCollectibles();document.querySelector("#status").textContent="🔧 Сантехник закончил щиток! +5 шишек";p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;}
+     if(p.taskWorkTimer<=0){target.done=true;target.group.visible=false;cones+=5;document.querySelector("#taskCount").textContent=taskPanels.filter(t=>t.done).length+"/"+requiredTasks+" задания";updateCollectibles();document.querySelector("#status").textContent="🔧 Сантехник закончил щиток! +5 шишек";p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;}
     }else{if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;}
    }else{p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;g.position.y=0;tx=player.position.x-2;tz=player.position.z+1;}
   }
