@@ -740,6 +740,23 @@ function applyCharacterAppearance(){
  }else if(character.id==="Philly"){
   const cap=new THREE.Mesh(new THREE.BoxGeometry(.44,.16,.34),mat(0x3f8e46));cap.position.set(0,1.94,.08);characterAccessory.add(cap);
   const brim=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.24),mat(0x32763a));brim.position.set(0,1.88,.23);characterAccessory.add(brim);
+ }else if(character.id==="Cardy"){
+  const suit=mat(0xf6e9e3),ink=mat(0x3c3341),red=mat(0xc94e60);
+  for(let i=0;i<3;i++){const card=new THREE.Mesh(new THREE.BoxGeometry(.34,.52,.045),suit);card.position.set((i-1)*.25,1.08,.38+Math.abs(i-1)*.035);card.rotation.z=(i-1)*-.22;characterAccessory.add(card);const mark=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.055),i===1?red:ink);mark.position.set((i-1)*.25,1.1,.414+Math.abs(i-1)*.035);characterAccessory.add(mark);}
+ }else if(character.id==="Randoms"){
+  const diceMat=mat(0xf2eee6),pip=mat(0x493d68);
+  const die=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),diceMat);die.position.set(0,2.02,.08);die.rotation.set(.22,.38,.16);characterAccessory.add(die);
+  for(const [x,y] of [[-.12,1.93],[.12,2.11],[0,2.02]]){const dot=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),pip);dot.position.set(x,y,.33);characterAccessory.add(dot);}
+ }else if(character.id==="Cartony"){
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.07,16),mat(0x456b9c));brim.position.set(0,1.91,.08);characterAccessory.add(brim);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.25,12,9),mat(0x719ed0));cap.scale.set(1,.55,1);cap.position.set(0,2.02,.08);characterAccessory.add(cap);
+  const map=new THREE.Mesh(new THREE.BoxGeometry(.42,.52,.045),mat(0xe9dfbd));map.position.set(.43,1.12,.18);map.rotation.z=-.12;characterAccessory.add(map);
+  for(let i=0;i<3;i++){const route=new THREE.Mesh(new THREE.BoxGeometry(.045,.22,.02),mat(0x5b9b69));route.position.set(.43+(i-1)*.1,1.12,.21);route.rotation.z=.4;characterAccessory.add(route);}
+ }else if(character.id==="Chestly"){
+  const lid=new THREE.Mesh(new THREE.BoxGeometry(.88,.16,.72),mat(0x744a2e));lid.position.set(0,1.88,.03);characterAccessory.add(lid);
+  for(const x of [-.31,0,.31]){const band=new THREE.Mesh(new THREE.BoxGeometry(.075,.84,.76),mat(0xd5ad69));band.position.set(x,1.28,.03);characterAccessory.add(band);}
+  const latch=new THREE.Mesh(new THREE.BoxGeometry(.17,.24,.08),mat(0xe1c078));latch.position.set(0,1.36,.42);characterAccessory.add(latch);
+  const toyWheelMat=mat(0x302b2a);for(const x of [-.28,.28])for(const z of [-.18,.18]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.07,10),toyWheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x*.9,.78,z);characterAccessory.add(wheel);}
  }else if(character.id==="Zlati"){
   const bowMat=mat(0xd7b5ff);
   for(const side of [-1,1]){const loop=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),bowMat);loop.scale.set(1,.7,.45);loop.position.set(side*.15,2.0,.12);characterAccessory.add(loop);}
@@ -1088,14 +1105,26 @@ const canopy=new THREE.Mesh(new THREE.BoxGeometry(4.65,.18,1.35),mat(0x557c49));
 for(let i=0;i<7;i++){
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.64,.035,1.28),mat(i%2?0x789b5b:0xe6c78a));stripe.position.set(-1.92+i*.64,3.15,.05);stall.add(stripe);
 }
-// Пустой стенд исследований: здесь нет торговца, только просмотр прогресса.
+// Исследовательская станция: лабораторный стол с книгами, колбами и живым образцом.
 const researchStand=new THREE.Group();researchStand.position.set(7,0,-4);lobby.add(researchStand);
-const researchWood=mat(0x80502f),researchTrim=mat(0xc58b50);
-const researchDesk=new THREE.Mesh(new THREE.BoxGeometry(3.2,.9,.9),researchWood);researchDesk.position.set(0,.52,0);researchDesk.castShadow=true;researchStand.add(researchDesk);
-const researchDeskTop=new THREE.Mesh(new THREE.BoxGeometry(3.35,.14,1.02),mat(0xd6a76b));researchDeskTop.position.set(0,1.04,0);researchStand.add(researchDeskTop);
-for(const x of [-1.4,1.4]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1.05,.14),researchTrim);leg.position.set(x,.5,.34);researchStand.add(leg);}
-const researchSign=new THREE.Mesh(new THREE.BoxGeometry(2.2,.58,.12),lobbyGold);researchSign.position.set(0,2.05,-.28);researchStand.add(researchSign);
-const researchSignLine=new THREE.Mesh(new THREE.BoxGeometry(1.45,.09,.04),mat(0x31543a));researchSignLine.position.set(0,2.05,-.205);researchStand.add(researchSignLine);
+const researchWood=mat(0x68452f),researchTrim=mat(0xc58b50),researchBrass=mat(0xd7b66b),researchGlass=new THREE.MeshPhysicalMaterial({color:0x9fe0c6,transparent:true,opacity:.58,roughness:.12,metalness:0});
+const researchBase=new THREE.Mesh(new THREE.BoxGeometry(3.25,.2,1.25),researchWood);researchBase.position.set(0,1.02,0);researchBase.castShadow=true;researchStand.add(researchBase);
+const researchTop=new THREE.Mesh(new THREE.BoxGeometry(3.38,.13,1.34),mat(0xb98756));researchTop.position.set(0,1.19,0);researchTop.castShadow=true;researchStand.add(researchTop);
+for(const x of [-1.42,1.42])for(const z of [-.48,.48]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.15,1.12,.15),researchTrim);leg.position.set(x,.55,z);leg.castShadow=true;researchStand.add(leg);}
+for(const x of [-1.2,1.2]){const drawer=new THREE.Mesh(new THREE.BoxGeometry(.72,.28,.05),mat(0x8b5b39));drawer.position.set(x,.88,.66);researchStand.add(drawer);const handle=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),researchBrass);handle.position.set(x,.88,.7);researchStand.add(handle);}
+const researchBook=new THREE.Group();researchBook.position.set(-.86,1.28,.05);researchStand.add(researchBook);
+const book=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,.52),mat(0x426b4c));book.rotation.y=-.16;researchBook.add(book);
+const bookPages=new THREE.Mesh(new THREE.BoxGeometry(.66,.035,.48),mat(0xf0e4bd));bookPages.position.y=.075;bookPages.rotation.y=-.16;researchBook.add(bookPages);
+for(let i=0;i<3;i++){const flask=new THREE.Group();flask.position.set(-.25+i*.42,1.28,-.2);researchStand.add(flask);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),researchGlass);bulb.position.y=.16;flask.add(bulb);const neck=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.18,10),researchGlass);neck.position.y=.34;flask.add(neck);const liquid=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),mat([0x73c98b,0x77bce0,0xd18bd0][i]));liquid.scale.y=.5;liquid.position.y=.12;flask.add(liquid);const cork=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.07,8),researchTrim);cork.position.y=.47;flask.add(cork);}
+const researchPlant=new THREE.Group();researchPlant.position.set(1.02,1.28,.1);researchStand.add(researchPlant);
+const samplePot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.24,10),mat(0xb96e48));samplePot.position.y=.12;researchPlant.add(samplePot);
+const sampleStem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,7),mat(0x43834b));sampleStem.position.y=.46;researchPlant.add(sampleStem);
+for(let i=0;i<4;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0x69ad61));leaf.scale.set(1.4,.48,.6);leaf.position.set(Math.sin(i*1.7)*.16,.38+i*.09,0);leaf.rotation.z=(i-1.5)*.45;researchPlant.add(leaf);}
+const researchSign=new THREE.Group();researchSign.position.set(0,2.02,-.48);researchStand.add(researchSign);
+const signBoard=new THREE.Mesh(new THREE.BoxGeometry(2.5,.58,.13),lobbyGold);signBoard.castShadow=true;researchSign.add(signBoard);
+const signLine=new THREE.Mesh(new THREE.BoxGeometry(1.55,.075,.035),mat(0x31543a));signLine.position.z=.075;researchSign.add(signLine);
+const signStem=new THREE.Mesh(new THREE.BoxGeometry(.12,.48,.12),researchTrim);signStem.position.y=-.48;researchSign.add(signStem);
+const brassLamp=new THREE.Group();brassLamp.position.set(-1.18,1.3,-.25);researchStand.add(brassLamp);const lampStem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.38,8),researchBrass);lampStem.position.y=.19;brassLamp.add(lampStem);const lampShade=new THREE.Mesh(new THREE.ConeGeometry(.2,.2,10),researchBrass);lampShade.position.y=.42;lampShade.rotation.x=Math.PI;brassLamp.add(lampShade);
 // Горшок с розовым цветком-лицом стоит прямо на прилавке.
 const potGroup=new THREE.Group();potGroup.position.set(0,0,-.72);stall.add(potGroup);
 const potMat=mat(0xb96e48),potRimMat=mat(0xe0a078);
