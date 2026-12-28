@@ -330,7 +330,7 @@ document.querySelectorAll(".invSlot").forEach(b=>b.addEventListener("pointerdown
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
 const WALK_SPEED_BY_STARS={1:3.4,2:3.8,3:4.2,4:4.6,5:5.2};
 const randomStats={Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3};
-const FLOOR_CARD_DEFS=[{id:"health",icon:"❤️",name:"Здоровье",desc:"+1 HP"},{id:"stamina",icon:"⚡",name:"Выносливость",desc:"+0,5★ к выносливости"},{id:"cooldown",icon:"📚",name:"Знания",desc:"Откат способности −5%"},{id:"dexterity",icon:"✂️",name:"Ловкость",desc:"+0,5★ к Навыку и Работе"},{id:"pouch",icon:"🎒",name:"В мешочке",desc:"Случайный предмет, если есть свободный слот"},{id:"leafmania",icon:"🍃",name:"Листомания",desc:"+50 листьев"},{id:"feartrouble",icon:"😨",name:"Страх неприятностей",desc:"+1★ к Страху"}];
+const FLOOR_CARD_DEFS=[{id:"health",icon:"❤️",name:"Здоровье",desc:"+1 HP"},{id:"stamina",icon:"⚡",name:"Выносливость",desc:"+0,5★ к выносливости"},{id:"cooldown",icon:"📚",name:"Знания",desc:"Откат способности −5%"},{id:"dexterity",icon:"✂️",name:"Ловкость",desc:"+0,5★ к Навыку и Работе"},{id:"pouch",icon:"🎒",name:"В мешочке",desc:"Случайный предмет, если есть свободный слот"},{id:"leafmania",icon:"🍃",name:"Листомания",desc:"+50 листьев"},{id:"feartrouble",icon:"😨",name:"Страх неприятностей",desc:"+1★ к Страху"},{id:"twistedlotus",icon:"🌿",name:"Зов лотоса",desc:"Особый этаж: Твистед Стэбли охраняет лотос"}];
 function readFloorBonuses(){try{return JSON.parse(localStorage.getItem("gardenRunFloorBonuses")||'{"Stamina":0,"Skill":0,"Work":0,"cooldown":0}');}catch(e){return {Stamina:0,Skill:0,Work:0,cooldown:0};}}
 let floorBonuses=readFloorBonuses();
 function saveFloorBonuses(){localStorage.setItem("gardenRunFloorBonuses",JSON.stringify(floorBonuses));}
@@ -564,6 +564,7 @@ function makeFusePickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),glass=ne
 for(let i=0;i<7;i++)makeFusePickup();
 const runParams=new URLSearchParams(location.search);
 const PARK_NUMBER=runParams.get("continue")==="1"?Math.max(1,Math.floor(Number(runParams.get("park"))||1)):1;
+const SPECIAL_LOTUS_EVENT=runParams.get("special")==="lotus";
 if(runParams.get("continue")!=="1"){localStorage.setItem("gardenRunRunCones","0");localStorage.removeItem("gardenRunFloorBonuses");}
 let runCones=Math.max(0,Number(localStorage.getItem("gardenRunRunCones")||0));
 function infectedForPark(park){if(park>=16)return 4;if(park>=8)return 3;return 2;}
@@ -596,6 +597,7 @@ function tasksForPark(park){
 // Deterministic shuffled task positions: each park gets a varied layout that stays
 // identical after refresh, while avoiding the bus, garage, spawn and blocked tiles.
 function makeTaskSpots(count){
+ if(SPECIAL_LOTUS_EVENT){const points=[];for(let z=-20;z<=20;z+=4)for(let x=-20;x<=20;x+=4){if(Math.hypot(x,z)<7)continue;points.push([x*1.55,z*1.55]);}let seed=10010;for(let i=points.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[points[i],points[j]]=[points[j],points[i]];}return points.slice(0,count);}
  const candidates=[];
  for(let baseX=-15;baseX<=15;baseX+=3)for(let baseZ=-15;baseZ<=15;baseZ+=3){
   const [x,z]=mapCoords(baseX,baseZ);
@@ -613,10 +615,11 @@ function makeTaskSpots(count){
  }
  return chosen;
 }
-const requiredTasks=tasksForPark(PARK_NUMBER);
+const requiredTasks=SPECIAL_LOTUS_EVENT?50:tasksForPark(PARK_NUMBER);
 const taskSpots=makeTaskSpots(requiredTasks);
-document.querySelector("#parkLabel").textContent="Парк "+PARK_NUMBER+" · "+MAP_NAMES[MAP_VARIANT]+" · "+EVENT_NAMES[EVENT_VARIANT];
+document.querySelector("#parkLabel").textContent=SPECIAL_LOTUS_EVENT?"🌿 Особый этаж · Твистед Стэбли и лотос":"Парк "+PARK_NUMBER+" · "+MAP_NAMES[MAP_VARIANT]+" · "+EVENT_NAMES[EVENT_VARIANT];
 taskSpots.slice(0,requiredTasks).forEach(p=>makeTaskPanel(...p));
+if(SPECIAL_LOTUS_EVENT){const lotus=new THREE.Group();lotus.position.set(0,0,0);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,3.8,10),mat(0x397d42));stem.position.y=1.9;lotus.add(stem);const petalsMat=mat(0xf28acb),petalCore=mat(0xffc7e9);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const petal=new THREE.Mesh(new THREE.SphereGeometry(.72,12,10),petalsMat);petal.scale.set(.72,.18,1.35);petal.position.set(Math.cos(a)*.78,3.75,Math.sin(a)*.78);petal.rotation.y=-a;lotus.add(petal);}const core=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),petalCore);core.position.y=3.82;lotus.add(core);const glow=new THREE.PointLight(0xff8fd1,2.1,18);glow.position.y=4.2;lotus.add(glow);scene.add(lotus);for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=4.8+(i%3)*.35;const vine=new THREE.Mesh(new THREE.TorusGeometry(r,.075,6,64),mat(0x397b43));vine.rotation.x=Math.PI/2;vine.position.y=.12+(i%2)*.08;lotus.add(vine);const flower=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7),mat(0xff9ed5));flower.position.set(Math.cos(a)*r,.35,Math.sin(a)*r);lotus.add(flower);}}
 let activeTask=null,nearbyTask=null;
 const taskModal=document.querySelector("#taskModal"),rootProgress=document.querySelector("#rootProgress");
 const interactButton=document.querySelector("#interact");
@@ -1194,16 +1197,16 @@ function finishRun(title,message){
  endModal.style.display="grid";
 }
 let floorBreakTimer=null,floorBreakSelected=-1;
-function applyFloorCard(card){if(card.id==="health"){hearts=Math.min(maxHearts,hearts+1);updateHearts();}if(card.id==="stamina"){floorBonuses.Stamina=(floorBonuses.Stamina||0)+.5;stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);}if(card.id==="cooldown")floorBonuses.cooldown=(floorBonuses.cooldown||0)+.05;if(card.id==="dexterity"){floorBonuses.Skill=(floorBonuses.Skill||0)+.5;floorBonuses.Work=(floorBonuses.Work||0)+.5;}if(card.id==="pouch"){const available=Object.keys(itemDefinitions);if(inventory.some(item=>!item)){const prize=available[Math.floor(Math.random()*available.length)];addInventoryItem(prize);}else{document.querySelector("#breakResult").textContent="🎒 Нет свободного слота — предмет не получен.";}}if(card.id==="leafmania"){earnLeaves(50);}if(card.id==="feartrouble"){floorBonuses.Fear=(floorBonuses.Fear||0)+1;}saveFloorBonuses();}
+function applyFloorCard(card){if(card.id==="twistedlotus"){window.gardenChosenFloorCard="twistedlotus";return;}if(card.id==="health"){hearts=Math.min(maxHearts,hearts+1);updateHearts();}if(card.id==="stamina"){floorBonuses.Stamina=(floorBonuses.Stamina||0)+.5;stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);}if(card.id==="cooldown")floorBonuses.cooldown=(floorBonuses.cooldown||0)+.05;if(card.id==="dexterity"){floorBonuses.Skill=(floorBonuses.Skill||0)+.5;floorBonuses.Work=(floorBonuses.Work||0)+.5;}if(card.id==="pouch"){const available=Object.keys(itemDefinitions);if(inventory.some(item=>!item)){const prize=available[Math.floor(Math.random()*available.length)];addInventoryItem(prize);}else{document.querySelector("#breakResult").textContent="🎒 Нет свободного слота — предмет не получен.";}}if(card.id==="leafmania"){earnLeaves(50);}if(card.id==="feartrouble"){floorBonuses.Fear=(floorBonuses.Fear||0)+1;}saveFloorBonuses();}
 function startFloorBreak(){
  const modal=document.querySelector("#breakModal"),timer=document.querySelector("#breakTimer"),result=document.querySelector("#breakResult"),nextButton=document.querySelector("#breakNext"),cards=[...document.querySelectorAll("#breakCards button")];
- if(floorBreakTimer)clearInterval(floorBreakTimer);floorBreakSelected=-1;let remaining=10;const choices=[...FLOOR_CARD_DEFS].sort(()=>Math.random()-.5).slice(0,3);
+ if(floorBreakTimer)clearInterval(floorBreakTimer);floorBreakSelected=-1;let remaining=10;const choices=PARK_NUMBER===10&&!SPECIAL_LOTUS_EVENT?[FLOOR_CARD_DEFS.find(c=>c.id==="twistedlotus"),...FLOOR_CARD_DEFS.filter(c=>c.id!=="twistedlotus").sort(()=>Math.random()-.5).slice(0,2)]:[...FLOOR_CARD_DEFS.filter(c=>c.id!=="twistedlotus")].sort(()=>Math.random()-.5).slice(0,3);
  cards.forEach((card,index)=>{card.disabled=false;card.classList.remove("selected");card.textContent=choices[index].icon+" "+choices[index].name;card.title=choices[index].desc;});
  timer.textContent="⏱ 10";result.textContent="Выбери одну карточку за 10 секунд.";nextButton.style.display="none";modal.style.display="grid";
- cards.forEach((card,index)=>card.onclick=()=>{if(remaining<=0)return;floorBreakSelected=index;cards.forEach((c,i)=>c.classList.toggle("selected",i===index));result.textContent="Выбрано: "+choices[index].icon+" "+choices[index].name+". "+choices[index].desc+" Можно выбрать другую карточку до конца таймера.";});
+ cards.forEach((card,index)=>card.onclick=()=>{if(remaining<=0)return;floorBreakSelected=index;window.gardenChosenFloorCard=choices[index].id;cards.forEach((c,i)=>c.classList.toggle("selected",i===index));if(choices[index].id==="twistedlotus"){card.classList.add("lotusEventCard");}result.textContent="Выбрано: "+choices[index].icon+" "+choices[index].name+". "+choices[index].desc+" Можно выбрать другую карточку до конца таймера.";});
  floorBreakTimer=setInterval(()=>{remaining--;timer.textContent="⏱ "+remaining;if(remaining<=0){clearInterval(floorBreakTimer);floorBreakTimer=null;cards.forEach(card=>card.disabled=true);if(floorBreakSelected>=0){applyFloorCard(choices[floorBreakSelected]);const chosen=choices[floorBreakSelected];result.textContent=chosen.icon+" "+chosen.name+": "+chosen.desc+" — получено!";}else{result.textContent="Ты не выбрал карточку — бонус в этот раз пропущен.";}nextButton.style.display="inline-block";}},1000);
 }
-document.querySelector("#breakNext").addEventListener("click",()=>{document.querySelector("#breakModal").style.display="none";goToNextPark();});
+document.querySelector("#breakNext").addEventListener("click",()=>{document.querySelector("#breakModal").style.display="none";if(floorBreakSelected>=0&&window.gardenChosenFloorCard==="twistedlotus"){const url=new URL(location.href);url.searchParams.set("park","10");url.searchParams.set("special","lotus");url.searchParams.set("continue","1");url.searchParams.set("map","1");url.searchParams.set("hp",String(hearts));location.href=url.toString();return;}goToNextPark();});
 function goToNextPark(){
  const next=Math.min(PARK_NUMBER+1,999);
  const url=new URL(location.href);url.searchParams.set("park",String(next));
