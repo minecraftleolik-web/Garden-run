@@ -514,11 +514,11 @@ function playGameSound(kind){
   if(!AudioCtx)return;
   if(!gameAudio)gameAudio=new AudioCtx();
   if(gameAudio.state==="suspended")gameAudio.resume();
-  const patterns={collect:[880,1175],task:[523,659,784],key:[392,587,784],win:[523,659,784,1047],flight:[660,880,1175],alert:[220,180]};
+  const patterns={collect:[880,1175],task:[523,659,784],key:[392,587,784],win:[523,659,784,1047],flight:[660,880,1175],alert:[220,180],carBeep:[520,390]};
   const notes=patterns[kind]||[660],now=gameAudio.currentTime;
   notes.forEach((frequency,index)=>{
    const oscillator=gameAudio.createOscillator(),gain=gameAudio.createGain();
-   oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,now+index*.085);
+   oscillator.type=kind==="carBeep"?"square":"sine";oscillator.frequency.setValueAtTime(frequency,now+index*.085);
    gain.gain.setValueAtTime(.0001,now+index*.085);
    gain.gain.exponentialRampToValueAtTime(.075,now+index*.085+.018);
    gain.gain.exponentialRampToValueAtTime(.0001,now+index*.085+.14);
@@ -2015,6 +2015,10 @@ function updateChestlyParts(dt){
    const steer=1-Math.exp(-dt*1.8);
    g.userData.steerX+=(tx-g.userData.steerX)*steer;g.userData.steerZ+=(tz-g.userData.steerZ)*steer;
    tx=g.userData.steerX;tz=g.userData.steerZ;
+   if(chestlyCommand==="distract"){
+    g.userData.beepTimer=(g.userData.beepTimer??0)-dt;
+    if(g.userData.beepTimer<=0){playGameSound("carBeep");g.userData.beepTimer=2.6;}
+   }else{g.userData.beepTimer=0;}
    if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;
    if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;
   }else{
