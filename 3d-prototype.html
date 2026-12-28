@@ -263,7 +263,7 @@ for(const [x,z] of [[-26,-20],[-25,18],[25,-21],[25,19],[-11,-26],[15,26]]){
 // Research notebooks: collect them to learn about the infected and earn cones.
 const notebooks=[];const leafPickups=[];const itemPickups=[];let leaves=routeParams.get("continue")==="1"?Math.max(0,Number(localStorage.getItem("gardenRunLeaves")||0)):0;let inventory=[null,null,null];const itemDefinitions={water:{name:"Бутылочка воды",icon:"🧴"},fertilizer:{name:"Удобрение",icon:"🌱"},sunjar:{name:"Лучики солнца",icon:"☀️"}};
 let notebookCount=0,cones=Math.max(0,Number(localStorage.getItem("gardenRunCones")||0)),sprouts=Math.max(0,Number(localStorage.getItem("gardenRunSprouts")||0));
- const INFECTED_RESEARCH_TYPES=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly"];
+ const INFECTED_RESEARCH_TYPES=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery"];
  let infectedResearch={};let infectedNotebookCurrency={};
  try{infectedResearch=JSON.parse(localStorage.getItem("gardenRunResearchByInfected")||"{}");}catch(e){infectedResearch={};}
  try{infectedNotebookCurrency=JSON.parse(localStorage.getItem("gardenRunNotebookCurrency")||"{}");}catch(e){infectedNotebookCurrency={};}
@@ -296,6 +296,8 @@ const characterCatalog=[
  {id:"Rebekka",name:"Ребекка",cost:500,shop:"cones",color:0xe98bb7,face:0xf5b6d2,description:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★"},
  {id:"Bob",name:"Боб",cost:250,shop:"cones",color:0xd9a45e,face:0xf0c27e,description:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★"},
  {id:"Chiki",name:"Чики",cost:500,shop:"cones",color:0xf0c85c,face:0xffe6a0,description:"Цветочная птичка · Работа 2★ · Навык 3★ · Стамина 4★ · Скорость 4★"},
+  {id:"Cacty",name:"Какти",cost:500,shop:"cones",color:0x55a94d,face:0x9bdc79,description:"Кактус · колючая защита · нужно купить Рэбэку"},
+  {id:"Wattery",name:"Ватери",shop:"sprouts",color:0x72c9dc,face:0xb8eff5,description:"Бутылочка воды · второе водяное обличье · нужно купить Рэбэку"},
  {id:"Starri",name:"Старри",shop:"sprouts",color:0x6d83d9,face:0xb8c9ff,description:"Звёздный персонаж · Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★"},
  {id:"Landy",name:"Лэнди",cost:750,shop:"cones",color:0x8dbb75,face:0xd5e9a5,description:"Ландыш · Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★"},
  {id:"Daisy",name:"Дайс",shop:"sprouts",color:0xe8c84f,face:0xffe99a,description:"Живой кубик Рубика · все характеристики 1★"},
@@ -324,7 +326,7 @@ function readFloorBonuses(){try{return JSON.parse(localStorage.getItem("gardenRu
 let floorBonuses=readFloorBonuses();
 function saveFloorBonuses(){localStorage.setItem("gardenRunFloorBonuses",JSON.stringify(floorBonuses));}
 
-const characterBaseStats={Danny:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},Rebekka:{Speed:2,Stamina:2,Work:4,Skill:4,Fear:2,Bravery:5},Bob:{Speed:4,Stamina:4,Work:2,Skill:2,Fear:2,Bravery:4},Chiki:{Speed:4,Stamina:4,Work:2,Skill:3,Fear:4,Bravery:2},Starri:{Speed:2,Stamina:4,Work:4,Skill:2,Fear:4,Bravery:2},Landy:{Speed:3,Stamina:1,Work:3,Skill:5,Fear:3,Bravery:3},Daisy:{Speed:1,Stamina:1,Work:1,Skill:1,Fear:1,Bravery:1},Sky:{Speed:5,Stamina:5,Work:1,Skill:1,Fear:5,Bravery:1},Sweetie:{Speed:4,Stamina:2,Work:4,Skill:1,Fear:5,Bravery:1},Philly:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},Zlati:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},Cardy:{Speed:4,Stamina:2,Work:5,Skill:1,Fear:3,Bravery:4},Cartony:{Speed:4,Stamina:5,Work:3,Skill:2,Fear:3,Bravery:3},Chestly:{Speed:2,Stamina:2,Work:3,Skill:5,Fear:4,Bravery:3}};
+const characterBaseStats={Danny:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},Cacty:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:2},Wattery:{Speed:2,Stamina:5,Work:3,Skill:4,Fear:4,Bravery:1},Rebekka:{Speed:2,Stamina:2,Work:4,Skill:4,Fear:2,Bravery:5},Bob:{Speed:4,Stamina:4,Work:2,Skill:2,Fear:2,Bravery:4},Chiki:{Speed:4,Stamina:4,Work:2,Skill:3,Fear:4,Bravery:2},Starri:{Speed:2,Stamina:4,Work:4,Skill:2,Fear:4,Bravery:2},Landy:{Speed:3,Stamina:1,Work:3,Skill:5,Fear:3,Bravery:3},Daisy:{Speed:1,Stamina:1,Work:1,Skill:1,Fear:1,Bravery:1},Sky:{Speed:5,Stamina:5,Work:1,Skill:1,Fear:5,Bravery:1},Sweetie:{Speed:4,Stamina:2,Work:4,Skill:1,Fear:5,Bravery:1},Philly:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},Zlati:{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},Cardy:{Speed:4,Stamina:2,Work:5,Skill:1,Fear:3,Bravery:4},Cartony:{Speed:4,Stamina:5,Work:3,Skill:2,Fear:3,Bravery:3},Chestly:{Speed:2,Stamina:2,Work:3,Skill:5,Fear:4,Bravery:3}};
 function rollRandomStats(){Object.keys(randomStats).forEach(k=>randomStats[k]=1+Math.floor(Math.random()*5));}
 function getCharacterStat(stat){
  let value=selectedCharacter==="Randoms"?randomStats[stat]:(characterBaseStats[selectedCharacter]?.[stat]||3);
@@ -347,6 +349,8 @@ function getCharacterStat(stat){
 function getCharacterSpeedStars(){return getCharacterStat("Speed");}
 function getCharacterWalkSpeed(){const s=getCharacterStat("Speed"),lo=Math.max(1,Math.min(5,Math.floor(s))),hi=Math.max(1,Math.min(5,Math.ceil(s))),a=WALK_SPEED_BY_STARS[lo],b=WALK_SPEED_BY_STARS[hi];return a+(b-a)*(s-Math.floor(s));}
 const characterDetails={
+ Cacty:{role:"Кактус с крепкими колючками.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★ · Страх 3★ · Храбрость 2★",passive:"Нет пассивной способности.",active:"Колючая защита: 15 секунд нельзя получить урон. Заражённые рядом оглушаются на 5 секунд, затем убегают и замедляются на 10 секунд. Перезарядка — 50 секунд."},
+ Wattery:{role:"Бутылочка с водой, способная переродиться в водяную форму.",stats:"Бутылка: Скорость 2★ · Стамина 5★ · Работа 3★ · Навык 4★ · Страх 4★ · Храбрость 1★. Вода: Скорость 5★ · Стамина 2★ · Работа 1★ · Навык 1★ · Страх 1★ · Храбрость 1★.",passive:"После потери двух HP бутылка разбивается и Ватери один раз возрождается в водяной форме с 1 HP. Водяная форма не замедляется дождевыми лужами.",active:"В бутылочной форме разбрызгивает воду по щитку. В водяной форме на 10 секунд получает +3★ к Работе и Навыку. Перезарядка — 45 секунд."},
  Danny:{role:"Стартовый огородник, который помогает освоиться в лабиринте.",stats:"Скорость 3★ · Стамина 3★ · Работа 3★ · Навык 3★ · Страх 3★ · Храбрость 3★",passive:"Начинает забег с дополнительным сердцем (всего 4).",active:"Особой активной способности нет."},
  Rebekka:{role:"Персонаж, специализирующийся на выполнении заданий.",stats:"Скорость 2★ · Стамина 2★ · Работа 4★ · Навык 4★ · Страх 2★ · Храбрость 5★",passive:"В мультиплеере не получает командный бонус от Филли или Злати. Если Рэбэка в команде, Филли и Злати получают +1★ к Страху.",active:"На 10 секунд получает Скорость 5★, а остальные основные характеристики становятся 1★. Перезарядка — 30 секунд."},
  Bob:{role:"Быстрый персонаж с громким голосом.",stats:"Скорость 4★ · Стамина 4★ · Работа 2★ · Навык 2★ · Страх 2★ · Храбрость 4★",passive:"Если Боб преследуется заражённым, его высокая скорость помогает быстро менять дистанцию.",active:"Громкий лай заставляет преследователей отступить на 2 секунды."},
@@ -388,7 +392,7 @@ const steblyRumors=[
 let lastSteblyRumor=-1;document.querySelector("#steblyRumor").addEventListener("click",()=>{let index=Math.floor(Math.random()*steblyRumors.length);if(steblyRumors.length>1&&index===lastSteblyRumor)index=(index+1)%steblyRumors.length;lastSteblyRumor=index;document.querySelector("#steblyRumorText").textContent=steblyRumors[index];});
 document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones<10){document.querySelector("#exchangeMessage").textContent="Не хватает шишек: нужно 10.";return;}cones-=10;sprouts+=1;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −10 🌰, +1 🌱."});
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
-const sproutCharacterPrices={Starri:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50};
+const sproutCharacterPrices={Starri:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50,Wattery:75};
 function characterPortraitSVG(character){
  const color="#"+character.color.toString(16).padStart(6,"0"),face="#"+character.face.toString(16).padStart(6,"0");let a="";
  if(character.id==="Bob")a="<path d='M67 52 L58 9 L88 31 L112 31 L142 9 L133 52Z' fill='"+color+"'/><ellipse cx='100' cy='83' rx='25' ry='16' fill='#bd8755'/><ellipse cx='100' cy='76' rx='8' ry='6' fill='#30251f'/>";
@@ -409,13 +413,15 @@ function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
  const researchRequired=50;
- const requirementsMet=isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25));
+ const requirementsMet=character.id==="Cacty"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"):(character.id==="Wattery"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"&&totalResearchPercent()>=50):isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25)));
  const selected=selectedCharacter===character.id;
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px;grid-template-columns:1fr;align-items:center";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
  if(isSproutShop&&!requirementsMet)desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
  if(!isSproutShop&&character.id==="Chiki"&&!requirementsMet)desc.textContent+=" · Сначала купи Боба и найди 25% исследования.";
+ if(character.id==="Cacty"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку.";
+ if(character.id==="Wattery"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку и собери 50% исследования.";
  if(!isSproutShop&&character.id==="Landy"&&!requirementsMet)desc.textContent+=" · Нужно 25% исследования.";
  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  const buy=document.createElement("button");
@@ -818,6 +824,8 @@ function applyCharacterAppearance(){
  const character=characterCatalog.find(c=>c.id===selectedCharacter)||characterCatalog[0];
  body.geometry.dispose();face.geometry.dispose();body.material.dispose();face.material.dispose();body.geometry=new THREE.CapsuleGeometry(.48,.65,5,10);face.geometry=new THREE.SphereGeometry(.38,16,12);body.scale.set(1,1,1);face.scale.set(1,1,1);body.position.set(0,1.05,0);face.position.set(0,1.55,.18);
  if(character.id==="Bob"){body.geometry=new THREE.DodecahedronGeometry(.52,1);body.scale.set(1,.95,.9);}
+ if(character.id==="Cacty"){body.geometry=new THREE.CylinderGeometry(.42,.52,1.05,9);body.position.y=1.02;face.geometry=new THREE.SphereGeometry(.35,14,10);face.position.set(0,1.57,.12);}
+ if(character.id==="Wattery"){body.geometry=new THREE.CylinderGeometry(.38,.48,1.05,12);body.position.y=1.0;face.geometry=new THREE.SphereGeometry(.31,14,10);face.position.set(0,1.58,.08);}
  if(character.id==="Chiki"){body.geometry=new THREE.SphereGeometry(.46,16,12);body.scale.set(.9,1.15,.82);}
  if(character.id==="Starri"){body.geometry=new THREE.OctahedronGeometry(.53,1);body.scale.set(1,1.12,.8);}
  if(character.id==="Landy"){body.geometry=new THREE.CapsuleGeometry(.38,.82,5,10);body.scale.set(.9,1.05,.82);}
@@ -852,6 +860,14 @@ function applyCharacterAppearance(){
   const badge=new THREE.Mesh(new THREE.BoxGeometry(.17,.2,.035),mat(0x78a9a0));badge.position.set(-.3,1.34,.43);characterAccessory.add(badge);
   const badgeMark=new THREE.Mesh(new THREE.BoxGeometry(.035,.13,.025),mat(0xf5fff0));badgeMark.position.set(-.3,1.34,.455);characterAccessory.add(badgeMark);
   const badgeCross=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,.025),mat(0xf5fff0));badgeCross.position.set(-.3,1.34,.455);characterAccessory.add(badgeCross);
+ }else if(character.id==="Cacty"){
+  const cactusMat=mat(0x3f9c4b),spineMat=mat(0xf0e9c7);
+  for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.38,4,8),cactusMat);arm.position.set(side*.48,1.18,.02);arm.rotation.z=side*-.28;characterAccessory.add(arm);}
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9,spine=new THREE.Mesh(new THREE.ConeGeometry(.025,.16,5),spineMat);spine.position.set(Math.cos(a)*.43,1.02+(i%3)*.28,.34+Math.sin(a)*.12);spine.rotation.z=-a;characterAccessory.add(spine);}
+  const flower=new THREE.Mesh(new THREE.SphereGeometry(.14,9,7),mat(0xffd66e));flower.position.set(0,2.0,.04);characterAccessory.add(flower);
+ }else if(character.id==="Wattery"){
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.16,10),mat(0x4b9eb6));cap.position.set(0,1.78,.02);characterAccessory.add(cap);
+  const waterLine=new THREE.Mesh(new THREE.BoxGeometry(.52,.08,.04),mat(0x6bd5e7));waterLine.position.set(0,1.12,.43);characterAccessory.add(waterLine);
  }else if(character.id==="Bob"){
   const earMat=mat(0x79502e),innerEar=mat(0xc58b65),muzzleMat=mat(0xb98250),noseMat=mat(0x30251f);
   for(const side of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,9),earMat);ear.position.set(side*.3,1.94,.04);ear.rotation.z=side*-.3;characterAccessory.add(ear);const inner=new THREE.Mesh(new THREE.ConeGeometry(.075,.29,8),innerEar);inner.position.set(side*.3,1.94,.16);inner.rotation.z=side*-.3;characterAccessory.add(inner);}
@@ -911,7 +927,7 @@ function applyCharacterAppearance(){
   const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0x9be36f));leaf.scale.set(.55,1.2,.35);leaf.position.set(0,1.98,.12);characterAccessory.add(leaf);
  }
  // Distinct botanical/object silhouettes so the roster is not a set of recoloured clones.
- const petalColors={Danny:0xffe18a,Rebekka:0xff75a9,Bob:0xc58b45,Chiki:0xffd66e,Starri:0xffe36b,Landy:0xf4fff0,Daisy:0x65b96b,Sky:0xe9f8ff,Sweetie:0xff79ad,Philly:0x8bd56b,Zlati:0xc69aff};
+ const petalColors={Cacty:0x75d46b,Wattery:0x9be8f3,Danny:0xffe18a,Rebekka:0xff75a9,Bob:0xc58b45,Chiki:0xffd66e,Starri:0xffe36b,Landy:0xf4fff0,Daisy:0x65b96b,Sky:0xe9f8ff,Sweetie:0xff79ad,Philly:0x8bd56b,Zlati:0xc69aff};
  const petalColor=mat(petalColors[character.id]||0xffd18a);
  const petalCount=character.id==="Daisy"?4:character.id==="Bob"?5:6;
  const petalRadius=character.id==="Chiki"?.48:.39;
@@ -1065,11 +1081,19 @@ function addRarityMarker(group,rarity){
 addRarityMarker(infected,infected.userData.rarity);
 extraInfected.forEach(enemy=>addRarityMarker(enemy.group,enemy.rarity));
 function addInfectedCharacterLook(group,type,index){
- const colors={Danny:0xe9a3b8,Landy:0xb8d98b,Starri:0x9b86df,Dice:0xe7d9a8,Sweetie:0xf2a0a9,Bob:0x9b7049,Rebekka:0xd9e4ed,Sky:0xb8dce8,Cardy:0xc95768,Randoms:0x9b83d8,Cartony:0x78a6d4,Chestly:0xb78350};
+ const colors={Cacty:0x55a94d,Wattery:0x72c9dc,Danny:0xe9a3b8,Landy:0xb8d98b,Starri:0x9b86df,Dice:0xe7d9a8,Sweetie:0xf2a0a9,Bob:0x9b7049,Rebekka:0xd9e4ed,Sky:0xb8dce8,Cardy:0xc95768,Randoms:0x9b83d8,Cartony:0x78a6d4,Chestly:0xb78350};
  const accent=mat(colors[type]||0x9b83d8),leaf=mat(0x426e3d),darkLeaf=mat(0x294b32);
  const add=(geo,material,x,y,z,rz=0)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.z=rz;mesh.castShadow=true;group.add(mesh);return mesh;};
  // Each infected keeps the silhouette and signature accessory of its ordinary character.
- if(type==="Danny"){
+ if(type==="Cacty"){
+   add(new THREE.CylinderGeometry(.42,.5,1.05,9),accent,0,1.02,.02);
+   for(const side of [-1,1])add(new THREE.CapsuleGeometry(.12,.38,4,8),accent,side*.48,1.18,.02,side*-.28);
+   for(let i=0;i<9;i++){const a=i*Math.PI*2/9,spine=add(new THREE.ConeGeometry(.03,.18,5),mat(0xe9e0c3),Math.cos(a)*.44,1.02+(i%3)*.28,.34+Math.sin(a)*.12);spine.rotation.z=-a;}
+  }else if(type==="Wattery"){
+   add(new THREE.CylinderGeometry(.38,.48,1.05,12),accent,0,1.0,.02);
+   add(new THREE.CylinderGeometry(.19,.22,.16,10),mat(0x3c879f),0,1.62,.02);
+   add(new THREE.BoxGeometry(.54,.09,.045),mat(0x9be8f3),0,1.12,.43);
+  }else if(type==="Danny"){
   for(let n=0;n<8;n++){const a=n*Math.PI/4,p=add(new THREE.SphereGeometry(.18,9,7),accent,Math.cos(a)*.35,2.0,Math.sin(a)*.22);p.scale.set(.72,1.35,.65);}
   add(new THREE.SphereGeometry(.12,8,7),mat(0x6d9a45),0,2.03,.22);
  }else if(type==="Landy"){
@@ -1112,8 +1136,8 @@ function addInfectedCharacterLook(group,type,index){
  for(const x of [-.34,.34]){const root=add(new THREE.ConeGeometry(.11,.38,6),leaf,x,.18,.04);root.rotation.z=x<0?-.3:.3;}
  group.userData.infectedLook=type;
 }
-const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly"];
-const infectedSpeeds={Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
+const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery"];
+const infectedSpeeds={Cacty:4.9,Wattery:4.9,Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
 // Randomly choose infected characters for this floor without duplicates.
 const shuffledInfectedTypes=[...infectedTypes];
 for(let i=shuffledInfectedTypes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledInfectedTypes[i],shuffledInfectedTypes[j]]=[shuffledInfectedTypes[j],shuffledInfectedTypes[i]];}
@@ -1526,6 +1550,7 @@ function updateLobbyInteraction(){
 }
 const clock=new THREE.Clock();let walkTime=0,stamina=100,runExhaustedTimer=0,flightTimer=0,flightCooldown=0,chikiWasFlying=false;
 let abilityTimer=0,abilityCooldown=0,rebekkaBoostTimer=0,starriBoostTimer=0,starriSlowTimer=0,landyWorkTimer=0,skyInvisibleTimer=0,landySongMode=0,cartonyScanTimer=0,cartonyScanCooldown=0;
+ let cactyBoostTimer=0,cactyShieldTimer=0,cactyCooldown=0,watteryWaterForm=false,watteryRebirthUsed=false,watteryActiveTimer=0;
 let cardBuffTimer=0,cardBuffStat="",cardBuffDelta=0,cardyThrown=null,chestlySplit=false,chestlyParts=[],cartonyMapEl=null,cartonyMarkers=[],cartonyMarkerMode="shield",randomsDebuffTimer=0,randomsDebuffStat="",randomsDebuffDelta=0,randomsPulse=60,infectedCardDrops=[],lastPickupEvent={x:0,z:0,seq:0},chestlyCommand="follow",chestlyCommandCooldown=0;
 function setAbilityCooldown(seconds){abilityCooldown=Math.max(0,seconds-(hasTrinket("cr007Card")?10:0))*(1-Math.min(.75,floorBonuses.cooldown||0));}
 const starZone=new THREE.Mesh(new THREE.RingGeometry(2.15,2.38,48),new THREE.MeshBasicMaterial({color:0xffe36b,side:THREE.DoubleSide,transparent:true,opacity:.8}));starZone.rotation.x=-Math.PI/2;starZone.visible=false;scene.add(starZone);
@@ -1555,6 +1580,8 @@ function useZlatiAbility(){if(!zlatiSplit){startZlatiSplit();return;}const other
 function setPhillyForm(form){phillyForm=form;body.geometry=new THREE.BoxGeometry(.78,.82,.66);body.position.y=form==="nightmare"?1.35:1.05;body.scale.set(1,form==="nightmare"?1.55:1,1);face.geometry=new THREE.SphereGeometry(.36,14,10);face.position.y=form==="nightmare"?2.15:1.55;face.scale.setScalar(form==="nightmare"?1.22:1);player.scale.set(1,1,1);characterAccessory.children.filter(o=>o.userData.phillyTail).forEach(o=>characterAccessory.remove(o));if(form==="tailed"){const tail=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.95,5,9),plastic(0x62b95b));tail.position.set(0,.63,-.58);tail.rotation.x=-1.05;tail.userData.phillyTail=true;characterAccessory.add(tail);}}
 function activateCharacterAbility(){
  if(!started||gameOver)return;
+ if(selectedCharacter==="Cacty"){if(cactyCooldown>0)return;cactyShieldTimer=15;cactyBoostTimer=15;cactyCooldown=50;const stun=(group)=>{if(group.position.distanceTo(player.position)<7){group.userData.cactyFleeUntil=clock.elapsedTime+15;group.userData.cactyStunUntil=clock.elapsedTime+5;}};if(infectedReleased)stun(infected);for(const e of extraInfected)if(e.released)stun(e.group);document.querySelector("#status").textContent="🌵 Колючая защита! Ты защищён 15 секунд.";updateAbilityButton();return;}
+ if(selectedCharacter==="Wattery"){if(watteryWaterForm){if(abilityCooldown>0)return;watteryActiveTimer=10;setAbilityCooldown(45);document.querySelector("#status").textContent="💧 Водяные руки усилили Работу и Навык на 10 секунд!";updateAbilityButton();return;}if(abilityCooldown>0)return;watteryActiveTimer=5;setAbilityCooldown(30);document.querySelector("#status").textContent=nearbyTask&&nearbyTask.type==="shield"?"💦 Вода попала на щиток!":"💦 Водяной всплеск! Подойди к щитку.";updateAbilityButton();return;}
  if(selectedCharacter==="Sweetie"){if(hearts>=maxHearts){document.querySelector("#status").textContent="Здоровье уже полное.";return;}if(leaves<100){document.querySelector("#status").textContent="Нужно 100 листьев для конфеты.";return;}leaves-=100;hearts=Math.min(maxHearts,hearts+1);updateHearts();updateInventory();saveWallet();document.querySelector("#status").textContent="Свитти съела конфету и восстановила 1 сердце!";playGameSound("collect");return;}
  if(selectedCharacter==="Zlati"){if(!zlatiSplit&&abilityCooldown>0)return;useZlatiAbility();return;}
  if(selectedCharacter==="Philly"){if(abilityCooldown>0)return;if(phillyForm==="human")setPhillyForm("nightmare");else setPhillyForm("human");setAbilityCooldown(10);updateAbilityButton();return;}
@@ -1577,7 +1604,7 @@ abilityButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropag
 function grapplePhillyToWall(){const dx=Math.sin(yaw),dz=Math.cos(yaw);let safeX=player.position.x,safeZ=player.position.z,found=false;for(let step=.2;step<=7;step+=.2){const x=player.position.x+dx*step,z=player.position.z+dz*step;if(playerCollides(x,z)){found=true;break;}safeX=x;safeZ=z;}if(!found){document.querySelector("#status").textContent="Повернись к стене, чтобы зацепиться хвостом.";return false;}const pull=Math.hypot(safeX-player.position.x,safeZ-player.position.z);if(pull<.8){document.querySelector("#status").textContent="Слишком близко к стене.";return false;}player.position.x=safeX;player.position.z=safeZ;player.rotation.y=Math.atan2(dx,dz);document.querySelector("#status").textContent="Филли зацепился хвостом и подтянулся к стене!";return true;}
 secondaryAbilityButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(!started||gameOver)return;if(selectedCharacter==="Randoms"){showRandomStats();return;}if(selectedCharacter==="Cartony"){if(cartonyScanCooldown>0)return;cartonyScanTimer=5;cartonyScanCooldown=45;document.querySelector("#status").textContent="🗺️ Разведка! Щитки и заражённые отмечены на карте на 5 секунд.";updateCartonyMap();updateAbilityButton();return;}if(selectedCharacter!=="Philly")return;if(phillyForm==="human"){if(phillySecondaryCooldown>0)return;setPhillyForm("tailed");phillySecondaryCooldown=0;}else if(phillyForm==="tailed"){if(phillySecondaryCooldown>0)return;if(grapplePhillyToWall())phillySecondaryCooldown=30;}else{if(phillySecondaryCooldown>0)return;phillyRoarTimer=3;phillySecondaryCooldown=45;for(const group of [infected,...extraInfected.map(e=>e.group)]){const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();const nx=group.position.x+away.x*2.1,nz=group.position.z+away.z*2.1;if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;}}updateAbilityButton();});
 function updateAbilityButton(){
- const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky","Sweetie","Philly","Zlati","Cardy","Chestly","Cartony","Randoms"].includes(selectedCharacter);
+ const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky","Sweetie","Philly","Zlati","Cardy","Chestly","Cartony","Randoms","Cacty","Wattery"].includes(selectedCharacter);
  abilityButton.style.display=supported&&started?"block":"none";
  secondaryAbilityButton.style.display=["Philly","Cartony","Randoms"].includes(selectedCharacter)&&started?"block":"none";
  if(selectedCharacter==="Philly"){abilityButton.textContent=phillyForm==="human"?"🌱 КОШМАРНАЯ ФОРМА":"↩ ВЕРНУТЬСЯ В ЧЕЛОВЕКА";secondaryAbilityButton.textContent=phillyForm==="human"?"🦎 ФОРМА С ХВОСТОМ":phillyForm==="tailed"?"🪝 ПРИТЯНУТЬСЯ ХВОСТОМ К СТЕНЕ":"📣 РЁВ";abilityButton.disabled=abilityCooldown>0;secondaryAbilityButton.disabled=phillySecondaryCooldown>0;return;}
@@ -1587,10 +1614,10 @@ function updateAbilityButton(){
  if(selectedCharacter==="Cartony"){abilityButton.textContent="🗺️ ВЫБРАТЬ МЕТКУ";abilityButton.disabled=false;secondaryAbilityButton.textContent=cartonyScanCooldown>0?"🔎 РАЗВЕДКА · "+Math.ceil(cartonyScanCooldown)+"с":"🔎 РАЗВЕДКА · 5с";secondaryAbilityButton.disabled=cartonyScanCooldown>0;return;}
  if(selectedCharacter==="Randoms"){abilityButton.textContent="🎲 КРУТКА · 50 ЛИСТЬЕВ";abilityButton.disabled=leaves<50||inventory.every(Boolean);secondaryAbilityButton.textContent="📊 МОИ ХАРАКТЕРИСТИКИ";secondaryAbilityButton.disabled=false;return;}
  if(selectedCharacter==="Sweetie"){abilityButton.textContent="🍬 ЛЕЧЕНИЕ · 100 ЛИСТЬЕВ";abilityButton.disabled=hearts>=maxHearts||leaves<100;return;}
- const active=selectedCharacter==="Chiki"?flightTimer>0:selectedCharacter==="Rebekka"?rebekkaBoostTimer>0:selectedCharacter==="Starri"?starriBoostTimer>0:selectedCharacter==="Sky"?skyInvisibleTimer>0:selectedCharacter==="Landy"?(abilityTimer>0||landyWorkTimer>0):selectedCharacter==="Bob"?abilityTimer>0:false;
- const cd=selectedCharacter==="Chiki"?flightCooldown:abilityCooldown;
- const icons={Danny:"💚",Rebekka:"🌺",Bob:"🌰",Chiki:"🐦",Starri:"⭐",Landy:"🎵",Daisy:"🧩",Sky:"☁️",Sweetie:"🍬",Philly:"🌱",Zlati:"🌷"};
- const names={Danny:"ПАССИВКА · +1 СЕРДЦЕ",Chiki:"ПОЛЁТ",Rebekka:"РЫВОК",Bob:"ЛАЙ",Starri:"ЗВЁЗДНАЯ ЗОНА",Landy:landySongMode?"СПОКОЙНАЯ ПЕСНЯ":"БЫСТРАЯ ПЕСНЯ",Daisy:"ПОВЕРНУТЬ ГРАНЬ",Sky:"РАСТВОРИТЬСЯ"};
+ const active=selectedCharacter==="Cacty"?cactyShieldTimer>0:selectedCharacter==="Wattery"?watteryActiveTimer>0:selectedCharacter==="Chiki"?flightTimer>0:selectedCharacter==="Rebekka"?rebekkaBoostTimer>0:selectedCharacter==="Starri"?starriBoostTimer>0:selectedCharacter==="Sky"?skyInvisibleTimer>0:selectedCharacter==="Landy"?(abilityTimer>0||landyWorkTimer>0):selectedCharacter==="Bob"?abilityTimer>0:false;
+ const cd=selectedCharacter==="Cacty"?cactyCooldown:selectedCharacter==="Chiki"?flightCooldown:abilityCooldown;
+ const icons={Cacty:"🌵",Wattery:"💧",Danny:"💚",Rebekka:"🌺",Bob:"🌰",Chiki:"🐦",Starri:"⭐",Landy:"🎵",Daisy:"🧩",Sky:"☁️",Sweetie:"🍬",Philly:"🌱",Zlati:"🌷"};
+ const names={Cacty:"КОЛЮЧАЯ ЗАЩИТА",Wattery:watteryWaterForm?"ВОССТАНОВЛЕНИЕ":"ВОДЯНОЙ ВСПЛЕСК",Danny:"ПАССИВКА · +1 СЕРДЦЕ",Chiki:"ПОЛЁТ",Rebekka:"РЫВОК",Bob:"ЛАЙ",Starri:"ЗВЁЗДНАЯ ЗОНА",Landy:landySongMode?"СПОКОЙНАЯ ПЕСНЯ":"БЫСТРАЯ ПЕСНЯ",Daisy:"ПОВЕРНУТЬ ГРАНЬ",Sky:"РАСТВОРИТЬСЯ"};
  abilityButton.disabled=selectedCharacter==="Danny"||active||cd>0;
  abilityButton.textContent=selectedCharacter==="Danny"?icons.Danny+" "+names.Danny:icons[selectedCharacter]+" "+(active?"АКТИВНО":cd>0?"ОТКАТ "+Math.ceil(cd)+"с":names[selectedCharacter]||"СПОСОБНОСТЬ");
 }
@@ -1667,7 +1694,7 @@ function updateRandomsInfected(dt){
 }
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
- flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);
+ flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);cactyShieldTimer=Math.max(0,cactyShieldTimer-dt);cactyBoostTimer=Math.max(0,cactyBoostTimer-dt);cactyCooldown=Math.max(0,cactyCooldown-dt);watteryActiveTimer=Math.max(0,watteryActiveTimer-dt);
   if(selectedCharacter==="Chiki"&&chikiWasFlying&&flightTimer<=0){const landing=findChikiLandingPoint(player.position.x,player.position.z);if(landing){player.position.x=landing.x;player.position.z=landing.z;}else{flightTimer=.12;}}
   chikiWasFlying=selectedCharacter==="Chiki"&&flightTimer>0;
   if(selectedCharacter==="Chiki"){
@@ -1824,7 +1851,7 @@ function animate(){
     }else if(enemy.pathTimer<=.05){if(!chasing&&!enemy.garageRush)enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.pathTimer=0;}
    }
   }
-  if(skyInvisibleTimer<=0&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
+  if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
    if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;infectedStun=3;shieldTimer=3;
    infectedAggro=false;searchTimer=0;
    const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);
@@ -1832,7 +1859,7 @@ function animate(){
    if(!(selectedCharacter==="Zlati"&&zlatiSplit)&&hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
   }
   for(const enemy of extraInfected){
-   if(skyInvisibleTimer<=0&&enemy.released&&enemy.group.position.distanceTo(player.position)<1.2&&hitCooldown<=0&&shieldTimer<=0){
+   if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&enemy.released&&enemy.group.position.distanceTo(player.position)<1.2&&hitCooldown<=0&&shieldTimer<=0){
     if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;shieldTimer=3;enemy.stun=3;
     const away=new THREE.Vector3(enemy.group.position.x-player.position.x,0,enemy.group.position.z-player.position.z);
     if(away.lengthSq()>.01){away.normalize();enemy.group.position.addScaledVector(away,1.8);}
