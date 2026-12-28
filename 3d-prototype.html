@@ -1309,7 +1309,7 @@ extraInfected.forEach(e=>{if(e.characterType==="Astrally")buildInfectedAstrallyL
 function createAstrallyHazard(holder){
  const planets=[],colors=[0xb59a58,0x648d65,0x667e9b];
  for(const color of colors){const g=new THREE.Group(),zone=new THREE.Mesh(new THREE.CircleGeometry(3,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.105,side:THREE.DoubleSide,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.y=.035;g.add(zone);const ring=new THREE.Mesh(new THREE.RingGeometry(2.88,3,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.34,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;g.add(ring);const orb=new THREE.Mesh(new THREE.SphereGeometry(.38,14,10),new THREE.MeshStandardMaterial({color,roughness:.8,emissive:color,emissiveIntensity:.08}));orb.position.y=.55;g.add(orb);scene.add(g);planets.push({group:g,timer:0,inactive:0,fall:0});}
- const data={holder,planets,moveTimer:0};holder.group.userData.astraliHazards=data;return data;
+ const data={holder,planets,moveTimer:0};const holderGroup=holder.group||holder;holderGroup.userData.astraliHazards=data;return data;
 }
 const astraliHazards=[];
 if(infected.userData.characterType==="Astrally")astraliHazards.push(createAstrallyHazard(infected));
