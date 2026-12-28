@@ -1287,7 +1287,7 @@ populateResearchNotebooks(allInfected);
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
 let infectedAggro=false,researchEncounterAwarded=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
-let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,shieldTimer=0,noticeTimer=0,fertilizerSpeedTimer=0,gameOver=false;
+let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,playerStunTimer=0,shieldTimer=0,noticeTimer=0,fertilizerSpeedTimer=0,gameOver=false;
 const patrolTarget=new THREE.Vector3(-8,0,11);
 const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
 function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat(maxHearts-hearts);}
@@ -1877,6 +1877,7 @@ function animate(){
  if(!started&&lobby.visible){
   let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+   if(playerStunTimer>0){forward=0;side=0;touchRun=false;}
   const moving=forward!==0||side!==0;
   if(moving){const len=Math.hypot(forward,side);forward/=len;side/=len;const speed=getCharacterWalkSpeed();
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
@@ -1933,7 +1934,7 @@ function animate(){
    }else if(twistedArm){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,0,5,dt);twistedArm.scale.lerp(new THREE.Vector3(1,1,1),Math.min(1,dt*5));}
   }else if(twistedStebly){twistedSpikeWarning.visible=false;twistedVineWarning.visible=false;}
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
-  updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
+  updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);playerStunTimer=Math.max(0,playerStunTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
   doorAnimation=THREE.MathUtils.damp(doorAnimation,garageDoorTarget,5,dt);garageDoor.position.y=doorAnimation;
   if(garageReleaseActive){
    garageReleaseElapsed+=dt;
@@ -2071,7 +2072,7 @@ function animate(){
   }
   if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
    if(infected.userData.characterType==="Wattery"){hitCooldown=.8;infectedAggro=false;searchTimer=0;const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();infected.position.addScaledVector(away,2.2);document.querySelector("#status").textContent="💧 Заражённый Ватери испугался и уплыл!";}
-   else if(infected.userData.characterType==="Cacty"){hitCooldown=1.5;shieldTimer=1.5;infectedStun=1.5;document.querySelector("#status").textContent="🌵 Заражённый Какти оглушил тебя на 1,5 секунды!";}else if(selectedCharacter==="Wattery"&&!watteryWaterForm){hearts=Math.max(0,hearts-1);updateHearts();if(hearts<=0&&!watteryRebirthUsed){watteryRebirthUsed=true;watteryWaterForm=true;maxHearts=1;hearts=1;updateHearts();document.querySelector("#status").textContent="💧 Бутылка разбилась — Ватери переродился в водяную форму!";}else if(hearts<=0)finishRun("Поймано!","Водяная форма Ватери потеряла последнее HP.");hitCooldown=1.5;shieldTimer=3;infectedStun=3;}else if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;infectedStun=Math.max(infectedStun,3);shieldTimer=Math.max(shieldTimer,3);
+   else if(infected.userData.characterType==="Cacty"){hitCooldown=1.5;playerStunTimer=1.5;document.querySelector("#status").textContent="🌵 Заражённый Какти оглушил тебя на 1,5 секунды!";}else if(selectedCharacter==="Wattery"&&!watteryWaterForm){hearts=Math.max(0,hearts-1);updateHearts();if(hearts<=0&&!watteryRebirthUsed){watteryRebirthUsed=true;watteryWaterForm=true;maxHearts=1;hearts=1;updateHearts();document.querySelector("#status").textContent="💧 Бутылка разбилась — Ватери переродился в водяную форму!";}else if(hearts<=0)finishRun("Поймано!","Водяная форма Ватери потеряла последнее HP.");hitCooldown=1.5;shieldTimer=3;infectedStun=3;}else if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;infectedStun=Math.max(infectedStun,3);shieldTimer=Math.max(shieldTimer,3);if(infected.userData.characterType==="Cacty"){infectedStun=0;shieldTimer=0;}
    infectedAggro=false;searchTimer=0;
    const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);
    if(away.lengthSq()>.01){away.normalize();infected.position.addScaledVector(away,1.8);}
@@ -2080,7 +2081,7 @@ function animate(){
   for(const enemy of extraInfected){
    if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&enemy.released&&enemy.group.position.distanceTo(player.position)<1.2&&hitCooldown<=0&&shieldTimer<=0){
     if(enemy.characterType==="Wattery"){hitCooldown=.8;enemy.aggro=false;const away=new THREE.Vector3(enemy.group.position.x-player.position.x,0,enemy.group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();enemy.group.position.addScaledVector(away,2.2);document.querySelector("#status").textContent="💧 Заражённый Ватери испугался и уплыл!";}
-    else if(enemy.characterType==="Cacty"){hitCooldown=1.5;shieldTimer=1.5;enemy.stun=1.5;document.querySelector("#status").textContent="🌵 Заражённый Какти оглушил тебя на 1,5 секунды!";}else if(selectedCharacter==="Wattery"&&!watteryWaterForm){hearts=Math.max(0,hearts-1);updateHearts();if(hearts<=0&&!watteryRebirthUsed){watteryRebirthUsed=true;watteryWaterForm=true;maxHearts=1;hearts=1;updateHearts();document.querySelector("#status").textContent="💧 Бутылка разбилась — Ватери переродился в водяную форму!";}else if(hearts<=0)finishRun("Поймано!","Водяная форма Ватери потеряла последнее HP.");hitCooldown=1.5;shieldTimer=3;enemy.stun=3;}else if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;shieldTimer=Math.max(shieldTimer,3);enemy.stun=Math.max(enemy.stun,3);
+    else if(enemy.characterType==="Cacty"){hitCooldown=1.5;playerStunTimer=1.5;document.querySelector("#status").textContent="🌵 Заражённый Какти оглушил тебя на 1,5 секунды!";}else if(selectedCharacter==="Wattery"&&!watteryWaterForm){hearts=Math.max(0,hearts-1);updateHearts();if(hearts<=0&&!watteryRebirthUsed){watteryRebirthUsed=true;watteryWaterForm=true;maxHearts=1;hearts=1;updateHearts();document.querySelector("#status").textContent="💧 Бутылка разбилась — Ватери переродился в водяную форму!";}else if(hearts<=0)finishRun("Поймано!","Водяная форма Ватери потеряла последнее HP.");hitCooldown=1.5;shieldTimer=3;enemy.stun=3;}else if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;shieldTimer=Math.max(shieldTimer,3);enemy.stun=Math.max(enemy.stun,3);if(enemy.characterType==="Cacty"){enemy.stun=0;shieldTimer=0;}
     const away=new THREE.Vector3(enemy.group.position.x-player.position.x,0,enemy.group.position.z-player.position.z);
     if(away.lengthSq()>.01){away.normalize();enemy.group.position.addScaledVector(away,1.8);}
     if(!(selectedCharacter==="Zlati"&&zlatiSplit)&&hearts<=0)finishRun("Поймано!","Заражённый догнал тебя. Попробуй пройти лабиринт ещё раз.");
