@@ -411,7 +411,7 @@ function makeShopCharacterCard(character,currency){
  const researchRequired=50;
  const requirementsMet=isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25));
  const selected=selectedCharacter===character.id;
- const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px;grid-template-columns:104px 1fr;align-items:center";const portrait=document.createElement("div");portrait.style.cssText="height:104px;border-radius:12px;background:linear-gradient(145deg,#d9e8c7,#7fa77c);overflow:hidden;grid-row:span 2";portrait.innerHTML=characterPortraitSVG(character);
+ const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px;grid-template-columns:1fr;align-items:center";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
  if(isSproutShop&&!requirementsMet)desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
@@ -427,7 +427,7 @@ function makeShopCharacterCard(character,currency){
   document.querySelector("#shopMessage").textContent="Выбран персонаж: "+character.name;
  });
  const about=document.createElement("button");about.textContent="О персонаже";about.addEventListener("click",()=>showCharacterInfo(character));
- buttons.append(buy,about);item.append(portrait,title,desc,buttons);return item;
+ buttons.append(buy,about);item.append(title,desc,buttons);return item;
 }
 function renderShop(){
  setShopTab(activeShopTab);document.querySelector("#shopWallet").textContent="🌰 Шишки: "+cones+" · 🌱 Ростки: "+sprouts;
