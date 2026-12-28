@@ -47,10 +47,10 @@ button,#joystick,#run,#interact{touch-action:none;-webkit-tap-highlight-color:tr
   let panel=document.getElementById("bootError");
   if(!panel){
    panel=document.createElement("div");panel.id="bootError";
-   panel.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:99999;padding:12px;background:#541f2b;color:white;border:2px solid #ffb4b4;border-radius:12px;font:14px Arial;white-space:pre-wrap;overflow-wrap:anywhere";
+   panel.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:100001;padding:12px;background:#541f2b;color:white;border:2px solid #ffb4b4;border-radius:12px;font:14px Arial;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto";
    document.body.appendChild(panel);
   }
-  panel.textContent="Не удалось запустить 3D-сцену. Обнови страницу.\n"+String(message).slice(0,350);
+  const loading=document.getElementById("loadingScreen");if(loading)loading.style.display="none";\n   panel.textContent="Не удалось запустить 3D-сцену. Причина:\\n"+String(message).slice(0,700);
  }
  window.addEventListener("error",function(e){showBootError(e.message||"Ошибка загрузки скрипта");});
  window.addEventListener("unhandledrejection",function(e){showBootError(e.reason?.message||e.reason||"Ошибка загрузки модуля");});
