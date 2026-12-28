@@ -1087,7 +1087,7 @@ function addInfectedLimbs(group){
  group.userData.limbRig=rigs;
 }
 addInfectedLimbs(infected);
-const infectedCount=infectedForPark(PARK_NUMBER);
+const infectedCount=SPECIAL_LOTUS_EVENT?3:infectedForPark(PARK_NUMBER);
 const spawnOffsets=infectedCount===2?[-.48,.48]:infectedCount===3?[-.82,0,.82]:[-1.12,-.38,.38,1.12];
 const homeOffsets=infectedCount===2?[-12,12]:infectedCount===3?[-13,0,13]:[-14,-5,5,14];
 infected.position.set(spawnOffsets[0],0,-20);
