@@ -1450,7 +1450,7 @@ function enterParkImmediate(isTraining=false){
  lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
  document.querySelector("#hud").style.display="block";
- document.querySelector("#help").textContent="WASD / стрелки — движение · Shift — бег · мышь / палец — камера";
+ document.querySelector("#help").textContent=matchMedia("(pointer:coarse)").matches?"Джойстик — движение · кнопка БЕГ — бег · палец — камера":"WASD / стрелки — движение · Shift — бег · мышь — камера · E — выполнять задание";
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
  interactButton.style.display="none";maxHearts=selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:3;
  const savedHP=runParams.get("continue")==="1"?Number(runParams.get("hp")):NaN;
