@@ -1864,21 +1864,43 @@ function isForbiddenAstraliTeleportSpot(x,z){const inGarage=Math.abs(x)<3.8&&z>-
 function openAstrallyTeleportMap(){
  if(astraliTeleportCooldown>0||astraliTeleportTimer>0)return;
  if(!astraliTeleportOverlay){
-  const o=document.createElement("div");o.id="astraliTeleportOverlay";o.style.cssText="display:none;position:fixed;inset:0;z-index:35;align-items:center;justify-content:center;background:#08152699;padding:18px";
-  const panel=document.createElement("div");panel.style.cssText="width:min(88vw,360px);max-height:80vh;overflow:auto;background:#111b31f5;border:2px solid #849ac0;border-radius:18px;padding:14px;box-shadow:0 8px 28px #0009;color:white;display:flex;flex-direction:column;gap:10px";
-  panel.innerHTML="<b style='text-align:center;font-size:16px'>🌀 ТЕЛЕПОРТАЦИЯ К ПЛАНЕТЕ</b><div id='astraliTeleportChoices' style='display:grid;gap:8px'></div><small style='text-align:center;opacity:.8'>Можно переместиться только к уже установленной планете.</small><button id='astraliTeleportClose' style='padding:10px;border-radius:10px;background:#46536d;color:white'>Отмена</button>";
+  const o=document.createElement("div");o.id="astraliTeleportOverlay";o.style.cssText="display:none;position:fixed;inset:0;z-index:35;align-items:center;justify-content:center;background:#081526bb;padding:14px";
+  const panel=document.createElement("div");panel.style.cssText="width:min(94vw,440px);max-height:88vh;overflow:auto;background:#111b31f5;border:2px solid #849ac0;border-radius:20px;padding:14px;box-shadow:0 8px 28px #0009;color:white;display:flex;flex-direction:column;gap:10px";
+  panel.innerHTML="<b style='text-align:center;font-size:18px'>🗺️ КАРТА ПЛАНЕТ</b><div style='text-align:center;font-size:12px;opacity:.8'>Выбери планету на карте, чтобы телепортироваться к ней</div><div id='astraliTeleportMapView' style='position:relative;width:100%;aspect-ratio:1.12;border:2px solid #7893a9;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at center,#28435a,#15283b 72%,#101d30)'><div style='position:absolute;inset:0;background-image:linear-gradient(#8da9c522 1px,transparent 1px),linear-gradient(90deg,#8da9c522 1px,transparent 1px);background-size:10% 10%;pointer-events:none'></div><div style='position:absolute;left:5%;right:5%;top:5%;bottom:5%;border:1px dashed #b6c8d455;border-radius:8px;pointer-events:none'></div><div id='astraliTeleportPlayerMark' style='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:21px;filter:drop-shadow(0 0 5px #fff)' title='Ты'>✦</div><div id='astraliTeleportMapDots'></div></div><div id='astraliTeleportChoices' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px'></div><small style='text-align:center;opacity:.8'>✦ — ты · Планеты показывают своё настоящее положение на этаже.</small><button id='astraliTeleportClose' style='padding:10px;border-radius:10px;background:#46536d;color:white'>Отмена</button>";
   o.append(panel);document.body.append(o);astraliTeleportOverlay=o;astraliTeleportMap=panel.querySelector("#astraliTeleportChoices");
   panel.querySelector("#astraliTeleportClose").addEventListener("pointerdown",e=>{e.preventDefault();clearTimeout(astraliTeleportTimeout);clearInterval(astraliTeleportInterval);astraliTeleportTimer=0;astraliTeleportOverlay.style.display="none";});
  }
  clearTimeout(astraliTeleportTimeout);clearInterval(astraliTeleportInterval);astraliTeleportTimer=0;astraliTeleportTarget=null;
  astraliTeleportMap.innerHTML="";
- const names={yellow:"☀️ Жёлтая планета",green:"🌿 Зелёная планета",blue:"💧 Синяя планета"};
- const available=Object.entries(astraliPlanets).filter(([key,p])=>p&&p.active&&p.flight>=1);
- if(!available.length){astraliTeleportMap.innerHTML="<div style='padding:12px;text-align:center'>Сначала брось планету и дождись, пока она установится.</div>";astraliTeleportOverlay.style.display="flex";return;}
+ const mapView=astraliTeleportOverlay.querySelector("#astraliTeleportMapView"),dots=astraliTeleportOverlay.querySelector("#astraliTeleportMapDots"),playerMark=astraliTeleportOverlay.querySelector("#astraliTeleportPlayerMark");
+ dots.innerHTML="";
+ const names={yellow:"☀️ Жёлтая",green:"🌿 Зелёная",blue:"💧 Синяя"};
+ const colors={yellow:"#f3d45d",green:"#8bd98a",blue:"#72c9f4"};
+ const available=Object.entries(astraliPlanets).filter(([key,p])=>p&&p.active&&p.flight>=1&&p.group);
+ const px=Math.max(0,Math.min(100,(player.position.x+37)/74*100)),pz=Math.max(0,Math.min(100,(player.position.z+37)/74*100));
+ playerMark.style.left=px+"%";playerMark.style.top=pz+"%";
+ if(!available.length){astraliTeleportMap.innerHTML="<div style='grid-column:1/-1;padding:12px;text-align:center;background:#26364b;border-radius:10px'>На карте пока нет планет. Сначала брось планету и дождись, пока она приземлится.</div>";astraliTeleportOverlay.style.display="flex";return;}
+ const choosePlanet=key=>{
+  if(astraliTeleportTimer>0)return;
+  astraliTeleportTarget={key};astraliTeleportTimer=3;
+  astraliTeleportOverlay.querySelector("b").textContent="🌀 ПЕРЕМЕЩЕНИЕ · 3";
+  for(const x of astraliTeleportMap.querySelectorAll("button"))x.disabled=true;
+  for(const x of dots.querySelectorAll("button"))x.disabled=true;
+  astraliTeleportInterval=setInterval(()=>{astraliTeleportTimer=Math.max(0,astraliTeleportTimer-.1);astraliTeleportOverlay.querySelector("b").textContent="🌀 ПЕРЕМЕЩЕНИЕ · "+Math.ceil(astraliTeleportTimer);},100);
+  astraliTeleportTimeout=setTimeout(()=>{
+   clearInterval(astraliTeleportInterval);astraliTeleportInterval=null;astraliTeleportTimer=0;astraliTeleportOverlay.style.display="none";
+   const chosen=astraliPlanets[key];if(!chosen||!chosen.active||chosen.flight<1){document.querySelector("#status").textContent="Планета больше недоступна для телепортации.";return;}
+   const tx0=chosen.group.position.x,tz0=chosen.group.position.z;let landing=null;
+   for(let radius=1.5;radius<=4&&!landing;radius+=.5){for(let angle=0;angle<Math.PI*2;angle+=Math.PI/8){const tx=tx0+Math.cos(angle)*radius,tz=tz0+Math.sin(angle)*radius;if(!playerCollides(tx,tz)&&!isForbiddenAstraliTeleportSpot(tx,tz)){landing={x:tx,z:tz};break;}}}
+   if(!landing){document.querySelector("#status").textContent="Рядом с этой планетой нет безопасного места для телепортации.";return;}
+   player.position.set(landing.x,0,landing.z);astraliTeleportCooldown=40;document.querySelector("#status").textContent="🌀 Астрели телепортировался к выбранной планете!";updateAbilityButton();playGameSound("flight");
+  },3000);
+ };
  for(const [key,p] of available){
-  const b=document.createElement("button");b.type="button";b.textContent=names[key]||"Планета";b.style.cssText="padding:12px;border-radius:11px;background:#34465d;color:white;font-size:15px;border:1px solid #a8c4df";
-  b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(astraliTeleportTimer>0)return;astraliTeleportTarget={key};astraliTeleportTimer=3;astraliTeleportOverlay.querySelector("b").textContent="🌀 ПЕРЕМЕЩЕНИЕ · 3";for(const x of astraliTeleportMap.querySelectorAll("button"))x.disabled=true;astraliTeleportInterval=setInterval(()=>{astraliTeleportTimer=Math.max(0,astraliTeleportTimer-.1);astraliTeleportOverlay.querySelector("b").textContent="🌀 ПЕРЕМЕЩЕНИЕ · "+Math.ceil(astraliTeleportTimer);},100);astraliTeleportTimeout=setTimeout(()=>{clearInterval(astraliTeleportInterval);astraliTeleportInterval=null;astraliTeleportTimer=0;astraliTeleportOverlay.style.display="none";const chosen=astraliPlanets[key];if(!chosen||!chosen.active||chosen.flight<1){document.querySelector("#status").textContent="Планета больше недоступна для телепортации.";return;}const px=chosen.group.position.x,pz=chosen.group.position.z;let landing=null;for(let radius=1.5;radius<=4&&!landing;radius+=.5){for(let a=0;a<Math.PI*2;a+=Math.PI/8){const tx=px+Math.cos(a)*radius,tz=pz+Math.sin(a)*radius;if(!playerCollides(tx,tz)&&!isForbiddenAstraliTeleportSpot(tx,tz)){landing={x:tx,z:tz};break;}}}if(!landing){document.querySelector("#status").textContent="Рядом с этой планетой нет безопасного места для телепортации.";return;}player.position.set(landing.x,0,landing.z);astraliTeleportCooldown=40;document.querySelector("#status").textContent="🌀 Астрели телепортировался к планете!";updateAbilityButton();playGameSound("flight");},3000);});
-  astraliTeleportMap.append(b);
+  const x=Math.max(2,Math.min(98,(p.group.position.x+37)/74*100)),y=Math.max(2,Math.min(98,(p.group.position.z+37)/74*100));
+  const dot=document.createElement("button");dot.type="button";dot.textContent=key==="yellow"?"☀️":key==="green"?"🌿":"💧";dot.title=names[key]||"Планета";dot.style.cssText="position:absolute;left:"+x+"%;top:"+y+"%;transform:translate(-50%,-50%);width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:50%;border:2px solid "+colors[key]+";background:#152238;color:white;font-size:22px;box-shadow:0 0 14px "+colors[key]+"99;z-index:2";
+  dot.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();choosePlanet(key);});dots.append(dot);
+  const b=document.createElement("button");b.type="button";b.textContent=(key==="yellow"?"☀️":key==="green"?"🌿":"💧")+" "+names[key].replace(/^\S+\s/,"");b.style.cssText="padding:10px 4px;min-width:0;min-height:46px;border-radius:10px;background:#263c52;color:white;font-size:12px;border:1px solid "+colors[key];b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();choosePlanet(key);});astraliTeleportMap.append(b);
  }
  astraliTeleportOverlay.style.display="flex";
 }
