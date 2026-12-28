@@ -1198,7 +1198,7 @@ function addInfectedCharacterLook(group,type,index){
  for(let n=0;n<4;n++){const t=.18+n*.2,p=curve.getPoint(t),leafMesh=add(new THREE.SphereGeometry(.095,8,6),leaf,p.x+(n%2?.1:-.1),p.y,p.z+.05);leafMesh.scale.set(.65,1.45,.45);leafMesh.rotation.z=n%2?.65:-.65;
   const thorn=add(new THREE.ConeGeometry(.07,.22,5),darkLeaf,p.x,p.y+.08,p.z+.02);thorn.rotation.z=n%2?-.7:.7;}
  for(const x of [-.34,.34]){const root=add(new THREE.ConeGeometry(.11,.38,6),leaf,x,.18,.04);root.rotation.z=x<0?-.3:.3;}
- group.userData.infectedLook=type;
+ group.userData.infectedAnimationParts={body:base,face};group.userData.infectedLook=type;
 }
 const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery"];
 const infectedSpeeds={Cacty:4.9,Wattery:4.9,Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
@@ -1755,8 +1755,8 @@ function showRandomStats(){
  randomStatsPanel.querySelector("#randomStatsText").textContent=Object.entries(randomStats).map(([k,v])=>({Speed:"Скорость",Stamina:"Стамина",Work:"Работа",Skill:"Навык",Fear:"Страх",Bravery:"Храбрость"}[k]+": "+v+"★")).join(" · ");randomStatsPanel.style.display="grid";
 }
 
-function spawnInfectedCard(owner){const g=new THREE.Group(),card=new THREE.Mesh(new THREE.BoxGeometry(.4,.58,.04),mat(0x342b42)),sigil=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),mat(0xc95b78));g.add(card);sigil.position.z=.03;g.position.set(owner.position.x,.35,owner.position.z);const dx=Math.sin(owner.rotation.y),dz=Math.cos(owner.rotation.y);const x=owner.position.x+dx*3.1,z=owner.position.z+dz*3.1;scene.add(g);infectedCardDrops.push({group:g,x,z,startX:owner.position.x+dx*.65,startZ:owner.position.z+dz*.65,flight:0,life:30});}
-function updateInfectedCardDrops(dt){for(const c of infectedCardDrops){c.life-=dt;c.flight=Math.min(1,c.flight+dt*2.6);c.group.position.set(c.startX+(c.x-c.startX)*c.flight,.22+Math.sin(c.flight*Math.PI)*.7,c.startZ+(c.z-c.startZ)*c.flight);c.group.rotation.y+=dt*1.8;if(c.life<=0)c.group.visible=false;if(c.life>0&&c.flight>=1&&Math.hypot(player.position.x-c.x,player.position.z-c.z)<1.15){const stats=["Speed","Stamina","Work","Skill"],stat=stats[Math.floor(Math.random()*stats.length)],delta=[.5,1,1.5,2][Math.floor(Math.random()*4)];randomsDebuffStat=stat;randomsDebuffDelta=delta;randomsDebuffTimer=7;c.life=0;c.group.visible=false;document.querySelector("#status").textContent="Заражённая карта Карди: "+statNames[stat]+" ↓ "+delta+"★ на 7 секунд!";}}infectedCardDrops=infectedCardDrops.filter(c=>c.life>0);}
+function spawnInfectedCard(owner){const g=new THREE.Group(),card=new THREE.Mesh(new THREE.BoxGeometry(.4,.58,.04),mat(0x342b42)),sigil=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.05),mat(0xc95b78));g.add(card);sigil.position.z=.03;const [x,z]=(()=>{let point=pickupPoint(),tries=0;while(tries++<50&&infectedCardDrops.some(c=>Math.hypot(c.x-point[0],c.z-point[1])<5))point=pickupPoint();return point;})();const dx=Math.sin(owner.rotation.y),dz=Math.cos(owner.rotation.y);const sx=owner.position.x+dx*.65,sz=owner.position.z+dz*.65;g.position.set(sx,.35,sz);scene.add(g);infectedCardDrops.push({group:g,x,z,startX:sx,startZ:sz,flight:0,life:40});}
+function updateInfectedCardDrops(dt){for(const c of infectedCardDrops){c.life-=dt;c.flight=Math.min(1,c.flight+dt*.85);c.group.position.set(c.startX+(c.x-c.startX)*c.flight,.22+Math.sin(c.flight*Math.PI)*1.15,c.startZ+(c.z-c.startZ)*c.flight);c.group.rotation.y+=dt*2.8;if(c.life<=0)c.group.visible=false;if(c.life>0&&c.flight>=1&&Math.hypot(player.position.x-c.x,player.position.z-c.z)<1.15){const stats=["Speed","Stamina","Work","Skill"],stat=stats[Math.floor(Math.random()*stats.length)],delta=[.5,1,1.5,2][Math.floor(Math.random()*4)];randomsDebuffStat=stat;randomsDebuffDelta=delta;randomsDebuffTimer=7;c.life=0;c.group.visible=false;document.querySelector("#status").textContent="Заражённая карта Карди: "+statNames[stat]+" ↓ "+delta+"★ на 7 секунд!";}}infectedCardDrops=infectedCardDrops.filter(c=>c.life>0);}
 function applyRandomsDebuff(){const keys=["Speed","Stamina","Work","Skill","Fear","Bravery"];randomsDebuffStat=keys[Math.floor(Math.random()*keys.length)];randomsDebuffDelta=[.5,1,1.5,2][Math.floor(Math.random()*4)];randomsDebuffTimer=7;document.querySelector("#status").textContent="Заражённый Рэндомс ослабил "+randomsDebuffStat+" на "+randomsDebuffDelta+"★ на 7 секунд!";}
 function cardyEscapeReward(group=infected){if(selectedCharacter!=="Cardy")return;if(group===infected)infectedStun=Math.max(infectedStun,1.5);else{const e=extraInfected.find(v=>v.group===group);if(e)e.stun=Math.max(e.stun,1.5);}stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);document.querySelector("#status").textContent="Карди скрылась: заражённый оглушён, +10% выносливости!";}
 function updateChestlyInfectedHelpers(dt){for(const e of [{group:infected,type:infected.userData.characterType,aggro:infectedAggro||garageRush,holder:infected},...extraInfected.map(v=>({group:v.group,type:v.characterType,aggro:v.aggro||v.garageRush,holder:v}))]){if(e.type!=="Chestly")continue;const h=e.holder;if(!h.chestlyHelpers){const car=buildChestlyToy("car"),plumber=buildChestlyToy("plumber");car.scale.setScalar(.85);plumber.scale.setScalar(.85);car.position.copy(e.group.position).add(new THREE.Vector3(1,0,0));plumber.position.copy(e.group.position).add(new THREE.Vector3(-1,0,0));scene.add(car,plumber);h.chestlyHelpers=[car,plumber];h.chestlySupport=Math.random()<.5?"car":"plumber";}const car=h.chestlyHelpers[0],plumber=h.chestlyHelpers[1],target=e.aggro?player.position:e.group.position;const move=(g,t,speed)=>{g.userData.pathTimer=(g.userData.pathTimer||0)-dt;if(g.userData.pathTimer<=0){g.userData.path=findPath(g.position.x,g.position.z,t.x,t.z);g.userData.pathIndex=0;g.userData.pathTimer=.45;}const path=g.userData.path||[];while(g.userData.pathIndex<path.length&&Math.hypot(g.position.x-path[g.userData.pathIndex].x,g.position.z-path[g.userData.pathIndex].z)<.45)g.userData.pathIndex++;const waypoint=path[g.userData.pathIndex];if(waypoint){const dx=waypoint.x-g.position.x,dz=waypoint.z-g.position.z,d=Math.hypot(dx,dz);if(d>.05){const step=Math.min(d,speed*dt);g.position.x+=dx/d*step;g.position.z+=dz/d*step;g.rotation.y=Math.atan2(dx,dz);}}};if(h.chestlySupport==="car"){move(car,new THREE.Vector3(target.x+Math.sin(clock.elapsedTime*2)*1.5,0,target.z+Math.cos(clock.elapsedTime*2)*1.5),4.9);move(plumber,new THREE.Vector3(e.group.position.x-1,0,e.group.position.z+1),1.6);}else{move(plumber,new THREE.Vector3(target.x-1.6,0,target.z-1.6),4.1);move(car,new THREE.Vector3(e.group.position.x+1,0,e.group.position.z),1.6);}}}
@@ -1880,18 +1880,19 @@ function animate(){
   // Procedural infected animation: idle sway, patrol walk, chase run and hit recoil.
   const animateInfected=(group,moving,running,stunned,phase)=>{
    const rig=group.userData.limbRig;if(!rig)return;
-   const t=clock.elapsedTime*(running?13:moving?7:2.1)+phase;
-   const swing=stunned?0:Math.sin(t)*(running ? 0.95 : moving ? 0.48 : 0.045);
-   for(const limb of rig.arms){if(limb&&limb.pivot&&limb.pivot.rotation)limb.pivot.rotation.x=stunned ? -0.85 : swing*(limb.side||1)*(running?-.85:-.72);}
-   for(const limb of rig.legs){if(limb&&limb.pivot&&limb.pivot.rotation)limb.pivot.rotation.x=stunned ? 0.35 : -swing*(limb.side||1);}
-   group.rotation.x=THREE.MathUtils.damp(group.rotation.x,stunned ? -0.18 : (running ? -0.1 : 0),7,dt);
-   group.rotation.z=THREE.MathUtils.damp(group.rotation.z,stunned ? 0.12 : Math.sin(t*.5)*(moving ? 0.025 : 0.012),6,dt);
+   const t=clock.elapsedTime*(running?15:moving?9:2.2)+phase;
+   const swing=stunned?0:Math.sin(t)*(running?.9:moving?.62:.055);
+   for(const limb of rig.arms){if(limb?.pivot?.rotation){const target=stunned?-.95:swing*(limb.side||1)*(running?-.9:-.78);limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,target,stunned?12:10,dt);limb.pivot.rotation.z=THREE.MathUtils.damp(limb.pivot.rotation.z,stunned?limb.side*-.2:Math.sin(t*.5)*(moving?.035:.018)*limb.side,7,dt);}}
+   for(const limb of rig.legs){if(limb?.pivot?.rotation){const target=stunned?.4:-swing*(limb.side||1);limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,target,stunned?12:10,dt);}}
+   const parts=group.userData.infectedAnimationParts;if(parts){if(parts.body){const baseY=group.userData.infectedBodyBaseY??(group.userData.infectedBodyBaseY=parts.body.position.y);parts.body.position.y=baseY+(stunned?-.08:Math.abs(Math.sin(t*2))*(running?.055:moving?.035:.018));}if(parts.face){const baseY=group.userData.infectedFaceBaseY??(group.userData.infectedFaceBaseY=parts.face.position.y);parts.face.position.y=baseY+(stunned?-.035:Math.abs(Math.sin(t*2))*(running?.04:moving?.025:.014));}}
+   group.rotation.x=THREE.MathUtils.damp(group.rotation.x,stunned?-.2:(running?-.13:moving?-.055:Math.sin(t*.5)*.012),8,dt);
+   group.rotation.z=THREE.MathUtils.damp(group.rotation.z,stunned?.12:Math.sin(t*.5)*(moving?.035:.018),7,dt);
   };
   animateInfected(infected,infectedAggro||garageRush||postKeyHunt,infectedAggro||garageRush||postKeyHunt,infectedStun>0,0);
   for(const enemy of extraInfected)animateInfected(enemy.group,enemy.aggro||enemy.garageRush||enemy.postKeyHunt,enemy.aggro||enemy.garageRush||enemy.postKeyHunt,enemy.stun>0,enemy.home.x);
   // Subtle idle bob and a stronger forward lean while the infected are moving.
   const infectedMoving=infectedAggro||garageRush||postKeyHunt;
-  infected.position.y=.035+Math.sin(clock.elapsedTime*5)*.035;
+  infected.position.y=.02+Math.sin(clock.elapsedTime*5)*.025;
   infected.rotation.z=THREE.MathUtils.damp(infected.rotation.z,infectedMoving?-.09:Math.sin(clock.elapsedTime*1.8)*.025,5,dt);
   infectedBody.rotation.z=Math.sin(clock.elapsedTime*6)*.035;
   infected.traverse(obj=>{if(obj.userData.rarityMarker)obj.material.emissiveIntensity=.24+Math.sin(clock.elapsedTime*3)*.12;});
@@ -1902,7 +1903,7 @@ function animate(){
    const eye=infected.children[eyeIndex];if(eye.material&&eye.material.emissive){eye.material.emissive.setHex(mainGlow);eye.material.emissiveIntensity=mainGlow===0x000000?0:.8;}
   }
   for(const enemy of extraInfected){
-   enemy.group.position.y=.035+Math.sin(clock.elapsedTime*5+enemy.home.x)*.035;
+   enemy.group.position.y=.02+Math.sin(clock.elapsedTime*5+enemy.home.x)*.025;
    enemy.group.traverse(obj=>{if(obj.userData.rarityMarker)obj.material.emissiveIntensity=.24+Math.sin(clock.elapsedTime*3+enemy.home.x)*.12;});
    enemy.group.rotation.z=THREE.MathUtils.damp(enemy.group.rotation.z,enemy.aggro||enemy.garageRush||enemy.postKeyHunt?-.09:Math.sin(clock.elapsedTime*1.8+enemy.home.x)*.025,5,dt);
    for(let eyeIndex=2;eyeIndex<enemy.group.children.length;eyeIndex++){
