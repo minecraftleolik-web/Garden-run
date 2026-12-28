@@ -1283,8 +1283,8 @@ function addInfectedCharacterLook(group,type,index){
  for(const x of [-.34,.34]){const root=add(new THREE.ConeGeometry(.11,.38,6),leaf,x,.18,.04);root.rotation.z=x<0?-.3:.3;}
  group.userData.infectedAnimationParts={body:base,face};group.userData.infectedLook=type;
 }
-const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery"];
-const infectedSpeeds={Cacty:4.9,Wattery:4.9,Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
+const infectedTypes=["Danny","Landy","Starri","Astrali","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery"];
+const infectedSpeeds={Cacty:4.9,Wattery:4.9,Danny:4.6,Landy:4.6,Starri:4.6,Astrali:0,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
 // Randomly choose infected characters for this floor without duplicates.
 const shuffledInfectedTypes=[...infectedTypes];
 for(let i=shuffledInfectedTypes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledInfectedTypes[i],shuffledInfectedTypes[j]]=[shuffledInfectedTypes[j],shuffledInfectedTypes[i]];}
@@ -1295,6 +1295,36 @@ addInfectedCharacterLook(infected,infected.userData.characterType,0);
 addInfectedNameTag(infected,infected.userData.characterType);
 extraInfected.forEach((enemy,index)=>{addInfectedCharacterLook(enemy.group,enemy.characterType,index+1);addInfectedNameTag(enemy.group,enemy.characterType);});
 const allInfected=[{group:infected,rarity:infected.userData.rarity,characterType:infected.userData.characterType},...extraInfected];
+function buildInfectedAstraliLook(group){
+ group.children.forEach(c=>c.visible=false);
+ const add=(geo,material,x,y,z)=>{const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);group.add(m);return m;};
+ add(new THREE.CylinderGeometry(.62,.7,.28,12),mat(0x303342),0,.3,0);
+ const cloak=add(new THREE.ConeGeometry(.68,1.35,10),mat(0x101a35),0,.98,0);cloak.rotation.x=Math.PI;
+ add(new THREE.SphereGeometry(.48,12,10),mat(0x080b16),0,.93,.02).scale.set(1,.8,.8);
+ const sun=add(new THREE.SphereGeometry(.43,18,14),new THREE.MeshStandardMaterial({color:0x9b8650,emissive:0x75602b,emissiveIntensity:.24}),0,1.82,.05);
+ const faceMat=mat(0x24202a);for(const x of [-.14,.14]){add(new THREE.SphereGeometry(.045,8,7),faceMat,x,1.87,.44);const b=add(new THREE.BoxGeometry(.13,.035,.035),faceMat,x,1.99,.43);b.rotation.z=x<0?.18:-.18;}
+ const halo=add(new THREE.TorusGeometry(.57,.045,7,28),mat(0x536078),0,2.38,.03);halo.rotation.x=.22;
+ const pm=[mat(0x8c7844),mat(0x4c7550),mat(0x4a617d)];for(let i=0;i<3;i++){const a=i/3*Math.PI*2;add(new THREE.CylinderGeometry(.012,.012,.34,5),mat(0x515b70),Math.cos(a)*.47,2.2,.03+Math.sin(a)*.22);add(new THREE.SphereGeometry(.105,10,8),pm[i],Math.cos(a)*.47,2,.03+Math.sin(a)*.22);}
+ group.userData.astraliSeated=true;
+}
+if(infected.userData.characterType==="Astrali")buildInfectedAstraliLook(infected);
+extraInfected.forEach(e=>{if(e.characterType==="Astrali")buildInfectedAstraliLook(e.group);});
+function createAstraliHazard(holder){
+ const planets=[],colors=[0xb59a58,0x648d65,0x667e9b];
+ for(const color of colors){const g=new THREE.Group(),zone=new THREE.Mesh(new THREE.CircleGeometry(3,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.105,side:THREE.DoubleSide,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.y=.035;g.add(zone);const ring=new THREE.Mesh(new THREE.RingGeometry(2.88,3,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.34,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;g.add(ring);const orb=new THREE.Mesh(new THREE.SphereGeometry(.38,14,10),new THREE.MeshStandardMaterial({color,roughness:.8,emissive:color,emissiveIntensity:.08}));orb.position.y=.55;g.add(orb);scene.add(g);planets.push({group:g,timer:0,inactive:0,fall:0});}
+ const data={holder,planets,moveTimer:0};holder.group.userData.astraliHazards=data;return data;
+}
+const astraliHazards=[];
+if(infected.userData.characterType==="Astrali")astraliHazards.push(createAstraliHazard(infected));
+for(const e of extraInfected)if(e.characterType==="Astrali")astraliHazards.push(createAstraliHazard(e));
+function relocateAstraliPlanets(data){for(const p of data.planets){const spot=pickupPoint();p.group.position.set(spot[0],0,spot[1]);p.timer=0;}}
+for(const d of astraliHazards)relocateAstraliPlanets(d);
+function updateAstraliHazards(dt){
+ for(const d of astraliHazards){const released=d.holder===infected?infectedReleased:d.holder.released;if(!released||trainingMode)continue;d.moveTimer-=dt;if(d.moveTimer<=0){relocateAstraliPlanets(d);d.moveTimer=10;}
+  for(const p of d.planets){if(p.inactive>0){p.inactive=Math.max(0,p.inactive-dt);p.group.visible=false;if(p.inactive===0){p.group.visible=true;p.timer=0;}continue;}p.group.visible=true;const inside=Math.hypot(player.position.x-p.group.position.x,player.position.z-p.group.position.z)<=3;if(!inside){p.timer=0;p.fall=0;p.group.children[2].position.y=.55;continue;}p.timer+=dt;if(p.timer>=60&&!p.fall)p.fall=.55;if(p.fall>0){p.fall=Math.max(0,p.fall-dt);p.group.children[2].position.y=.55+(1-p.fall/.55)*2.2;if(p.fall===0){hearts=Math.max(0,hearts-1);updateHearts();p.inactive=15;p.timer=0;p.group.visible=false;p.group.children[2].position.y=.55;document.querySelector("#status").textContent="🪐 Планета заражённого Астрели упала на тебя! −1 HP.";if(hearts<=0)finishRun("Поймано!","Заражённая планета Астрели нанесла последний удар.");}}}
+ }
+}
+
 populateResearchNotebooks(allInfected);
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
@@ -2024,7 +2054,7 @@ function animate(){
   const chasingEyeCount=(infectedAggro&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.stun<=0&&!garageRush).length;
   eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
-  if(infectedReleased&&(infectedAggro||garageRush)&&infectedStun<=0){
+  if(infectedReleased&&infected.userData.characterType!=="Astrali"&&(infectedAggro||garageRush)&&infectedStun<=0){
    pathTimer-=dt;
    if(pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.35;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
@@ -2032,7 +2062,7 @@ function animate(){
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
     if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0?.55:1),nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
    }
-  }else if(!trainingMode&&infectedReleased&&infectedStun<=0){
+  }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrali"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
    if(distToGoal<.9){if(infected.userData.inspectTimer<=0)patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
    else{pathTimer-=dt;if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolGoal.x,patrolGoal.z);pathIndex=0;pathTimer=postKeyHunt?.45:.7;}
@@ -2043,7 +2073,7 @@ function animate(){
    }
   }
   for(const enemy of extraInfected){
-   enemy.stun=Math.max(0,enemy.stun-dt);if(enemy.characterType==="Randoms"){enemy.randomsPulse=(enemy.randomsPulse??60)-dt;if(enemy.randomsPulse<=0){applyRandomsDebuff();enemy.randomsPulse=60;}}if(enemy.characterType==="Cardy"){enemy.cardPulse=(enemy.cardPulse??0)-dt;if(enemy.cardPulse<=0){spawnInfectedCard(enemy.group);enemy.cardPulse=30;}}
+   enemy.stun=Math.max(0,enemy.stun-dt);if(enemy.characterType==="Astrali"){enemy.aggro=false;enemy.garageRush=false;enemy.postKeyHunt=false;continue;}if(enemy.characterType==="Randoms"){enemy.randomsPulse=(enemy.randomsPulse??60)-dt;if(enemy.randomsPulse<=0){applyRandomsDebuff();enemy.randomsPulse=60;}}if(enemy.characterType==="Cardy"){enemy.cardPulse=(enemy.cardPulse??0)-dt;if(enemy.cardPulse<=0){spawnInfectedCard(enemy.group);enemy.cardPulse=30;}}
    if(!enemy.released||enemy.stun>0)continue;
    const enemyDistance=enemy.group.position.distanceTo(player.position);
    const enemyLineOfSight=hasLineOfSight(enemy.group),enemyCanSeeAtRange=enemyDistance<17&&enemyLineOfSight&&skyInvisibleTimer<=0,enemyCanAcquire=enemyDistance<10&&enemyLineOfSight&&skyInvisibleTimer<=0;
@@ -2083,7 +2113,7 @@ function animate(){
    if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;
    group.rotation.y=Math.atan2(away.x,away.z);
   }
-  if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
+  if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&infected.userData.characterType!=="Astrali"&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
    if(infected.userData.characterType==="Wattery"){hitCooldown=.8;infectedAggro=false;searchTimer=0;const away=new THREE.Vector3(infected.position.x-player.position.x,0,infected.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();infected.position.addScaledVector(away,2.2);document.querySelector("#status").textContent="💧 Заражённый Ватери испугался и уплыл!";}
    else if(infected.userData.characterType==="Cacty"){hitCooldown=1.5;playerStunTimer=1.5;document.querySelector("#status").textContent="🌵 Заражённый Какти оглушил тебя на 1,5 секунды!";}else if(selectedCharacter==="Wattery"&&!watteryWaterForm){hearts=Math.max(0,hearts-1);updateHearts();if(hearts<=0&&!watteryRebirthUsed){watteryRebirthUsed=true;watteryWaterForm=true;maxHearts=1;hearts=1;updateHearts();document.querySelector("#status").textContent="💧 Бутылка разбилась — Ватери переродился в водяную форму!";}else if(hearts<=0)finishRun("Поймано!","Водяная форма Ватери потеряла последнее HP.");hitCooldown=1.5;shieldTimer=3;infectedStun=3;}else if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;infectedStun=Math.max(infectedStun,3);shieldTimer=Math.max(shieldTimer,3);if(infected.userData.characterType==="Cacty"){infectedStun=0;shieldTimer=0;}
    infectedAggro=false;searchTimer=0;
@@ -2102,7 +2132,7 @@ function animate(){
   for(const fuse of fusePickups){if(!fuse.taken&&Math.hypot(player.position.x-fuse.x,player.position.z-fuse.z)<1.2){fuse.taken=true;fuse.group.visible=false;fusesCollected++;const fuseTask=taskPanels.find(t=>t.type==="fuses"&&!t.done);if(activeTask===fuseTask)document.querySelector("#rootProgress").textContent="Предохранители: "+fusesCollected+"/"+(fuseTask?.fuseGoal||4);document.querySelector("#status").textContent="🔌 Предохранитель найден! "+fusesCollected+" собрано.";playGameSound("collect");}}
   for(const item of itemPickups){if(!item.taken&&Math.hypot(player.position.x-item.x,player.position.z-item.z)<1.25)collectItem(item);}
   updateWrenchThrown(dt);if(cardyThrown&&!cardyThrown.taken){cardyThrown.flight=Math.min(1,cardyThrown.flight+dt*2.1);cardyThrown.group.position.set(cardyThrown.startX+(cardyThrown.x-cardyThrown.startX)*cardyThrown.flight,.22+Math.sin(cardyThrown.flight*Math.PI)*.85,cardyThrown.startZ+(cardyThrown.z-cardyThrown.startZ)*cardyThrown.flight);cardyThrown.group.rotation.y+=dt*2.4;if(cardyThrown.flight>=1&&Math.hypot(player.position.x-cardyThrown.x,player.position.z-cardyThrown.z)<1.25){if(addInventoryItem("card")){scene.remove(cardyThrown.group);cardyThrown=null;document.querySelector("#status").textContent="🃏 Карта подобрана в инвентарь! Используй её кнопкой слота.";playGameSound("collect");}else{document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот, чтобы подобрать карту!";}}}
-  if(selectedCharacter==="Cartony")updateCartonyMap();updateInfectedCardDrops(dt);updateChestlyInfectedHelpers(dt);
+  if(selectedCharacter==="Cartony")updateCartonyMap();updateAstraliHazards(dt);updateInfectedCardDrops(dt);updateChestlyInfectedHelpers(dt);
   nearbyTask=null;let nearestDistance=2.7;
   for(const task of taskPanels){if(task.done||!task.group.visible)continue;const d=Math.hypot(player.position.x-task.x,player.position.z-task.z);if(d<nearestDistance){nearestDistance=d;nearbyTask=task;}}
   if(SPECIAL_LOTUS_EVENT&&twistedStage>=3){if(!twistedScissorsTaken){const sd=Math.hypot(player.position.x,player.position.z-4);if(sd<2.8&&sd<nearestDistance){nearestDistance=sd;nearbyTask="scissors";}}else{for(const root of twistedRoots){if(root.done)continue;const rd=Math.hypot(player.position.x-root.x,player.position.z-root.z);if(rd<2.8&&rd<nearestDistance){nearestDistance=rd;nearbyTask=root;}}}}else if(garageOpenForKey&&!keyCollected){const gd=Math.hypot(player.position.x,player.position.z+20);if(gd<3&&gd<nearestDistance){nearestDistance=gd;nearbyTask="garage";}}
