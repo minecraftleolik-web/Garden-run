@@ -1294,7 +1294,7 @@ function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat
 let twistedStebly=null,twistedArm=null,twistedSpikeWarning=null,twistedVineWarning=null;
 let twistedAttack=null,twistedSpikeCooldown=30,twistedVineCooldown=60,twistedHitFlash=0;
 if(SPECIAL_LOTUS_EVENT){
- twistedStebly=new THREE.Group();twistedStebly.position.set(0,0,-5);scene.add(twistedStebly);
+ twistedStebly=new THREE.Group();twistedStebly.position.set(0,0,-5);twistedStebly.scale.set(1.12,1.85,1.08);scene.add(twistedStebly);
  const bark=mat(0x536b3b),darkBark=mat(0x344c2d),flowerMat=mat(0xe985c6),eyeMat=mat(0x25172a);
  const trunk=new THREE.Mesh(new THREE.CapsuleGeometry(.57,.82,5,10),bark);trunk.position.y=1.02;trunk.castShadow=true;twistedStebly.add(trunk);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.57,16,12),bark);head.position.set(0,1.9,.05);head.castShadow=true;twistedStebly.add(head);
