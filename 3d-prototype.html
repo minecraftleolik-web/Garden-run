@@ -655,7 +655,7 @@ if(SPECIAL_LOTUS_EVENT){
  for(const [x,w] of [[-27.6,14.8],[-9,13.5],[9,13.5],[27.6,14.8]]){const g=new THREE.Group();g.position.set(x,0,0);const trunk=new THREE.Mesh(new THREE.BoxGeometry(w,2.7,.72),gateMat);trunk.position.y=1.35;g.add(trunk);for(let i=0;i<Math.floor(w*1.2);i++){const thorn=new THREE.Mesh(new THREE.ConeGeometry(.16,.65,5),thornMat);thorn.position.set(-w/2+i/(Math.max(1,Math.floor(w*1.2)-1))*w,2.85,.02);thorn.rotation.z=(i%2?-.25:.25);g.add(thorn);}scene.add(g);twistedGateMeshes.push(g);twistedGateBounds.push({minX:x-w/2,maxX:x+w/2,minZ:-.55,maxZ:.55});}
  for(const x of [-18,0,18]){const gate=new THREE.Group();gate.position.set(x,0,0);for(let i=0;i<5;i++){const root=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.85,4,7),thornMat);root.position.set((i-2)*.7,1.05,0);root.rotation.z=(i-2)*.22;gate.add(root);}scene.add(gate);twistedGateMeshes.push(gate);twistedGateBounds.push({minX:x-2.25,maxX:x+2.25,minZ:-.85,maxZ:.85});}
  // Sparse hedge fragments are scattered across section one; they leave broad routes open.
- const hedgeSpots=[[-25,12,0],[-15,22,Math.PI/2],[-4,13,0],[8,25,Math.PI/2],[24,18,0],[27,29,Math.PI/2],[-27,29,Math.PI/2],[-12,10,Math.PI/2],[12,12,0],[1,28,0],[-2,21,Math.PI/2],[20,9,Math.PI/2]];
+ const hedgeSpots=[[-25,12,0],[-15,22,Math.PI/2],[-4,13,0],[8,25,Math.PI/2],[24,18,0],[27,29,Math.PI/2],[-27,29,Math.PI/2],[-12,10,Math.PI/2],[5,30,0],[1,28,0],[-2,21,Math.PI/2],[20,9,Math.PI/2]];
  for(const [hx,hz,angle] of hedgeSpots){
   if(taskSpots.slice(0,25).some(([tx,tz])=>Math.hypot(tx-hx,tz-hz)<3.7))continue;
   const hedge=new THREE.Group();hedge.position.set(hx,0,hz);hedge.rotation.y=angle;
