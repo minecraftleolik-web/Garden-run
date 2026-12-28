@@ -392,7 +392,7 @@ function collectNotebook(item){
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
 const panelWood=mat(0x765034),panelDark=mat(0x253c32),rootMat=mat(0x8c633e),vineMat=mat(0x3c9b50);
-const taskKinds=["vines","timing","wires","tap","fuses"];
+const taskKinds=["vines","timing","tap","fuses","wires"];
 function makeTaskPanel(x,z){
  const type=taskKinds[taskPanels.length%taskKinds.length];
  const group=new THREE.Group();
