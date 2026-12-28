@@ -211,7 +211,19 @@ for(let id=4;id<=10;id++){
   return [nx,nz,nw,nd];
  });
 }
-mazeLayouts[MAP_VARIANT].forEach(a=>block(...a));
+if(SPECIAL_LOTUS_EVENT){
+ // Twisted Lotus: a light, spread-out hedge maze across the FIRST half only.
+ // Short staggered walls leave several broad routes between the tasks.
+ const lotusMaze=[
+  [-19,18,5.2,.9],[-11,21,.9,5.2],[-3,18,5.4,.9],[6,21,.9,5.2],[15,18,5.2,.9],
+  [-22,11,.9,4.8],[-15,13,5.2,.9],[-7,10,.9,4.8],[1,13,5.2,.9],[10,10,.9,4.8],[19,13,5.2,.9],
+  [-18,5,5,.9],[-8,6,5,.9],[3,5,5,.9],[14,6,5,.9],
+  [-21,24,4.5,.9],[-1,25,4.5,.9],[18,24,4.5,.9]
+ ];
+ lotusMaze.forEach(a=>block(...a,2.25,hedgeTop));
+}else{
+ mazeLayouts[MAP_VARIANT].forEach(a=>block(...a));
+}
 {
  let seed=((Number(routeParams.get("park"))||1)*7919+MAP_VARIANT*104729)>>>0;
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
