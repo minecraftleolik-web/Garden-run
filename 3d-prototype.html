@@ -950,10 +950,12 @@ function addInfectedCharacterLook(group,type,index){
 }
 const infectedTypes=["Danny","Landy","Starri","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly"];
 const infectedSpeeds={Danny:4.6,Landy:4.6,Starri:4.6,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
-const infectedTypeOffset=(Math.max(1,PARK_NUMBER)-1)%infectedTypes.length;
-infected.userData.characterType=infectedTypes[infectedTypeOffset];
+// Randomly choose infected characters for this floor without duplicates.
+const shuffledInfectedTypes=[...infectedTypes];
+for(let i=shuffledInfectedTypes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledInfectedTypes[i],shuffledInfectedTypes[j]]=[shuffledInfectedTypes[j],shuffledInfectedTypes[i]];}
+infected.userData.characterType=shuffledInfectedTypes[0];
 infected.userData.speed=infectedSpeeds[infected.userData.characterType];
-extraInfected.forEach((enemy,index)=>{enemy.characterType=infectedTypes[(infectedTypeOffset+index+1)%infectedTypes.length];enemy.speed=infectedSpeeds[enemy.characterType];enemy.group.userData.characterType=enemy.characterType;enemy.group.userData.speed=enemy.speed;});
+extraInfected.forEach((enemy,index)=>{enemy.characterType=shuffledInfectedTypes[index+1];enemy.speed=infectedSpeeds[enemy.characterType];enemy.group.userData.characterType=enemy.characterType;enemy.group.userData.speed=enemy.speed;});
 addInfectedCharacterLook(infected,infected.userData.characterType,0);
 extraInfected.forEach((enemy,index)=>addInfectedCharacterLook(enemy.group,enemy.characterType,index+1));
 const allInfected=[{group:infected,rarity:infected.userData.rarity,characterType:infected.userData.characterType},...extraInfected];
