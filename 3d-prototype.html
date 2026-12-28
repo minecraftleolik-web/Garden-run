@@ -887,6 +887,9 @@ function applyCharacterAppearance(){
  if(character.id==="Zlati"){body.geometry=new THREE.CylinderGeometry(.48,.34,.92,10);body.position.y=1.0;}
  body.material.color.setHex(character.color);face.material.color.setHex(character.face);
  const isPlasticPair=character.id==="Philly"||character.id==="Zlati";
+ // Chiki is a bird: hide humanoid arms; animate the wings instead.
+ for(const limb of limbRig.arms)limb.pivot.visible=character.id!=="Chiki";
+ for(const foot of playerFeet)foot.material.color.setHex(character.id==="Chiki"?0xe6a34a:character.color);
  if(isPlasticPair){body.material=new THREE.MeshPhysicalMaterial({color:character.color,roughness:.2,metalness:0,clearcoat:.9,clearcoatRoughness:.16});face.material=new THREE.MeshPhysicalMaterial({color:character.face,roughness:.18,metalness:0,clearcoat:.95,clearcoatRoughness:.12});}
  else{body.material=mat(character.color);face.material=mat(character.face);}
  feet.color.setHex(character.color===0x62bd62?0x356d45:character.color);
@@ -929,13 +932,15 @@ function applyCharacterAppearance(){
  }else if(character.id==="Chiki"){
   const wingMat=mat(0x67b85d),featherMat=mat(0xffd66e),wings=[];
   for(const side of [-1,1]){
-   const wingPivot=new THREE.Group();wingPivot.position.set(side*.4,1.2,.02);characterAccessory.add(wingPivot);
-   const wing=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),wingMat);wing.scale.set(.55,1.35,.35);wing.position.set(side*.16,0,0);wing.rotation.z=side*-.35;wingPivot.add(wing);
-   const feather=new THREE.Mesh(new THREE.SphereGeometry(.12,8,7),featherMat);feather.scale.set(.8,1.35,.35);feather.position.set(side*.2,.27,.1);wingPivot.add(feather);
+   const wingPivot=new THREE.Group();wingPivot.position.set(side*.34,1.22,.02);characterAccessory.add(wingPivot);
+   const wing=new THREE.Mesh(new THREE.SphereGeometry(.25,12,9),wingMat);wing.scale.set(.62,1.48,.38);wing.position.set(side*.18,0,0);wing.rotation.z=side*-.3;wingPivot.add(wing);
+   for(let f=0;f<3;f++){const feather=new THREE.Mesh(new THREE.SphereGeometry(.105,9,7),featherMat);feather.scale.set(.75,1.55,.38);feather.position.set(side*(.23+f*.045),-.18-f*.12,.08);wingPivot.add(feather);}
    wings.push({pivot:wingPivot,side});
   }
   characterAccessory.userData.chikiWings=wings;
   const crest=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),mat(0x75b95b));crest.scale.set(.65,1.4,.4);crest.position.set(0,2.02,.08);characterAccessory.add(crest);
+  const beak=new THREE.Mesh(new THREE.ConeGeometry(.105,.24,5),mat(0xe6a34a));beak.rotation.x=Math.PI/2;beak.position.set(0,1.57,.48);characterAccessory.add(beak);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,7),featherMat);tail.rotation.x=-Math.PI/2;tail.position.set(0,.96,-.39);characterAccessory.add(tail);
  }else if(character.id==="Starri"){
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.27),mat(0xffe36b));star.position.set(0,2.02,.08);characterAccessory.add(star);
  }else if(character.id==="Landy"){
