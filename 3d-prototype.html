@@ -1352,7 +1352,7 @@ const patrolTarget=new THREE.Vector3(-8,0,11);
 const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
 function updateHearts(){heartsEl.textContent="♥ ".repeat(hearts)+"♡ ".repeat(maxHearts-hearts);}
 let twistedStebly=null,twistedArm=null,twistedSpikeWarning=null,twistedVineWarning=null;
-let twistedAttack=null,twistedSpikeCooldown=30,twistedVineCooldown=60,twistedHitFlash=0;
+let twistedAttack=null,twistedSpikeCooldown=30,twistedVineCooldown=60,twistedHitFlash=0,twistedSearchTimer=0,twistedLastKnownPosition=null;
 if(SPECIAL_LOTUS_EVENT){
  twistedStebly=new THREE.Group();twistedStebly.position.set(0,0,-5);twistedStebly.scale.set(1.12,1.85,1.08);scene.add(twistedStebly);
  const bark=mat(0x536b3b),darkBark=mat(0x344c2d),flowerMat=mat(0xe985c6),eyeMat=mat(0x25172a);
@@ -1365,6 +1365,7 @@ if(SPECIAL_LOTUS_EVENT){
  const armMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,4,8),darkBark);armMesh.position.set(.15,-.48,.08);armMesh.rotation.z=-.42;twistedArm.add(armMesh);
  const hand=new THREE.Mesh(new THREE.SphereGeometry(.23,10,8),bark);hand.position.set(.34,-.94,.08);twistedArm.add(hand);
  for(let i=0;i<3;i++){const thorn=new THREE.Mesh(new THREE.ConeGeometry(.07,.38,6),darkBark);thorn.position.set(.28+i*.1,-.82,.22);thorn.rotation.z=-.6;twistedArm.add(thorn);}
+ const twistedArmSpike=new THREE.Mesh(new THREE.ConeGeometry(.13,1.05,7),mat(0x263b20));twistedArmSpike.rotation.x=Math.PI/2;twistedArmSpike.position.set(.34,-.94,.72);twistedArmSpike.name="twistedArmSpike";twistedArmSpike.visible=false;twistedArm.add(twistedArmSpike);
  twistedSpikeWarning=new THREE.Mesh(new THREE.RingGeometry(1.7,2.05,40),new THREE.MeshBasicMaterial({color:0xff2525,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));twistedSpikeWarning.rotation.x=-Math.PI/2;twistedSpikeWarning.position.y=.045;twistedSpikeWarning.visible=false;scene.add(twistedSpikeWarning);
  twistedVineWarning=new THREE.Mesh(new THREE.BoxGeometry(1,.035,1),new THREE.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.78,depthWrite:false}));twistedVineWarning.position.y=.055;twistedVineWarning.visible=false;scene.add(twistedVineWarning);
 }
@@ -2100,8 +2101,11 @@ function animate(){
    twistedSpikeCooldown=Math.max(0,twistedSpikeCooldown-dt);twistedVineCooldown=Math.max(0,twistedVineCooldown-dt);
    if(phase>=2){
     const dx=player.position.x-twistedStebly.position.x,dz=player.position.z-twistedStebly.position.z,dist=Math.hypot(dx,dz)||1;
-    const speed=phase>=3?4.9:4.6;const target=twistedInspectTarget;const moveLen=target?Math.hypot(target.x-twistedStebly.position.x,target.z-twistedStebly.position.z):dist;
-    if(!twistedAttack&&target&&moveLen>1.25){const mx=(target.x-twistedStebly.position.x)/moveLen,mz=(target.z-twistedStebly.position.z)/moveLen;twistedStebly.position.x+=mx*speed*dt;twistedStebly.position.z+=mz*speed*dt;twistedStebly.rotation.y=Math.atan2(mx,mz);}else if(target){twistedInspectTarget=null;twistedStebly.rotation.y=THREE.MathUtils.damp(twistedStebly.rotation.y,Math.atan2(player.position.x-twistedStebly.position.x,player.position.z-twistedStebly.position.z),3,dt);}else if(!twistedAttack&&dist>1.55){twistedStebly.position.x+=dx/dist*speed*dt;twistedStebly.position.z+=dz/dist*speed*dt;twistedStebly.rotation.y=Math.atan2(dx,dz);}
+    const seesPlayer=dist<17&&hasLineOfSight(twistedStebly);
+    if(seesPlayer){twistedLastKnownPosition=player.position.clone();twistedSearchTimer=3;}else twistedSearchTimer=Math.max(0,twistedSearchTimer-dt);
+    const pursuing=seesPlayer||twistedSearchTimer>0;
+    const speed=phase>=3?4.9:4.6;const target=twistedInspectTarget||(pursuing?twistedLastKnownPosition:null);const moveLen=target?Math.hypot(target.x-twistedStebly.position.x,target.z-twistedStebly.position.z):dist;
+    if(!twistedAttack&&target&&moveLen>1.25){const mx=(target.x-twistedStebly.position.x)/moveLen,mz=(target.z-twistedStebly.position.z)/moveLen;twistedStebly.position.x+=mx*speed*dt;twistedStebly.position.z+=mz*speed*dt;twistedStebly.rotation.y=Math.atan2(mx,mz);}else if(target){if(twistedInspectTarget)twistedInspectTarget=null;if(!pursuing)twistedLastKnownPosition=null;twistedStebly.rotation.y=THREE.MathUtils.damp(twistedStebly.rotation.y,Math.atan2(player.position.x-twistedStebly.position.x,player.position.z-twistedStebly.position.z),3,dt);}
     if(!twistedAttack){
      if(twistedSpikeCooldown<=0){twistedAttack={type:"spikes",time:3,x:player.position.x,z:player.position.z};twistedSpikeCooldown=30;twistedSpikeWarning.position.set(player.position.x,.045,player.position.z);twistedSpikeWarning.visible=true;}
      else if(twistedVineCooldown<=0){const tx=player.position.x, tz=player.position.z;twistedAttack={type:"vine",time:2,x:tx,z:tz};twistedVineCooldown=60;const vx=tx-twistedStebly.position.x,vz=tz-twistedStebly.position.z,len=Math.max(1,Math.hypot(vx,vz));twistedVineWarning.position.set((tx+twistedStebly.position.x)/2,.055,(tz+twistedStebly.position.z)/2);twistedVineWarning.scale.set(.62,1,len);twistedVineWarning.rotation.y=Math.atan2(vx,vz);twistedVineWarning.visible=true;}
@@ -2109,7 +2113,7 @@ function animate(){
    }
    if(twistedAttack){
     twistedAttack.time-=dt;
-    if(twistedAttack.type==="vine"){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,-1.05,8,dt);twistedVineWarning.visible=true;const reach=Math.max(0,1-twistedAttack.time/2);twistedArm.scale.set(1,1+reach*.35,1+reach*.9);}
+    if(twistedAttack.type==="vine"){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,-1.05,8,dt);twistedVineWarning.visible=true;const reach=Math.max(0,1-twistedAttack.time/2);twistedArm.scale.set(1,1+reach*.35,1+reach*.9);twistedArmSpike.visible=true;twistedArmSpike.scale.set(1,.35+reach*1.35,1);}
     else{twistedSpikeWarning.material.opacity=.45+Math.sin(clock.elapsedTime*12)*.35;twistedSpikeWarning.visible=true;}
     if(twistedAttack.time<=0){
      if(twistedAttack.type==="spikes"){
@@ -2131,7 +2135,7 @@ function animate(){
      }
      twistedAttack=null;
     }
-   }else if(twistedArm){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,0,5,dt);twistedArm.scale.lerp(new THREE.Vector3(1,1,1),Math.min(1,dt*5));}
+   }else if(twistedArm){twistedArm.rotation.x=THREE.MathUtils.damp(twistedArm.rotation.x,0,5,dt);twistedArm.scale.lerp(new THREE.Vector3(1,1,1),Math.min(1,dt*5));const spike=twistedArm.getObjectByName("twistedArmSpike");if(spike)spike.visible=false;}
   }else if(twistedStebly){twistedSpikeWarning.visible=false;twistedVineWarning.visible=false;}
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
   updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);playerStunTimer=Math.max(0,playerStunTimer-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);for(let i=fertilizerSpeedBuffs.length-1;i>=0;i--){fertilizerSpeedBuffs[i].time-=dt;if(fertilizerSpeedBuffs[i].time<=0)fertilizerSpeedBuffs.splice(i,1);}
