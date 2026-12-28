@@ -1252,11 +1252,6 @@ addEventListener('keydown',e=>{
    else if(activeTask.type==='timing')stopTiming();
    else if(activeTask.type==='tap')document.querySelector('#tapPad')?.click();
    else if(activeTask.type==='fuses')document.querySelector('#insertFuses')?.click();
-   else if(activeTask.type==='wires'){
-    const focused=document.activeElement;
-    const wire=focused&&focused.closest&&focused.closest('#wireGrid button:not(:disabled)');
-    if(wire)wire.click();else document.querySelector('#wireGrid button:not(:disabled)')?.click();
-   }
   }else openTask(nearbyTask);
  }
  if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}
