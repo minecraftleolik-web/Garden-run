@@ -88,7 +88,7 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bd7d1);
+scene.background=new THREE.Color(EVENT_VARIANT==="night"?0x111a31:0x9bd7d1);
 scene.fog=new THREE.Fog(0x9bd7d1,32,75);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,120);
 const routeParams=new URLSearchParams(location.search);
@@ -1288,7 +1288,7 @@ interactButton.addEventListener("click",()=>{
  else if(started){openTask(nearbyTask);}
 });
 function enterParkImmediate(isTraining=false){
- trainingMode=isTraining;if(selectedCharacter==="Randoms")rollRandomStats();runExhaustedTimer=0;cartonyScanTimer=0;cartonyScanCooldown=0;stamina=Math.min(stamina,getMaxStamina());randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
+ trainingMode=isTraining;puddleSlowTimer=0;if(EVENT_VARIANT==="rain"&&!isTraining)startRainEvent();else stopRainEvent();if(selectedCharacter==="Randoms")rollRandomStats();runExhaustedTimer=0;cartonyScanTimer=0;cartonyScanCooldown=0;stamina=Math.min(stamina,getMaxStamina());randomsDebuffTimer=0;cardBuffTimer=0;cartonyMarkers=[];infectedCardDrops.forEach(c=>scene.remove(c.group));infectedCardDrops=[];lastPickupEvent={x:0,z:0,seq:0};chestlyCommand="follow";
  lobby.remove(player);parkWorld.add(player);
  lobby.visible=false;parkWorld.visible=true;
  scene.background=new THREE.Color(0x9bd7d1);
@@ -1300,13 +1300,23 @@ function enterParkImmediate(isTraining=false){
  hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);yaw=Math.PI/2;pitch=.22;infected.position.copy(safeGardenPoint(-20,-20));extraInfected.forEach((enemy,i)=>enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20)));started=true;startBusDoorCountdown();
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
-let loadingActive=false,loadingSequence=0;
+let loadingActive=false,loadingSequence=0,puddleSlowTimer=0,puddles=[],rainSystem=null,starriNightLight=null;
 function showGardenLoading(duration=7000,subtitle="Подготавливаем следующий этаж..."){
  const screen=document.querySelector("#loadingScreen"),fill=document.querySelector("#loadingFill"),percent=document.querySelector("#loadingPercent"),caption=document.querySelector("#loadingSubtitle");if(!screen)return Promise.resolve();const sequence=++loadingSequence;loadingActive=true;screen.classList.remove("fade");screen.style.display="grid";caption.textContent=subtitle;fill.style.width="0%";percent.textContent="0%";
  const tips=["Проверь характеристики персонажа перед забегом.","Не забывай собирать блокноты заражённых.","Некоторые предметы могут спасти в трудный момент.","Смотри по сторонам: заражённые могут быть рядом.","Работа и навык помогают проходить щитки быстрее."];
  return new Promise(resolve=>{const start=performance.now();function tick(now){if(sequence!==loadingSequence){resolve();return;}const p=Math.min(1,(now-start)/duration);fill.style.width=(p*100).toFixed(0)+"%";percent.textContent=Math.floor(p*100)+"%";if(p>=1){screen.classList.add("fade");setTimeout(()=>{if(sequence===loadingSequence){screen.style.display="none";loadingActive=false;}resolve();},460);return;}if(p>.22&&p<.24)caption.textContent=tips[Math.floor(Math.random()*tips.length)];requestAnimationFrame(tick);}requestAnimationFrame(tick);});
 }
 async function enterPark(isTraining=false){if(loadingActive)return;if(!isTraining&&PARK_NUMBER===1&&routeParams.get("continue")!=="1")await showGardenLoading(7000,"Открываем ворота первого этажа...");enterParkImmediate(isTraining);}
+function startRainEvent(){
+ if(!rainSystem){const count=190,positions=new Float32Array(count*6);for(let i=0;i<count;i++){const k=i*6;positions[k]=(Math.random()-.5)*34;positions[k+1]=Math.random()*15;positions[k+2]=(Math.random()-.5)*34;positions[k+3]=positions[k];positions[k+4]=positions[k+1]-.65;positions[k+5]=positions[k+2];}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const rain=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9d8f0,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);rainSystem={rain,positions,count};}
+ rainSystem.rain.visible=true;puddles.forEach(p=>scene.remove(p.group));puddles=[];
+ for(let i=0;i<6;i++){const [x,z]=pickupPoint(),g=new THREE.Group(),radius=.72+Math.random()*.42,water=new THREE.Mesh(new THREE.CircleGeometry(radius,20),new THREE.MeshStandardMaterial({color:0x4b8da9,transparent:true,opacity:.62,roughness:.18}));water.rotation.x=-Math.PI/2;water.position.y=.025;g.add(water);const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.025,6,22),mat(0x83b9c9));rim.rotation.x=Math.PI/2;rim.position.y=.035;g.add(rim);g.position.set(x,0,z);scene.add(g);puddles.push({group:g,x,z,radius});}
+}
+function stopRainEvent(){if(rainSystem)rainSystem.rain.visible=false;puddles.forEach(p=>scene.remove(p.group));puddles=[];puddleSlowTimer=0;}
+function updateRainEvent(dt){
+ if(EVENT_VARIANT!=="rain"||!rainSystem||!rainSystem.rain.visible)return;
+ const p=rainSystem.positions;for(let i=0;i<rainSystem.count;i++){const k=i*6;p[k]=player.position.x+((p[k]-player.position.x+17)%34+34)%34-17;p[k+2]=player.position.z+((p[k+2]-player.position.z+17)%34+34)%34-17;p[k+1]-=dt*15;if(p[k+1]<.2)p[k+1]=12+Math.random()*4;p[k+3]=p[k];p[k+4]=p[k+1]-.65;p[k+5]=p[k+2];}rainSystem.rain.geometry.attributes.position.needsUpdate=true;
+}
 function updateLobbyInteraction(){
  const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
  const researchDistance=Math.hypot(player.position.x-7,player.position.z+4);
@@ -1323,6 +1333,7 @@ const clock=new THREE.Clock();let walkTime=0,stamina=100,runExhaustedTimer=0,fli
 let abilityTimer=0,abilityCooldown=0,rebekkaBoostTimer=0,starriBoostTimer=0,starriSlowTimer=0,landyWorkTimer=0,skyInvisibleTimer=0,landySongMode=0,cartonyScanTimer=0,cartonyScanCooldown=0;
 let cardBuffTimer=0,cardBuffStat="",cardBuffDelta=0,cardyThrown=null,chestlySplit=false,chestlyParts=[],cartonyMapEl=null,cartonyMarkers=[],cartonyMarkerMode="shield",randomsDebuffTimer=0,randomsDebuffStat="",randomsDebuffDelta=0,randomsPulse=60,infectedCardDrops=[],lastPickupEvent={x:0,z:0,seq:0},chestlyCommand="follow",chestlyCommandCooldown=0;
 const starZone=new THREE.Mesh(new THREE.RingGeometry(2.15,2.38,48),new THREE.MeshBasicMaterial({color:0xffe36b,side:THREE.DoubleSide,transparent:true,opacity:.8}));starZone.rotation.x=-Math.PI/2;starZone.visible=false;scene.add(starZone);
+starriNightLight=new THREE.PointLight(0xffe69a,3.2,15);starriNightLight.position.set(0,2.1,.1);starriNightLight.visible=false;player.add(starriNightLight);
 const abilityButton=document.querySelector("#abilityButton");
 const secondaryAbilityButton=document.createElement("button");secondaryAbilityButton.id="secondaryAbilityButton";secondaryAbilityButton.style.cssText="display:none;position:fixed;right:24px;bottom:205px;z-index:7;background:#d7c4f2;color:#35234b;max-width:190px";document.body.appendChild(secondaryAbilityButton);
 let phillyForm="human",phillySecondaryCooldown=0,phillyRoarTimer=0;
@@ -1491,7 +1502,7 @@ function animate(){
   updateLobbyInteraction();
  }
  if(started){
-  updateChestlyParts(dt);
+  updateRainEvent(dt);puddleSlowTimer=Math.max(0,puddleSlowTimer-dt);if(EVENT_VARIANT==="rain"&&!trainingMode&&puddles.some(p=>Math.hypot(player.position.x-p.x,player.position.z-p.z)<p.radius))puddleSlowTimer=.25;starriNightLight.visible=EVENT_VARIANT==="night"&&selectedCharacter==="Starri";if(starriNightLight.visible)starriNightLight.intensity=3.2+Math.sin(clock.elapsedTime*3)*.35;updateChestlyParts(dt);
   updateRandomsInfected(dt);
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
   updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
@@ -1650,7 +1661,8 @@ function animate(){
   if(running){stamina=Math.max(0,stamina-12*dt*zlatiStaminaFactor*(1.3-staminaStars*.06));if(stamina<=0)runExhaustedTimer=2;}
   else stamina=Math.min(staminaMax,stamina+(14+staminaStars*1.2)*dt*(selectedCharacter==="Zlati"&&zlatiSplit&&zlatiActivePart==="legs"?1.25:1));
   document.querySelector("#staminaFill").style.width=(stamina/staminaMax*100)+"%";
-  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const baseWalkSpeed=getCharacterWalkSpeed();const speed=(flightTimer>0?5.2:(running?baseWalkSpeed+3:baseWalkSpeed))*(shieldTimer>0?1.25:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
+  if(moving&&!activeTask){const len=Math.hypot(forward,side);forward/=len;side/=len;const baseWalkSpeed=getCharacterWalkSpeed();const slowedStars=puddleSlowTimer>0?Math.max(1,getCharacterStat("Speed")-1):getCharacterStat("Speed"),lo=Math.max(1,Math.min(5,Math.floor(slowedStars))),hi=Math.max(1,Math.min(5,Math.ceil(slowedStars))),wetWalkSpeed=WALK_SPEED_BY_STARS[lo]+(WALK_SPEED_BY_STARS[hi]-WALK_SPEED_BY_STARS[lo])*(slowedStars-Math.floor(slowedStars));
+    const speed=(flightTimer>0?5.2:(running?wetWalkSpeed+3:wetWalkSpeed))*(shieldTimer>0?1.25:1)*(starriBoostTimer>0?1.25:1)*(fertilizerSpeedTimer>0?1.35:1);
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
@@ -1664,7 +1676,9 @@ function animate(){
   else if(nearbyTask==="garage")document.querySelector('#status').textContent='Подойди и забери ключи от автобуса';
   else if(nearbyTask)document.querySelector('#status').textContent='Нажми E, чтобы починить щиток';
   else if(notebooks.some(n=>!n.taken&&Math.hypot(player.position.x-n.x,player.position.z-n.z)<2.2))document.querySelector('#status').textContent='Рядом блокнот — подойди и забери';
-  else document.querySelector('#status').textContent=running&&moving?'Персонаж бежит':'Исследуй садовый лабиринт';
+  else if(puddleSlowTimer>0)document.querySelector('#status').textContent='💧 Скользкая лужа! Скорость −1★';
+   else if(EVENT_VARIANT==="night"&&selectedCharacter!=="Starri")document.querySelector('#status').textContent='🌙 Ночь: видимость снижена';
+   else document.querySelector('#status').textContent=running&&moving?'Персонаж бежит':'Исследуй садовый лабиринт';
  }
  renderer.render(scene,camera);
 }
