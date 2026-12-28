@@ -1354,7 +1354,7 @@ function restartRunImmediate(){
 }
 async function restartRun(){if(loadingActive)return;restartRunImmediate();}
 document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvailable)goToNextPark();else returnToLobby();});
-let chasePath=[],pathTimer=0,pathIndex=0;
+let chasePath=[],pathTimer=0,pathIndex=0,lastKnownPlayerPosition=player.position.clone();
 const INFECTED_SPEED=2.7;
 function findPath(sx,sz,tx,tz){
  const cell=0.75, key=(x,z)=>x+','+z;
@@ -1998,22 +1998,21 @@ function animate(){
   }
   const distance=infected.position.distanceTo(player.position);if(!infectedAggro&&!garageRush&&!postKeyHunt&&infected.userData.characterType==="Cartony"&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==infected.userData.lastPickupSeq){infected.userData.lastPickupSeq=lastPickupEvent.seq;infected.userData.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);infected.userData.inspectTimer=3;pathTimer=0;}if(infected.userData.inspectTimer>0)infected.userData.inspectTimer=Math.max(0,infected.userData.inspectTimer-dt);if(infected.userData.characterType==="Randoms"){infected.userData.randomsPulse=(infected.userData.randomsPulse??60)-dt;if(infected.userData.randomsPulse<=0){applyRandomsDebuff();infected.userData.randomsPulse=60;}}if(infected.userData.characterType==="Cardy"){infected.userData.cardPulse=(infected.userData.cardPulse??0)-dt;if(infected.userData.cardPulse<=0){spawnInfectedCard(infected);infected.userData.cardPulse=30;}}
   if(garageRush&&infectedReleased&&Math.hypot(infected.position.x-15.7,infected.position.z-14.95)<1.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
-  const lineOfSight=hasLineOfSight(infected),visible=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
-  if(garageRush&&visible&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;searchTimer=4;}
+  const lineOfSight=hasLineOfSight(infected),canSeeAtRange=distance<17&&lineOfSight&&skyInvisibleTimer<=0,canAcquire=distance<10&&lineOfSight&&skyInvisibleTimer<=0;
+  if(garageRush&&canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;searchTimer=3;lastKnownPlayerPosition.copy(player.position);}
   else if(garageRush){infectedAggro=false;searchTimer=0;}
-  else if(visible&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;searchTimer=4;if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){awardInfectedResearch(infected.userData.characterType,5);researchEncounterAwarded=true;updateCollectibles();}}
+  else if(canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;searchTimer=3;lastKnownPlayerPosition.copy(player.position);if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){awardInfectedResearch(infected.userData.characterType,5);researchEncounterAwarded=true;updateCollectibles();}}
   else if(infectedAggro){
-   // Hiding behind an obstacle makes the infected lose the player faster.
-   if(distance<10&&!lineOfSight)searchTimer=Math.min(searchTimer,2);
-   searchTimer-=dt;
-   if(distance>14||searchTimer<=0){infectedAggro=false;cardyEscapeReward(infected);}
+   if(canSeeAtRange&&!(selectedCharacter==="Bob"&&abilityTimer>0)){lastKnownPlayerPosition.copy(player.position);searchTimer=3;}
+   else searchTimer-=dt;
+   if(searchTimer<=0){infectedAggro=false;cardyEscapeReward(infected);}
   }
   const chasingEyeCount=(infectedAggro&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.stun<=0&&!garageRush).length;
   eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&(infectedAggro||garageRush)&&infectedStun<=0){
    pathTimer-=dt;
-   if(pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:chaseTarget.x,garageRush?14.95:chaseTarget.z);pathIndex=0;pathTimer=.35;}
+   if(pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.35;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
@@ -2033,17 +2032,17 @@ function animate(){
    enemy.stun=Math.max(0,enemy.stun-dt);if(enemy.characterType==="Randoms"){enemy.randomsPulse=(enemy.randomsPulse??60)-dt;if(enemy.randomsPulse<=0){applyRandomsDebuff();enemy.randomsPulse=60;}}if(enemy.characterType==="Cardy"){enemy.cardPulse=(enemy.cardPulse??0)-dt;if(enemy.cardPulse<=0){spawnInfectedCard(enemy.group);enemy.cardPulse=30;}}
    if(!enemy.released||enemy.stun>0)continue;
    const enemyDistance=enemy.group.position.distanceTo(player.position);
-   const enemyVisible=enemyDistance<10&&hasLineOfSight(enemy.group)&&skyInvisibleTimer<=0;
-   if(enemy.garageRush){if(enemyVisible&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.garageRush=false;enemy.aggro=true;enemy.search=4;}else{enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x-15.7,enemy.group.position.z-14.95)<1.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}}
-   else if(enemyVisible&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;if(!enemy.researchEncounterAwarded){awardInfectedResearch(enemy.characterType,5);enemy.researchEncounterAwarded=true;}}
-   else if(enemy.aggro){enemy.search-=dt;if(enemyDistance>12||enemy.search<=0){enemy.aggro=false;cardyEscapeReward(enemy.group);}}
+   const enemyLineOfSight=hasLineOfSight(enemy.group),enemyCanSeeAtRange=enemyDistance<17&&enemyLineOfSight&&skyInvisibleTimer<=0,enemyCanAcquire=enemyDistance<10&&enemyLineOfSight&&skyInvisibleTimer<=0;
+   if(enemy.garageRush){if(enemyCanAcquire&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.garageRush=false;enemy.aggro=true;enemy.search=3;enemy.lastKnownTarget=player.position.clone();}else{enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x-15.7,enemy.group.position.z-14.95)<1.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}}
+   else if(enemyCanAcquire&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.search=3;enemy.lastKnownTarget=player.position.clone();if(!enemy.researchEncounterAwarded){awardInfectedResearch(enemy.characterType,5);enemy.researchEncounterAwarded=true;}}
+   else if(enemy.aggro){if(enemyCanSeeAtRange&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.lastKnownTarget=player.position.clone();enemy.search=3;}else enemy.search-=dt;if(enemy.search<=0){enemy.aggro=false;cardyEscapeReward(enemy.group);}}
    const chasing=enemy.aggro&&!enemy.garageRush;
    if(!trainingMode&&chasing&&activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");
    if(!chasing&&!enemy.garageRush){
     if(enemy.postKeyHunt){if(enemy.group.position.distanceTo(enemy.patrolTarget)<.9){enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
     else{enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;if(enemy.patrolPause<=0.7){for(let attempt=0;attempt<10;attempt++){const point=randomGardenPatrolPoint();if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}}}}}
    }
-   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?chaseTarget:(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
+   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?(chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chaseTarget:(enemy.lastKnownTarget||player.position)):(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
    if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
     if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.35:0.55;}
