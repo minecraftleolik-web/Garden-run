@@ -1011,6 +1011,7 @@ const collides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX&&x<o.maxX&&z>o
 function safeGardenPoint(px,pz){if(!collides(px,pz))return new THREE.Vector3(px,0,pz);for(let r=1;r<45;r++)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(Math.abs(x)<36.5&&Math.abs(z)<36.5&&!collides(x,z))return new THREE.Vector3(x,0,z);}return new THREE.Vector3(0,0,0);}
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
 const playerCollides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX+.12&&x<o.maxX-.12&&z>o.minZ+.12&&z<o.maxZ-.12)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.33&&x<2.33&&z>-18.0&&z<-17.54);
+function findChikiLandingPoint(px,pz){if(!playerCollides(px,pz)&&Math.abs(px)<37.1&&Math.abs(pz)<37.1)return new THREE.Vector3(px,0,pz);for(let radius=.35;radius<=7;radius+=.35){const steps=Math.max(16,Math.ceil(radius*12));for(let i=0;i<steps;i++){const angle=i/steps*Math.PI*2,x=px+Math.cos(angle)*radius,z=pz+Math.sin(angle)*radius;if(Math.abs(x)<37.1&&Math.abs(z)<37.1&&!playerCollides(x,z))return new THREE.Vector3(x,0,z);}}return null;}
 const garageSolidAt=(x,z)=>garageCollisionWalls.some(o=>x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
 // Patrol destinations are sampled across the whole garden, not around an enemy's spawn.
 function randomGardenPatrolPoint(){
@@ -1232,7 +1233,7 @@ function updateLobbyInteraction(){
  else if(researchDistance<2.8){lobbyAction="research";interactButton.textContent="📚 ПОСМОТРЕТЬ ИССЛЕДОВАНИЯ";}
  interactButton.style.display=lobbyAction?"block":"none";
 }
-const clock=new THREE.Clock();let walkTime=0,stamina=100,runExhaustedTimer=0,flightTimer=0,flightCooldown=0;
+const clock=new THREE.Clock();let walkTime=0,stamina=100,runExhaustedTimer=0,flightTimer=0,flightCooldown=0,chikiWasFlying=false;
 let abilityTimer=0,abilityCooldown=0,rebekkaBoostTimer=0,starriBoostTimer=0,starriSlowTimer=0,landyWorkTimer=0,skyInvisibleTimer=0,landySongMode=0,cartonyScanTimer=0,cartonyScanCooldown=0;
 let cardBuffTimer=0,cardBuffStat="",cardBuffDelta=0,cardyThrown=null,chestlySplit=false,chestlyParts=[],cartonyMapEl=null,cartonyMarkers=[],cartonyMarkerMode="shield",randomsDebuffTimer=0,randomsDebuffStat="",randomsDebuffDelta=0,randomsPulse=60,infectedCardDrops=[],lastPickupEvent={x:0,z:0,seq:0},chestlyCommand="follow",chestlyCommandCooldown=0;
 const starZone=new THREE.Mesh(new THREE.RingGeometry(2.15,2.38,48),new THREE.MeshBasicMaterial({color:0xffe36b,side:THREE.DoubleSide,transparent:true,opacity:.8}));starZone.rotation.x=-Math.PI/2;starZone.visible=false;scene.add(starZone);
@@ -1358,6 +1359,8 @@ function updateChestlyInfectedHelpers(dt){for(const e of [{group:infected,type:i
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  flightTimer=Math.max(0,flightTimer-dt);flightCooldown=Math.max(0,flightCooldown-dt);
+  if(selectedCharacter==="Chiki"&&chikiWasFlying&&flightTimer<=0){const landing=findChikiLandingPoint(player.position.x,player.position.z);if(landing){player.position.x=landing.x;player.position.z=landing.z;}else{flightTimer=.12;}}
+  chikiWasFlying=selectedCharacter==="Chiki"&&flightTimer>0;
   if(selectedCharacter==="Chiki"){
    const flapTime=performance.now()*.001,flying=flightTimer>0;
    const flapSpeed=flying?22:5.5,flapAmount=flying?.92:.16;
