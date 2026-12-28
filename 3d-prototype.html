@@ -916,6 +916,7 @@ function applyCharacterAppearance(){
  else{body.material=mat(character.color);face.material=mat(character.face);}
  if(character.id==="Astrali"){body.material.color.setHex(0x080a12);face.visible=false;for(const eye of playerEyes)eye.visible=false;for(const foot of playerFeet)foot.material.color.setHex(0x080a12);}else{face.visible=true;for(const eye of playerEyes)eye.visible=true;}
  feet.color.setHex(character.color===0x62bd62?0x356d45:character.color);
+ armMat.color.setHex(character.id==="Astrali"?0x080a12:character.color);limbMat.color.setHex(character.id==="Astrali"?0x080a12:character.color);
  for(const part of characterAccessory.userData.externalParts||[])part.parent?.remove(part);characterAccessory.userData.externalParts=[];
  characterAccessory.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());else obj.material.dispose();}});characterAccessory.clear();characterAccessory.userData.chikiWings=[];
  if(character.id==="Rebekka"){
