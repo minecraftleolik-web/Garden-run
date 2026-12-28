@@ -330,7 +330,7 @@ document.querySelectorAll(".invSlot").forEach(b=>b.addEventListener("pointerdown
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
 const WALK_SPEED_BY_STARS={1:3.4,2:3.8,3:4.2,4:4.6,5:5.2};
 const randomStats={Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3};
-const FLOOR_CARD_DEFS=[{id:"health",icon:"❤️",name:"Здоровье",desc:"+1 HP"},{id:"stamina",icon:"⚡",name:"Выносливость",desc:"+0,5★ к выносливости"},{id:"cooldown",icon:"📚",name:"Знания",desc:"Откат способности −5%"},{id:"dexterity",icon:"✂️",name:"Ловкость",desc:"+0,5★ к Навыку и Работе"}];
+const FLOOR_CARD_DEFS=[{id:"health",icon:"❤️",name:"Здоровье",desc:"+1 HP"},{id:"stamina",icon:"⚡",name:"Выносливость",desc:"+0,5★ к выносливости"},{id:"cooldown",icon:"📚",name:"Знания",desc:"Откат способности −5%"},{id:"dexterity",icon:"✂️",name:"Ловкость",desc:"+0,5★ к Навыку и Работе"},{id:"pouch",icon:"🎒",name:"В мешочке",desc:"Случайный предмет, если есть свободный слот"},{id:"leafmania",icon:"🍃",name:"Листомания",desc:"+50 листьев"},{id:"feartrouble",icon:"😨",name:"Страх неприятностей",desc:"+1★ к Страху"}];
 function readFloorBonuses(){try{return JSON.parse(localStorage.getItem("gardenRunFloorBonuses")||'{"Stamina":0,"Skill":0,"Work":0,"cooldown":0}');}catch(e){return {Stamina:0,Skill:0,Work:0,cooldown:0};}}
 let floorBonuses=readFloorBonuses();
 function saveFloorBonuses(){localStorage.setItem("gardenRunFloorBonuses",JSON.stringify(floorBonuses));}
@@ -1194,7 +1194,7 @@ function finishRun(title,message){
  endModal.style.display="grid";
 }
 let floorBreakTimer=null,floorBreakSelected=-1;
-function applyFloorCard(card){if(card.id==="health"){hearts=Math.min(maxHearts,hearts+1);updateHearts();}if(card.id==="stamina"){floorBonuses.Stamina=(floorBonuses.Stamina||0)+.5;stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);}if(card.id==="cooldown")floorBonuses.cooldown=(floorBonuses.cooldown||0)+.05;if(card.id==="dexterity"){floorBonuses.Skill=(floorBonuses.Skill||0)+.5;floorBonuses.Work=(floorBonuses.Work||0)+.5;}saveFloorBonuses();}
+function applyFloorCard(card){if(card.id==="health"){hearts=Math.min(maxHearts,hearts+1);updateHearts();}if(card.id==="stamina"){floorBonuses.Stamina=(floorBonuses.Stamina||0)+.5;stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);}if(card.id==="cooldown")floorBonuses.cooldown=(floorBonuses.cooldown||0)+.05;if(card.id==="dexterity"){floorBonuses.Skill=(floorBonuses.Skill||0)+.5;floorBonuses.Work=(floorBonuses.Work||0)+.5;}if(card.id==="pouch"){const available=Object.keys(itemDefinitions);if(inventory.some(item=>!item)){const prize=available[Math.floor(Math.random()*available.length)];addInventoryItem(prize);}else{document.querySelector("#breakResult").textContent="🎒 Нет свободного слота — предмет не получен.";}}if(card.id==="leafmania"){earnLeaves(50);}if(card.id==="feartrouble"){floorBonuses.Fear=(floorBonuses.Fear||0)+1;}saveFloorBonuses();}
 function startFloorBreak(){
  const modal=document.querySelector("#breakModal"),timer=document.querySelector("#breakTimer"),result=document.querySelector("#breakResult"),nextButton=document.querySelector("#breakNext"),cards=[...document.querySelectorAll("#breakCards button")];
  if(floorBreakTimer)clearInterval(floorBreakTimer);floorBreakSelected=-1;let remaining=10;const choices=[...FLOOR_CARD_DEFS].sort(()=>Math.random()-.5).slice(0,3);
