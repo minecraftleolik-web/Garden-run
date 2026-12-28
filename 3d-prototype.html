@@ -627,7 +627,7 @@ function tasksForPark(park){
 // Deterministic shuffled task positions: each park gets a varied layout that stays
 // identical after refresh, while avoiding the bus, garage, spawn and blocked tiles.
 function makeTaskSpots(count){
- if(SPECIAL_LOTUS_EVENT){const first=[],second=[];for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)first.push([x,z]);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)second.push([x,z]);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
+ if(SPECIAL_LOTUS_EVENT){const first=[],second=[];const addSpecialSpot=(target,x,z)=>{const px=x*1.03,pz=z*1.03;if(Math.hypot(px-14,pz-14)<7||Math.hypot(px,pz+20)<7||Math.hypot(px,pz-14)<5.5)return;target.push([x,z]);};for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(first,x,z);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(second,x,z);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
  const candidates=[];
  for(let baseX=-15;baseX<=15;baseX+=3)for(let baseZ=-15;baseZ<=15;baseZ+=3){
   const [x,z]=mapCoords(baseX,baseZ);
