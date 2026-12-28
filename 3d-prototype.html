@@ -1728,7 +1728,7 @@ function animate(){
   updateLobbyInteraction();
  }
  if(started){
-  updateRainEvent(dt);puddleSlowTimer=Math.max(0,puddleSlowTimer-dt);if(EVENT_VARIANT==="rain"&&!trainingMode&&!(selectedCharacter==="Wattery"&&watteryWaterForm)&&puddles.some(p=>Math.hypot(player.position.x-p.x,player.position.z-p.z)<p.radius))puddleSlowTimer=5;starriNightLight.visible=EVENT_VARIANT==="night"&&selectedCharacter==="Starri";if(starriNightLight.visible)starriNightLight.intensity=3.2+Math.sin(clock.elapsedTime*3)*.35;updateChestlyParts(dt);
+  updateRainEvent(dt);puddleSlowTimer=Math.max(0,puddleSlowTimer-dt);if(EVENT_VARIANT==="rain"&&!trainingMode&&!(selectedCharacter==="Wattery"&&!watteryRebirthUsed)&&puddles.some(p=>Math.hypot(player.position.x-p.x,player.position.z-p.z)<p.radius))puddleSlowTimer=5;starriNightLight.visible=EVENT_VARIANT==="night"&&selectedCharacter==="Starri";if(starriNightLight.visible)starriNightLight.intensity=3.2+Math.sin(clock.elapsedTime*3)*.35;updateChestlyParts(dt);
   updateRandomsInfected(dt);
   chestlyCommandCooldown=Math.max(0,chestlyCommandCooldown-dt);
   updateBusDoor(dt);hitCooldown=Math.max(0,hitCooldown-dt);infectedStun=Math.max(0,infectedStun-dt);shieldTimer=Math.max(0,shieldTimer-dt);noticeTimer=Math.max(0,noticeTimer-dt);fertilizerSpeedTimer=Math.max(0,fertilizerSpeedTimer-dt);
