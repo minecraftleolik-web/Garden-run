@@ -1001,6 +1001,48 @@ function applyCharacterAppearance(){
  if(character.id==="Philly"){const sprout=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,7),mat(0x3e9447));sprout.position.set(0,2.06,.08);characterAccessory.add(sprout);}
  if(character.id==="Zlati"){const tulip=new THREE.Mesh(new THREE.TorusGeometry(.18,.07,6,12),mat(0x9d69d1));tulip.position.set(0,2.12,.08);characterAccessory.add(tulip);}
 }
+function animatePlayerRig(dt,running=false){
+ const lastX=player.userData.animLastX,lastZ=player.userData.animLastZ;
+ const distance=lastX===undefined?0:Math.hypot(player.position.x-lastX,player.position.z-lastZ);
+ player.userData.animLastX=player.position.x;player.userData.animLastZ=player.position.z;
+ const moving=distance>.00035&&distance<1.2;
+ if(moving)walkTime+=dt*(running?14.5:10.5);
+ const phase=walkTime,character=selectedCharacter;
+ const bob=moving?Math.abs(Math.sin(phase*2))*(running?.052:.034):Math.sin(clock.elapsedTime*2)*.012;
+ const bodyBase=character==="Philly"&&phillyForm==="nightmare"?1.35:(body.userData.animBaseY??1.05);
+ const faceBase=face.userData.animBaseY??1.55;
+ const bodySway=moving?Math.sin(phase)*.025:Math.sin(clock.elapsedTime*1.35)*.012;
+ body.position.y=bodyBase+bob;
+ body.rotation.x=THREE.MathUtils.damp(body.rotation.x,moving?(running?-.07:-.035):0,8,dt);
+ body.rotation.z=THREE.MathUtils.damp(body.rotation.z,bodySway,8,dt);
+ face.position.y=faceBase+bob*.72;
+ face.rotation.z=THREE.MathUtils.damp(face.rotation.z,moving?-Math.sin(phase)*.035:Math.sin(clock.elapsedTime*1.1)*.012,9,dt);
+ face.rotation.x=THREE.MathUtils.damp(face.rotation.x,moving?Math.cos(phase)*.018:Math.sin(clock.elapsedTime*1.2)*.008,8,dt);
+ for(const eye of playerEyes){eye.position.y=1.6+bob*.72;eye.rotation.z=face.rotation.z;eye.rotation.x=face.rotation.x;}
+ characterAccessory.position.y=bob*.78;
+ characterAccessory.rotation.z=THREE.MathUtils.damp(characterAccessory.rotation.z,moving?-Math.sin(phase)*.035:Math.sin(clock.elapsedTime*1.4)*.008,8,dt);
+ const legAmp=running?.88:.62,armAmp=running?.62:.42;
+ for(const limb of limbRig.legs){
+  const offset=limb.side<0?Math.PI:0,swing=moving?Math.sin(phase+offset):Math.sin(clock.elapsedTime*1.2+offset)*.025;
+  limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,-swing*(moving?legAmp:1),moving?13:7,dt);
+  limb.pivot.rotation.z=THREE.MathUtils.damp(limb.pivot.rotation.z,moving?Math.cos(phase+offset)*.035:0,8,dt);
+ }
+ for(const limb of limbRig.arms){
+  const offset=limb.side<0?Math.PI:0,swing=moving?Math.sin(phase+offset):Math.sin(clock.elapsedTime*1.2+offset)*.018;
+  limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,swing*(moving?-armAmp:1),moving?12:7,dt);
+  limb.pivot.rotation.z=THREE.MathUtils.damp(limb.pivot.rotation.z,moving?limb.side*.035:0,8,dt);
+ }
+ for(const foot of playerFeet){
+  const offset=foot.position.x<0?Math.PI:0,footPhase=phase+offset;
+  foot.rotation.x=THREE.MathUtils.damp(foot.rotation.x,moving?Math.sin(footPhase)*.22:Math.sin(clock.elapsedTime*1.2+offset)*.012,10,dt);
+  foot.rotation.z=THREE.MathUtils.damp(foot.rotation.z,moving?Math.cos(footPhase)*.045:0,10,dt);
+  foot.position.y=.18+(moving?Math.max(0,Math.sin(footPhase))*(running?.075:.045):0);
+ }
+ if(character==="Chiki"){for(const foot of playerFeet)foot.rotation.x+=flightTimer>0?-.08:0;}
+ if(character==="Sky")body.position.y+=Math.sin(clock.elapsedTime*2.7)*.018;
+ if(character==="Wattery")body.rotation.z+=Math.sin(clock.elapsedTime*2.1)*.012;
+ if(zlatiSplit)setZlatiPartPositions();
+}
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
@@ -1807,8 +1849,8 @@ function animate(){
    let nx=player.position.x+dx,nz=player.position.z+dz;
    if(Math.hypot(nx,nz)>13.2){const a=Math.atan2(nz,nx);nx=Math.cos(a)*13.2;nz=Math.sin(a)*13.2;}
    let moveX=nx,moveZ=nz;if(!lobbyObjectCollides(moveX,player.position.z))player.position.x=moveX;if(!lobbyObjectCollides(player.position.x,moveZ))player.position.z=moveZ;
-   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(speed>4.5?10:8);const step=Math.sin(walkTime),stepBob=Math.abs(step)*.055;body.position.y=1.05+stepBob;face.position.y=1.55+stepBob*.82;face.rotation.z=THREE.MathUtils.damp(face.rotation.z,-step*.055,8,dt);for(const eye of playerEyes){eye.position.y=1.6+stepBob*.82;eye.rotation.z=face.rotation.z;}for(const foot of playerFeet){const footPhase=walkTime+(foot.position.x<0?Math.PI:0);foot.rotation.x=Math.sin(footPhase)*.2;foot.rotation.z=Math.sin(footPhase)*.06;foot.position.y=.18+Math.max(0,Math.sin(footPhase))*.025;}characterAccessory.position.y=stepBob*.7;body.rotation.z=THREE.MathUtils.damp(body.rotation.z,-step*.035,8,dt);characterAccessory.rotation.z=THREE.MathUtils.damp(characterAccessory.rotation.z,-step*.05,8,dt);for(const limb of limbRig.arms)limb.pivot.rotation.x=step*.78*limb.side;for(const limb of limbRig.legs)limb.pivot.rotation.x=-step*.82*limb.side;
-  }else{const idleBob=Math.sin(clock.elapsedTime*2)*.018;body.position.y=1.05+idleBob;face.position.y=1.55+idleBob*.82;characterAccessory.position.y=idleBob*.7;for(const limb of limbRig.arms)limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,Math.sin(clock.elapsedTime*1.5)*.035*limb.side,7,dt);for(const limb of limbRig.legs)limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,0,7,dt);}
+   player.rotation.y=Math.atan2(dx,dz);animatePlayerRig(dt,false);
+  }else{animatePlayerRig(dt,false);}
   const lobbyCameraTarget=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.1+pitch*3,player.position.z+Math.cos(yaw)*-7);
   camera.position.lerp(lobbyCameraTarget,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1+player.position.y,player.position.z);
   updateLobbyInteraction();
@@ -2036,8 +2078,8 @@ function animate(){
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
    if(Math.abs(nextX)<37.1&&!garageSolidAt(nextX,player.position.z)&&(flightTimer>0||!playerCollides(nextX,player.position.z)))player.position.x=nextX;
    if(Math.abs(nextZ)<37.1&&!garageSolidAt(player.position.x,nextZ)&&(flightTimer>0||!playerCollides(player.position.x,nextZ)))player.position.z=nextZ;
-   player.rotation.y=Math.atan2(dx,dz);walkTime+=dt*(running?15:10);const playerStep=Math.sin(walkTime),playerBob=Math.abs(playerStep)*(running?.045:.03);body.position.y=(phillyForm==="nightmare"?1.35:1.05)+playerBob;face.position.y=1.55+playerBob*.82;face.rotation.z=THREE.MathUtils.damp(face.rotation.z,-playerStep*(running?.07:.045),9,dt);face.rotation.x=THREE.MathUtils.damp(face.rotation.x,Math.cos(walkTime)*(running?.035:.02),8,dt);for(const eye of playerEyes){eye.position.y=1.6+playerBob*.82;eye.rotation.z=face.rotation.z;}for(const foot of playerFeet){const footPhase=walkTime+(foot.position.x<0?Math.PI:0);foot.rotation.x=Math.sin(footPhase)*(running?.32:.2);foot.rotation.z=Math.sin(footPhase)*.07;foot.position.y=.18+Math.max(0,Math.sin(footPhase))*(running?.045:.025);}characterAccessory.position.y=playerBob*.8;body.rotation.z=THREE.MathUtils.damp(body.rotation.z,-playerStep*(running?.045:.025),9,dt);characterAccessory.rotation.z=THREE.MathUtils.damp(characterAccessory.rotation.z,-playerStep*.06,8,dt);for(const limb of limbRig.arms)limb.pivot.rotation.x=playerStep*(running?.95:.72)*limb.side;for(const limb of limbRig.legs)limb.pivot.rotation.x=-playerStep*(running?1:.82)*limb.side;if(zlatiSplit)setZlatiPartPositions();
-  }else{const idle=Math.sin(clock.elapsedTime*1.8);const idleBob=Math.sin(clock.elapsedTime*2.2)*.018;body.position.y=1.05+idleBob;face.position.y=1.55+idleBob*.82;face.rotation.z=THREE.MathUtils.damp(face.rotation.z,idle*.018,7,dt);face.rotation.x=THREE.MathUtils.damp(face.rotation.x,Math.sin(clock.elapsedTime*1.25)*.012,7,dt);for(const eye of playerEyes){eye.position.y=1.6+idleBob*.82;eye.rotation.z=face.rotation.z;}for(const foot of playerFeet){foot.rotation.x=THREE.MathUtils.damp(foot.rotation.x,Math.sin(clock.elapsedTime*1.4+(foot.position.x<0?Math.PI:0))*.025,5,dt);foot.rotation.z=0;foot.position.y=.18;}characterAccessory.position.y=idleBob*.75;body.rotation.z=THREE.MathUtils.damp(body.rotation.z,idle*.012,7,dt);characterAccessory.rotation.z=THREE.MathUtils.damp(characterAccessory.rotation.z,idle*.018,7,dt);for(const limb of limbRig.arms)limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,idle*.045*limb.side,8,dt);for(const limb of limbRig.legs)limb.pivot.rotation.x=THREE.MathUtils.damp(limb.pivot.rotation.x,0,8,dt);}
+   player.rotation.y=Math.atan2(dx,dz);animatePlayerRig(dt,running);
+  }else{animatePlayerRig(dt,false);}
   const target=new THREE.Vector3(player.position.x+Math.sin(yaw)*-7,3.2+pitch*4+player.position.y*.65,player.position.z+Math.cos(yaw)*-7);
   camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.1,player.position.z);
   if(activeTask)document.querySelector('#status').textContent='Обрезай корни на щитке';
