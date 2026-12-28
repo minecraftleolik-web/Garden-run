@@ -1854,6 +1854,17 @@ function animate(){
     }else if(enemy.pathTimer<=.05){if(!chasing&&!enemy.garageRush)enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.pathTimer=0;}
    }
   }
+  // Cacty's spines make nearby infected retreat after the stun wears off.
+  for(const fleeing of [{group:infected,holder:infected},{group:null,holder:null},...extraInfected.map(e=>({group:e.group,holder:e}))].filter(v=>v.group||v.holder)){
+   const group=fleeing.group||fleeing.holder.group,holder=fleeing.holder;
+   if(!group||!group.userData.cactyFleeUntil||clock.elapsedTime>=group.userData.cactyFleeUntil)continue;
+   if(holder===infected){infectedAggro=false;searchTimer=0;}else holder.aggro=false;
+   const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);
+   if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();
+   const nx=group.position.x+away.x*3.1*dt,nz=group.position.z+away.z*3.1*dt;
+   if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;
+   group.rotation.y=Math.atan2(away.x,away.z);
+  }
   if(skyInvisibleTimer<=0&&cactyShieldTimer<=0&&infectedReleased&&infected.position.distanceTo(player.position)<1.25&&hitCooldown<=0&&shieldTimer<=0&&infectedStun<=0){
    if(infected.userData.characterType==="Cacty"){hitCooldown=1.5;shieldTimer=1.5;infectedStun=1.5;document.querySelector("#status").textContent="🌵 Заражённый Какти оглушил тебя на 1,5 секунды!";}else if(selectedCharacter==="Wattery"&&!watteryWaterForm){hearts=Math.max(0,hearts-1);updateHearts();if(hearts<=0&&!watteryRebirthUsed){watteryRebirthUsed=true;watteryWaterForm=true;maxHearts=1;hearts=1;updateHearts();document.querySelector("#status").textContent="💧 Бутылка разбилась — Ватери переродился в водяную форму!";}else if(hearts<=0)finishRun("Поймано!","Водяная форма Ватери потеряла последнее HP.");hitCooldown=1.5;shieldTimer=3;infectedStun=3;}else if(!(selectedCharacter==="Zlati"&&zlatiSplit)){hearts=Math.max(0,hearts-1);updateHearts();}else damageZlatiActivePart();hitCooldown=1.5;infectedStun=Math.max(infectedStun,3);shieldTimer=Math.max(shieldTimer,3);
    infectedAggro=false;searchTimer=0;
