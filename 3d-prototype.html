@@ -318,6 +318,7 @@ const characterCatalog=[
   {id:"Cacty",name:"Какти",cost:500,shop:"cones",color:0x55a94d,face:0x9bdc79,description:"Кактус · колючая защита · нужно купить Рэбэку"},
   {id:"Wattery",name:"Ватери",shop:"sprouts",color:0x72c9dc,face:0xb8eff5,description:"Бутылочка воды · второе водяное обличье · нужно купить Рэбэку"},
  {id:"Starri",name:"Старри",shop:"sprouts",color:0x6d83d9,face:0xb8c9ff,description:"Звёздный персонаж · Скорость 2★ · Стамина 4★ · Работа 4★ · Навык 2★"},
+ {id:"Astrali",name:"Астрели",shop:"sprouts",color:0x172b52,face:0xf5d66b,description:"Космическое существо · отец Старри"},
  {id:"Landy",name:"Лэнди",cost:750,shop:"cones",color:0x8dbb75,face:0xd5e9a5,description:"Ландыш · Скорость 3★ · Стамина 1★ · Работа 3★ · Навык 5★"},
  {id:"Daisy",name:"Дайс",shop:"sprouts",color:0xe8c84f,face:0xffe99a,description:"Живой кубик Рубика · все характеристики 1★"},
  {id:"Sky",name:"Скай",shop:"sprouts",color:0x9acde8,face:0xd8f3ff,description:"Облачный персонаж · Скорость 5★ · Стамина 5★ · Работа 1★ · Навык 1★"},
@@ -422,7 +423,7 @@ const steblyRumors=[
 let lastSteblyRumor=-1;document.querySelector("#steblyRumor").addEventListener("click",()=>{let index=Math.floor(Math.random()*steblyRumors.length);if(steblyRumors.length>1&&index===lastSteblyRumor)index=(index+1)%steblyRumors.length;lastSteblyRumor=index;document.querySelector("#steblyRumorText").textContent=steblyRumors[index];});
 document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones<10){document.querySelector("#exchangeMessage").textContent="Не хватает шишек: нужно 10.";return;}cones-=10;sprouts+=1;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −10 🌰, +1 🌱."});
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
-const sproutCharacterPrices={Starri:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50,Wattery:75};
+const sproutCharacterPrices={Starri:50,Astrali:75,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50,Wattery:75};
 function characterPortraitSVG(character){
  const color="#"+character.color.toString(16).padStart(6,"0"),face="#"+character.face.toString(16).padStart(6,"0");let a="";
  if(character.id==="Bob")a="<path d='M67 52 L58 9 L88 31 L112 31 L142 9 L133 52Z' fill='"+color+"'/><ellipse cx='100' cy='83' rx='25' ry='16' fill='#bd8755'/><ellipse cx='100' cy='76' rx='8' ry='6' fill='#30251f'/>";
@@ -443,12 +444,13 @@ function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
  const researchRequired=50;
- const requirementsMet=character.id==="Cacty"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"):(character.id==="Wattery"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"&&totalResearchPercent()>=50):isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25)));
+ const requirementsMet=character.id==="Cacty"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"):(character.id==="Wattery"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"&&totalResearchPercent()>=50):character.id==="Astrali"?(localStorage.getItem("gardenRunOwned_Starri")==="1"&&totalResearchPercent()>=50):isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25)));
  const selected=selectedCharacter===character.id;
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px;grid-template-columns:1fr;align-items:center";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
  if(isSproutShop&&!requirementsMet)desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
+  if(character.id==="Astrali"&&localStorage.getItem("gardenRunOwned_Starri")!=="1")desc.textContent+=" · Сначала купи Старри."
  if(!isSproutShop&&character.id==="Chiki"&&!requirementsMet)desc.textContent+=" · Сначала купи Боба и найди 25% исследования.";
  if(character.id==="Cacty"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку.";
  if(character.id==="Wattery"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку и собери 50% исследования.";
