@@ -1240,7 +1240,27 @@ function randomGardenPatrolPoint(){
 }
 let yaw=0,pitch=.22,drag=false,lastX=0,lastY=0,started=false;
 const keys={};
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e'&&!e.repeat)openTask(nearbyTask);if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}});
+addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase();keys[key]=true;
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+ if(e.repeat)return;
+ if(['1','2','3'].includes(key)&&!e.target.matches('input,textarea,select')){e.preventDefault();useInventoryItem(Number(key)-1);return;}
+ if(key==='e'){
+  if(activeTask){
+   e.preventDefault();
+   if(activeTask.type==='vines')cutRoot();
+   else if(activeTask.type==='timing')stopTiming();
+   else if(activeTask.type==='tap')document.querySelector('#tapPad')?.click();
+   else if(activeTask.type==='fuses')document.querySelector('#insertFuses')?.click();
+   else if(activeTask.type==='wires'){
+    const focused=document.activeElement;
+    const wire=focused&&focused.closest&&focused.closest('#wireGrid button:not(:disabled)');
+    if(wire)wire.click();else document.querySelector('#wireGrid button:not(:disabled)')?.click();
+   }
+  }else openTask(nearbyTask);
+ }
+ if(e.key==='Escape'&&activeTask){taskModal.style.display='none';activeTask=null;}
+});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointerup',()=>drag=false);
