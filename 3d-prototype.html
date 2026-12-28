@@ -548,7 +548,7 @@ function collectNotebook(item){
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
 const panelWood=mat(0x765034),panelDark=mat(0x253c32),rootMat=mat(0x8c633e),vineMat=mat(0x3c9b50);
-const taskKinds=SPECIAL_LOTUS_EVENT?["vines","timing","tap","wires"]:["vines","timing","tap","fuses","wires"];
+let taskKinds=["vines","timing","tap","fuses","wires"];
 function makeTaskPanel(x,z){
  const type=taskKinds[taskPanels.length%taskKinds.length];
  const group=new THREE.Group();
@@ -597,6 +597,7 @@ for(let i=0;i<7;i++)makeFusePickup();
 const runParams=new URLSearchParams(location.search);
 const PARK_NUMBER=runParams.get("continue")==="1"?Math.max(1,Math.floor(Number(runParams.get("park"))||1)):1;
 const SPECIAL_LOTUS_EVENT=runParams.get("special")==="lotus";
+if(SPECIAL_LOTUS_EVENT)taskKinds=["vines","timing","tap","wires"];
 if(SPECIAL_LOTUS_EVENT){fusePickups.forEach(p=>scene.remove(p.group));fusePickups.length=0;fusesCollected=0;}
 if(runParams.get("continue")!=="1"){localStorage.setItem("gardenRunRunCones","0");localStorage.removeItem("gardenRunFloorBonuses");}
 let runCones=Math.max(0,Number(localStorage.getItem("gardenRunRunCones")||0));
@@ -1461,6 +1462,8 @@ function hasLineOfSight(group=infected){
  return true;
 }
 const collides=(x,z)=>obstacles.some(o=>o!==busObstacle&&x>o.minX&&x<o.maxX&&z>o.minZ&&z<o.maxZ)||busBlocks(x,z)||(doorAnimation<2.15&&x>-2.45&&x<2.45&&z>-18.12&&z<-17.42);
+// Robust enemy movement: if a waypoint is blocked by a narrow collision edge, try nearby steering angles instead of freezing against it.
+function moveEnemyStep(group,dx,dz,step,dt){const len=Math.hypot(dx,dz)||1,ux=dx/len,uz=dz/len;const angles=[0,.55,-.55,1.05,-1.05,1.57,-1.57,2.25,-2.25,Math.PI];for(const a of angles){const vx=ux*Math.cos(a)-uz*Math.sin(a),vz=ux*Math.sin(a)+uz*Math.cos(a),nx=group.position.x+vx*step,nz=group.position.z+vz*step;if(!collides(nx,group.position.z)&&!collides(nx,nz)){group.position.x=nx;group.position.z=nz;group.rotation.y=Math.atan2(vx,vz);group.userData.stuckTime=0;return true;}}group.userData.stuckTime=(group.userData.stuckTime||0)+dt;return false;}
 function safeGardenPoint(px,pz){if(!collides(px,pz))return new THREE.Vector3(px,0,pz);for(let r=1;r<45;r++)for(let i=0;i<24;i++){const a=i*Math.PI/12,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r;if(Math.abs(x)<36.5&&Math.abs(z)<36.5&&!collides(x,z))return new THREE.Vector3(x,0,z);}return new THREE.Vector3(0,0,0);}
 // Slightly softer player-only clearance helps squeeze through intended narrow hedge passages.
 const insideRotatedBounds=(x,z,o)=>{const dx=x-(o.centerX??(o.minX+o.maxX)/2),dz=z-(o.centerZ??(o.minZ+o.maxZ)/2),a=o.angle||0,rx=dx*Math.cos(a)-dz*Math.sin(a),rz=dx*Math.sin(a)+dz*Math.cos(a);return Math.abs(rx)<(o.halfW??(o.maxX-o.minX)/2)+.12&&Math.abs(rz)<(o.halfD??(o.maxZ-o.minZ)/2)+.12;};
@@ -1754,9 +1757,9 @@ function returnToLobby(){
  yaw=Math.PI;pitch=.22;interactButton.style.display="none";
 }
 function startRainEvent(){
- if(!rainSystem){const count=190,positions=new Float32Array(count*6);for(let i=0;i<count;i++){const k=i*6;positions[k]=(Math.random()-.5)*34;positions[k+1]=Math.random()*15;positions[k+2]=(Math.random()-.5)*34;positions[k+3]=positions[k];positions[k+4]=positions[k+1]-.65;positions[k+5]=positions[k+2];}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const rain=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9d8f0,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);rainSystem={rain,positions,count};}
+ if(!rainSystem){const count=300,positions=new Float32Array(count*6);for(let i=0;i<count;i++){const k=i*6;positions[k]=(Math.random()-.5)*34;positions[k+1]=Math.random()*15;positions[k+2]=(Math.random()-.5)*34;positions[k+3]=positions[k];positions[k+4]=positions[k+1]-.65;positions[k+5]=positions[k+2];}const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const rain=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xb9d8f0,transparent:true,opacity:.55}));rain.frustumCulled=false;scene.add(rain);rainSystem={rain,positions,count};}
  rainSystem.rain.visible=true;puddles.forEach(p=>scene.remove(p.group));puddles=[];
- for(let i=0;i<12;i++){const [x,z]=pickupPoint(),g=new THREE.Group(),radius=1.15+Math.random()*.55,water=new THREE.Mesh(new THREE.CircleGeometry(radius,28),new THREE.MeshStandardMaterial({color:0x4b8da9,transparent:true,opacity:.66,roughness:.16}));water.rotation.x=-Math.PI/2;water.position.y=.025;g.add(water);const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.04,8,28),mat(0x83b9c9));rim.rotation.x=Math.PI/2;rim.position.y=.035;g.add(rim);const shine=new THREE.Mesh(new THREE.CircleGeometry(radius*.58,20),new THREE.MeshBasicMaterial({color:0xa9dce8,transparent:true,opacity:.13}));shine.rotation.x=-Math.PI/2;shine.position.y=.03;g.add(shine);g.position.set(x,0,z);scene.add(g);puddles.push({group:g,x,z,radius});}
+ for(let i=0;i<28;i++){const [x,z]=pickupPoint(),g=new THREE.Group(),radius=1.15+Math.random()*.55,water=new THREE.Mesh(new THREE.CircleGeometry(radius,28),new THREE.MeshStandardMaterial({color:0x4b8da9,transparent:true,opacity:.66,roughness:.16}));water.rotation.x=-Math.PI/2;water.position.y=.025;g.add(water);const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.04,8,28),mat(0x83b9c9));rim.rotation.x=Math.PI/2;rim.position.y=.035;g.add(rim);const shine=new THREE.Mesh(new THREE.CircleGeometry(radius*.58,20),new THREE.MeshBasicMaterial({color:0xa9dce8,transparent:true,opacity:.13}));shine.rotation.x=-Math.PI/2;shine.position.y=.03;g.add(shine);g.position.set(x,0,z);scene.add(g);puddles.push({group:g,x,z,radius});}
 }
 function stopRainEvent(){if(rainSystem)rainSystem.rain.visible=false;puddles.forEach(p=>scene.remove(p.group));puddles=[];puddleSlowTimer=0;}
 function updateRainEvent(dt){
@@ -2162,7 +2165,7 @@ function animate(){
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
-    if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0?.55:1),nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}
+    if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
    }
   }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrally"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
@@ -2170,7 +2173,7 @@ function animate(){
    else{pathTimer-=dt;if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolGoal.x,patrolGoal.z);pathIndex=0;pathTimer=postKeyHunt?.45:.7;}
     while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
     const target=chasePath[pathIndex];
-    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);if(dir.lengthSq()>.01){dir.normalize();const step=(postKeyHunt?3.25:(infected.userData.inspectTimer>0?4.6:1.35))*dt,nx=infected.position.x+dir.x*step,nz=infected.position.z+dir.z*step;if(!collides(nx,infected.position.z))infected.position.x=nx;if(!collides(infected.position.x,nz))infected.position.z=nz;infected.rotation.y=Math.atan2(dir.x,dir.z);}}
+    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);if(dir.lengthSq()>.01){dir.normalize();const step=(postKeyHunt?3.25:(infected.userData.inspectTimer>0?4.6:1.35))*dt;moveEnemyStep(infected,dir.x,dir.z,step,dt);}}
     else if(pathTimer<=.05){if(infected.userData.inspectTimer<=0)patrolTarget.copy(randomGardenPatrolPoint());pathTimer=0;}
    }
   }
@@ -2196,10 +2199,7 @@ function animate(){
     const target=enemy.path[enemy.pathIndex];
     if(target){const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
      if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.inspectTimer>0?4.6:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46)))*dt*(chasing&&starriSlowTimer>0?.55:1);
-      const nx=enemy.group.position.x+dir.x*step,nz=enemy.group.position.z+dir.z*step;
-      if(!collides(nx,enemy.group.position.z))enemy.group.position.x=nx;
-      if(!collides(enemy.group.position.x,nz))enemy.group.position.z=nz;
-      enemy.group.rotation.y=Math.atan2(dir.x,dir.z);
+      moveEnemyStep(enemy.group,dir.x,dir.z,step,dt);
      }
     }else if(enemy.pathTimer<=.05){if(!chasing&&!enemy.garageRush)enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.pathTimer=0;}
    }
