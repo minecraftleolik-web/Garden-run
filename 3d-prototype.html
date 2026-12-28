@@ -120,16 +120,16 @@ const mazeLayouts={
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const candidates=[];
  for(let x=-15;x<=15;x+=3)for(let z=-15;z<=15;z+=3){
-  if(Math.hypot(x-14,z-14)<7||Math.hypot(x,z+20)<7||Math.hypot(x,z-14)<5)continue;
-  const [wx,wz]=mapCoords(x,z);
-  candidates.push([wx/1.55,wz/1.55]);
+  if(Math.hypot(x-14,z-14)<7||Math.hypot(x,z+20)<7||Math.hypot(x,z-14)<5)candidates.push([x,z]);
+  else candidates.push([x,z]);
  }
- for(let n=0,added=0;n<100&&added<4;n++){
-  const p=candidates[Math.floor(rand()*candidates.length)],vertical=rand()<.5,len=2.2+rand()*1.7,w=vertical?.72:len,d=vertical?len:.72;
-  const [wx,wz,ww,wd]=mapCoords(p[0]/(1.65/1.55),p[1]/(1.65/1.55),w/(1.65/1.55),d/(1.65/1.55));
-  const box={minX:wx-ww/2-.65,maxX:wx+ww/2+.65,minZ:wz-wd/2-.65,maxZ:wz+wd/2+.65};
+ for(let n=0,added=0;n<140&&added<4;n++){
+  const p=candidates[Math.floor(rand()*candidates.length)],vertical=rand()<.5,len=2.1+rand()*1.6,w=vertical?.7:len,d=vertical?len:.7;
+  if(Math.hypot(p[0]-14,p[1]-14)<7||Math.hypot(p[0],p[1]+20)<7||Math.hypot(p[0],p[1]-14)<5)continue;
+  const [wx,wz,ww,wd]=mapCoords(p[0],p[1],w,d);
+  const box={minX:wx-ww/2-.6,maxX:wx+ww/2+.6,minZ:wz-wd/2-.6,maxZ:wz+wd/2+.6};
   if(obstacles.some(o=>box.minX<o.maxX&&box.maxX>o.minX&&box.minZ<o.maxZ&&box.maxZ>o.minZ))continue;
-  block(p[0],p[1],w,d,2.4,hedgeTop);added++;
+  block(wx/1.55,wz/1.55,ww/1.55,wd/1.55,2.4,hedgeTop);added++;
  }
 }
 // Little wooden crates
@@ -1281,17 +1281,17 @@ function activateCharacterAbility(){
 }
 abilityButton.addEventListener("click",activateCharacterAbility);
 function grapplePhillyToWall(){const dx=Math.sin(yaw),dz=Math.cos(yaw);let safeX=player.position.x,safeZ=player.position.z,found=false;for(let step=.2;step<=7;step+=.2){const x=player.position.x+dx*step,z=player.position.z+dz*step;if(playerCollides(x,z)){found=true;break;}safeX=x;safeZ=z;}if(!found){document.querySelector("#status").textContent="Повернись к стене, чтобы зацепиться хвостом.";return false;}const pull=Math.hypot(safeX-player.position.x,safeZ-player.position.z);if(pull<.8){document.querySelector("#status").textContent="Слишком близко к стене.";return false;}player.position.x=safeX;player.position.z=safeZ;player.rotation.y=Math.atan2(dx,dz);document.querySelector("#status").textContent="Филли зацепился хвостом и подтянулся к стене!";return true;}
-secondaryAbilityButton.addEventListener("click",()=>{if(!started||gameOver)return;if(selectedCharacter==="Cartony"){if(cartonyScanCooldown>0)return;cartonyScanTimer=5;cartonyScanCooldown=30;document.querySelector("#status").textContent="🗺️ Разведка! Щитки и заражённые отмечены на карте на 5 секунд.";updateCartonyMap();updateAbilityButton();return;}if(selectedCharacter!=="Philly")return;if(phillyForm==="human"){if(phillySecondaryCooldown>0)return;setPhillyForm("tailed");phillySecondaryCooldown=0;}else if(phillyForm==="tailed"){if(phillySecondaryCooldown>0)return;if(grapplePhillyToWall())phillySecondaryCooldown=30;}else{if(phillySecondaryCooldown>0)return;phillyRoarTimer=3;phillySecondaryCooldown=45;for(const group of [infected,...extraInfected.map(e=>e.group)]){const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();const nx=group.position.x+away.x*2.1,nz=group.position.z+away.z*2.1;if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;}}updateAbilityButton();});
+secondaryAbilityButton.addEventListener("click",()=>{if(!started||gameOver)return;if(selectedCharacter==="Randoms"){showRandomStats();return;}if(selectedCharacter==="Cartony"){if(cartonyScanCooldown>0)return;cartonyScanTimer=5;cartonyScanCooldown=30;document.querySelector("#status").textContent="🗺️ Разведка! Щитки и заражённые отмечены на карте на 5 секунд.";updateCartonyMap();updateAbilityButton();return;}if(selectedCharacter!=="Philly")return;if(phillyForm==="human"){if(phillySecondaryCooldown>0)return;setPhillyForm("tailed");phillySecondaryCooldown=0;}else if(phillyForm==="tailed"){if(phillySecondaryCooldown>0)return;if(grapplePhillyToWall())phillySecondaryCooldown=30;}else{if(phillySecondaryCooldown>0)return;phillyRoarTimer=3;phillySecondaryCooldown=45;for(const group of [infected,...extraInfected.map(e=>e.group)]){const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();const nx=group.position.x+away.x*2.1,nz=group.position.z+away.z*2.1;if(!collides(nx,group.position.z))group.position.x=nx;if(!collides(group.position.x,nz))group.position.z=nz;}}updateAbilityButton();});
 function updateAbilityButton(){
  const supported=["Danny","Chiki","Rebekka","Bob","Starri","Landy","Daisy","Sky","Sweetie","Philly","Zlati","Cardy","Chestly","Cartony","Randoms"].includes(selectedCharacter);
  abilityButton.style.display=supported&&started?"block":"none";
- secondaryAbilityButton.style.display=["Philly","Cartony"].includes(selectedCharacter)&&started?"block":"none";
+ secondaryAbilityButton.style.display=["Philly","Cartony","Randoms"].includes(selectedCharacter)&&started?"block":"none";
  if(selectedCharacter==="Philly"){abilityButton.textContent=phillyForm==="human"?"🌱 КОШМАРНАЯ ФОРМА":"↩ ВЕРНУТЬСЯ В ЧЕЛОВЕКА";secondaryAbilityButton.textContent=phillyForm==="human"?"🦎 ФОРМА С ХВОСТОМ":phillyForm==="tailed"?"🪝 ПРИТЯНУТЬСЯ ХВОСТОМ К СТЕНЕ":"📣 РЁВ";abilityButton.disabled=abilityCooldown>0;secondaryAbilityButton.disabled=phillySecondaryCooldown>0;return;}
  if(selectedCharacter==="Zlati"){abilityButton.textContent=zlatiSplit?(zlatiSwitchTimer>0?"⏳ ПЕРЕКЛЮЧЕНИЕ":"🔀 ПЕРЕКЛЮЧИТЬ / СОБРАТЬ"):"🌷 РАЗДЕЛИТЬСЯ";abilityButton.disabled=!zlatiSplit&&abilityCooldown>0;return;}
  if(selectedCharacter==="Cardy"){abilityButton.textContent=abilityCooldown>0?"🃏 КАРТА · "+Math.ceil(abilityCooldown)+"с":"🃏 БРОСИТЬ КАРТУ";abilityButton.disabled=abilityCooldown>0;return;}
  if(selectedCharacter==="Chestly"){abilityButton.textContent=chestlySplit?"🧸 СОБРАТЬ ИГРУШКИ":"🧰 ВЫПУСТИТЬ ИГРУШКИ";abilityButton.disabled=abilityCooldown>0;return;}
  if(selectedCharacter==="Cartony"){abilityButton.textContent="🗺️ ВЫБРАТЬ МЕТКУ";abilityButton.disabled=false;secondaryAbilityButton.textContent=cartonyScanCooldown>0?"🔎 РАЗВЕДКА · "+Math.ceil(cartonyScanCooldown)+"с":"🔎 РАЗВЕДКА · 5с";secondaryAbilityButton.disabled=cartonyScanCooldown>0;return;}
- if(selectedCharacter==="Randoms"){abilityButton.textContent="🎲 КРУТКА · 50 ЛИСТЬЕВ";abilityButton.disabled=leaves<50||inventory.every(Boolean);return;}
+ if(selectedCharacter==="Randoms"){abilityButton.textContent="🎲 КРУТКА · 50 ЛИСТЬЕВ";abilityButton.disabled=leaves<50||inventory.every(Boolean);secondaryAbilityButton.textContent="📊 МОИ ХАРАКТЕРИСТИКИ";secondaryAbilityButton.disabled=false;return;}
  if(selectedCharacter==="Sweetie"){abilityButton.textContent="🍬 ЛЕЧЕНИЕ · 100 ЛИСТЬЕВ";abilityButton.disabled=hearts>=maxHearts||leaves<100;return;}
  const active=selectedCharacter==="Chiki"?flightTimer>0:selectedCharacter==="Rebekka"?rebekkaBoostTimer>0:selectedCharacter==="Starri"?starriBoostTimer>0:selectedCharacter==="Sky"?skyInvisibleTimer>0:selectedCharacter==="Landy"?(abilityTimer>0||landyWorkTimer>0):selectedCharacter==="Bob"?abilityTimer>0:false;
  const cd=selectedCharacter==="Chiki"?flightCooldown:abilityCooldown;
