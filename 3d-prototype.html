@@ -1093,7 +1093,7 @@ function addInfectedCharacterLook(group,type,index){
  if(face?.isMesh){face.geometry.dispose();face.geometry=type==="Dice"?new THREE.BoxGeometry(.72,.72,.3):new THREE.SphereGeometry(type==="Wattery"?.31:.36,14,10);face.position.set(0,1.55,type==="Dice"?.34:.18);face.scale.set(1,1,1);face.material=face.material.clone();face.material.color.copy(faceColor);}
  // Remove the generic infected crown and ring: the ordinary character should remain recognisable.
  for(const oldPart of [group.children[4],group.children[5]])if(oldPart)group.remove(oldPart);
- for(let i=6;i<group.children.length;i++){const part=group.children[i];part.traverse?.(obj=>{if(obj.isMesh&&obj.material){obj.material=obj.material.clone();obj.material.color.copy(bodyColor.clone().multiplyScalar(.82));}});}
+ for(let i=4;i<group.children.length;i++){const part=group.children[i];part.traverse?.(obj=>{if(obj.isMesh&&obj.material){obj.material=obj.material.clone();obj.material.color.copy(bodyColor.clone().multiplyScalar(.82));}});}
 
  const add=(geo,material,x,y,z,rz=0)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.z=rz;mesh.castShadow=true;group.add(mesh);return mesh;};
  // Each infected keeps the silhouette and signature accessory of its ordinary character.
