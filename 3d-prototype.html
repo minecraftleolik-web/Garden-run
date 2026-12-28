@@ -1430,9 +1430,10 @@ for(const [vx,vz] of [[-13,-8],[13,-8],[-13,8],[13,8]]){
 // Автоматические коллайдеры предметов лобби: берём реальные мировые границы каждой 3D-модели.
 const lobbySolidBounds=[];
 lobby.updateMatrixWorld(true);
+const lobbyPlayerMeshes=new Set();player.traverse(obj=>lobbyPlayerMeshes.add(obj));
 lobby.traverse(obj=>{
- if(!obj.isMesh||!obj.geometry)return;
- if(obj===lobbyFloor||obj===lobbyRim)return;
+ if(!obj.isMesh||!obj.geometry||lobbyPlayerMeshes.has(obj))return;
+ if(obj===lobbyFloor||obj===lobbyRim||obj===portalRing||obj===portalCore||obj===gateGlow)return;
  obj.geometry.computeBoundingBox();
  const bounds=new THREE.Box3().setFromObject(obj);
  if(!Number.isFinite(bounds.min.x)||bounds.max.y<.34||bounds.min.y>1.85)return;
