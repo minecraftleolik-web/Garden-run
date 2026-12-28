@@ -1403,7 +1403,7 @@ function applyFloorCard(card){
  if(card.id==="feartrouble")floorBonuses.Fear=(floorBonuses.Fear||0)+Math.min(1,5-getCharacterStat("Fear"));
  saveFloorBonuses();
 }
-const FLOOR_SHOP_PRICES={water:15,fertilizer:20,sunjar:25,lightEssence:40,luckCube:25,cookie:10,cookieBox:25,bread:10,breadLoaf:25,wrench:30,spring:30};
+const FLOOR_SHOP_PRICES={water:30,fertilizer:35,sunjar:40,lightEssence:55,luckCube:40,cookie:25,cookieBox:40,bread:25,breadLoaf:40,wrench:45,spring:45};
 let floorShopChoices=[];
 function renderFloorShop(){
  const items=document.querySelector("#floorShopItems"),slots=document.querySelector("#floorShopInventory");
