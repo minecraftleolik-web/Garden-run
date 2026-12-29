@@ -2301,7 +2301,7 @@ function animate(){
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
-    if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0&&infected.position.distanceTo(starZone.position)<=5.4?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
+    if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0&&infected.position.distanceTo(starZone.position)<=6.8?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
    }else{pathTimer=.18;infected.userData.forceRepath=true;}
   }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrally"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
@@ -2336,7 +2336,7 @@ function animate(){
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex];
     if(target){const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
-     if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.inspectTimer>0?4.6:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46)))*dt*(chasing&&starriSlowTimer>0&&enemy.group.position.distanceTo(starZone.position)<=5.4?.55:1);
+     if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.inspectTimer>0?4.6:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46)))*dt*(chasing&&starriSlowTimer>0&&enemy.group.position.distanceTo(starZone.position)<=6.8?.55:1);
       moveEnemyStep(enemy.group,dir.x,dir.z,step,dt);
      }
     }else{enemy.pathTimer=.18;enemy.group.userData.forceRepath=true;}
