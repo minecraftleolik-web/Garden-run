@@ -150,7 +150,8 @@ wss.on("connection", ws => {
       const payload = JSON.stringify({ type: "startRun", roomId: room.id, startedBy: client.id });
       for (const player of room.players.values()) if (player.ws.readyState === WebSocket.OPEN) player.ws.send(payload);
       return;
-    }\n    if (msg.type === "leave") {
+    }
+    if (msg.type === "leave") {
       leaveRoom(ws);
       send(ws, "left");
       return;
