@@ -184,6 +184,42 @@ const hemi=new THREE.HemisphereLight(EVENT_VARIANT==="night"?0x29395d:0xeaffef,E
 const sun=new THREE.DirectionalLight(EVENT_VARIANT==="night"?0x8293c9:0xfff0cf,EVENT_VARIANT==="night"?.32:2.2);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 if(EVENT_VARIANT==="night"){scene.background=new THREE.Color(0x111a31);scene.fog=new THREE.Fog(0x111a31,11,34);}else{scene.background=new THREE.Color(0x9bd7d1);scene.fog=new THREE.Fog(0x9bd7d1,32,75);}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+ // One shared glass-and-wood conservatory roof covers the entire park.
+ {
+  const roofGroup=new THREE.Group();roofGroup.name="GardenRunGlassConservatory";scene.add(roofGroup);
+  const glass=new THREE.MeshPhysicalMaterial({color:0xc9f0e5,transparent:true,opacity:.22,roughness:.12,metalness:.04,side:THREE.DoubleSide,depthWrite:false});
+  const frame=new THREE.MeshStandardMaterial({color:MAP_VARIANT===8?0x718b86:0x80552f,roughness:.78});
+  const trim=new THREE.MeshStandardMaterial({color:MAP_VARIANT===8?0x9eb8b2:0xb18450,roughness:.72});
+  const halfSpan=38,roofDepth=78,eaveY=16.5,ridgeY=22,angle=Math.atan2(ridgeY-eaveY,halfSpan),slopeLength=Math.hypot(halfSpan,ridgeY-eaveY);
+  for(const side of [-1,1]){
+   const pane=new THREE.Mesh(new THREE.BoxGeometry(slopeLength,.12,roofDepth),glass);
+   pane.position.set(side*halfSpan/2,(eaveY+ridgeY)/2,0);pane.rotation.z=-side*angle;roofGroup.add(pane);
+   const fascia=new THREE.Mesh(new THREE.BoxGeometry(.48,.62,roofDepth+.5),frame);
+   fascia.position.set(side*halfSpan,eaveY,0);roofGroup.add(fascia);
+  }
+  const ridge=new THREE.Mesh(new THREE.BoxGeometry(.58,.62,roofDepth+.8),trim);ridge.position.set(0,ridgeY,0);roofGroup.add(ridge);
+  for(let z=-36;z<=36;z+=9){
+   for(const side of [-1,1]){
+    const rafter=new THREE.Mesh(new THREE.BoxGeometry(slopeLength+.35,.34,.38),frame);
+    rafter.position.set(side*halfSpan/2,(eaveY+ridgeY)/2,z);rafter.rotation.z=-side*angle;rafter.castShadow=true;roofGroup.add(rafter);
+   }
+  }
+  for(const x of [-38,0,38]){
+   const beam=new THREE.Mesh(new THREE.BoxGeometry(.38,.38,roofDepth+.6),frame);beam.position.set(x,x===0?ridgeY:eaveY,0);roofGroup.add(beam);
+  }
+  for(const z of [-38,38]){
+   const endBeam=new THREE.Mesh(new THREE.BoxGeometry(roofDepth+.6,.42,.42),frame);endBeam.position.set(0,eaveY,z);roofGroup.add(endBeam);
+   for(const x of [-38,-19,0,19,38]){
+    const post=new THREE.Mesh(new THREE.BoxGeometry(.48,eaveY,.48),frame);post.position.set(x,eaveY/2,z);post.castShadow=true;roofGroup.add(post);
+   }
+  }
+  for(const x of [-38,38])for(let z=-27;z<=27;z+=18){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.42,eaveY,.42),frame);post.position.set(x,eaveY/2,z);post.castShadow=true;roofGroup.add(post);
+  }
+  roofGroup.traverse(o=>{if(o.isMesh)o.receiveShadow=true;});
+ }
+
 const obstacles=[];
 function block(x,z,w,d,h=2.8,material=hedge){
  x*=1.55;z*=1.55;w*=1.55;d*=1.55;
