@@ -2302,7 +2302,7 @@ function animate(){
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
     if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0&&infected.position.distanceTo(starZone.position)<=5.4?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
-   }else{const lure=activeCarDecoy||player.position,dx=lure.x-infected.position.x,dz=lure.z-infected.position.z;if(Math.hypot(dx,dz)>.7)moveEnemyStep(infected,dx,dz,(infected.userData.speed||INFECTED_SPEED)*dt,dt);pathTimer=0;}
+   }else{pathTimer=.18;infected.userData.forceRepath=true;}
   }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrally"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
    if(distToGoal<.9){if(infected.userData.inspectTimer<=0)patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
@@ -2339,7 +2339,7 @@ function animate(){
      if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.inspectTimer>0?4.6:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46)))*dt*(chasing&&starriSlowTimer>0&&enemy.group.position.distanceTo(starZone.position)<=5.4?.55:1);
       moveEnemyStep(enemy.group,dir.x,dir.z,step,dt);
      }
-    }else{const dx=goal.x-enemy.group.position.x,dz=goal.z-enemy.group.position.z;if(Math.hypot(dx,dz)>.7){const speed=enemy.garageRush?5.1:(enemy.speed||4.6)*(chasing?1:0.46);moveEnemyStep(enemy.group,dx,dz,speed*dt,dt);}enemy.pathTimer=0;}
+    }else{enemy.pathTimer=.18;enemy.group.userData.forceRepath=true;}
    }
   }
   // Cacty's spines make nearby infected retreat after the stun wears off.
