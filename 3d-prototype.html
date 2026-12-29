@@ -1363,7 +1363,7 @@ function updateAstrallyHazards(dt){
 populateResearchNotebooks(allInfected);
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
-let infectedAggro=false,researchEncounterAwarded=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
+let infectedAggro=false,infectedAggroTarget=null,researchEncounterAwarded=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
 let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,playerStunTimer=0,shieldTimer=0,noticeTimer=0,fertilizerSpeedTimer=0,gameOver=false;
 const patrolTarget=new THREE.Vector3(-8,0,11);
 const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
@@ -2265,16 +2265,16 @@ function animate(){
   if(garageRush&&infectedReleased&&Math.hypot(infected.position.x-15.7,infected.position.z-14.95)<1.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
   const activeCarDecoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null;
   const lineOfSight=hasLineOfSight(infected),canSeeAtRange=infected.userData.characterType!=="Astrally"&&distance<17&&lineOfSight&&skyInvisibleTimer<=0,canAcquire=infected.userData.characterType!=="Astrally"&&distance<10&&lineOfSight&&skyInvisibleTimer<=0;
-  if(activeCarDecoy&&infectedStun<=0){garageRush=false;infectedAggro=true;searchTimer=999;lastKnownPlayerPosition.copy(activeCarDecoy.position);}
-  else if(garageRush&&canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;searchTimer=3;lastKnownPlayerPosition.copy(player.position);}
-  else if(garageRush){infectedAggro=false;searchTimer=0;}
-  else if(canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;searchTimer=3;lastKnownPlayerPosition.copy(player.position);if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){awardInfectedResearch(infected.userData.characterType,5);researchEncounterAwarded=true;updateCollectibles();}}
+  if(activeCarDecoy&&infectedStun<=0){garageRush=false;infectedAggro=true;infectedAggroTarget="car";searchTimer=999;lastKnownPlayerPosition.copy(activeCarDecoy.position);}
+  else if(garageRush&&canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;infectedAggroTarget="player";searchTimer=3;lastKnownPlayerPosition.copy(player.position);}
+  else if(garageRush){infectedAggro=false;infectedAggroTarget=null;searchTimer=0;}
+  else if(canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;infectedAggroTarget="player";searchTimer=3;lastKnownPlayerPosition.copy(player.position);if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){awardInfectedResearch(infected.userData.characterType,5);researchEncounterAwarded=true;updateCollectibles();}}
   else if(infectedAggro){
    if(!activeCarDecoy&&canSeeAtRange&&!(selectedCharacter==="Bob"&&abilityTimer>0)){lastKnownPlayerPosition.copy(player.position);searchTimer=3;}
    else if(!activeCarDecoy)searchTimer-=dt;
-   if(searchTimer<=0){infectedAggro=false;cardyEscapeReward(infected);}
+   if(searchTimer<=0){infectedAggro=false;infectedAggroTarget=null;cardyEscapeReward(infected);}
   }
-  const chasingEyeCount=(infectedAggro&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.stun<=0&&!garageRush).length;
+  const chasingEyeCount=(infectedAggro&&infectedAggroTarget==="player"&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.aggroTarget!=="car"&&enemy.stun<=0&&!garageRush).length;
   eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&infected.userData.characterType!=="Astrally"&&(infectedAggro||garageRush)&&infectedStun<=0){
@@ -2284,7 +2284,7 @@ function animate(){
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
     if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
-   }
+   }else{const lure=activeCarDecoy||player.position,dx=lure.x-infected.position.x,dz=lure.z-infected.position.z;if(Math.hypot(dx,dz)>.7)moveEnemyStep(infected,dx,dz,(infected.userData.speed||INFECTED_SPEED)*dt,dt);pathTimer=0;}
   }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrally"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
    if(distToGoal<.9){if(infected.userData.inspectTimer<=0)patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
@@ -2321,14 +2321,14 @@ function animate(){
      if(dir.lengthSq()>.04){dir.normalize();const step=(enemy.garageRush?5.1:(enemy.inspectTimer>0?4.6:(enemy.speed||4.6)*(chasing||enemy.postKeyHunt?1:0.46)))*dt*(chasing&&starriSlowTimer>0?.55:1);
       moveEnemyStep(enemy.group,dir.x,dir.z,step,dt);
      }
-    }else if(enemy.pathTimer<=.05){if(!chasing&&!enemy.garageRush)enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.pathTimer=0;}
+    }else{const dx=goal.x-enemy.group.position.x,dz=goal.z-enemy.group.position.z;if(Math.hypot(dx,dz)>.7){const speed=enemy.garageRush?5.1:(enemy.speed||4.6)*(chasing?1:0.46);moveEnemyStep(enemy.group,dx,dz,speed*dt,dt);}enemy.pathTimer=0;}
    }
   }
   // Cacty's spines make nearby infected retreat after the stun wears off.
   for(const fleeing of [{group:infected,holder:infected},{group:null,holder:null},...extraInfected.map(e=>({group:e.group,holder:e}))].filter(v=>v.group||v.holder)){
    const group=fleeing.group||fleeing.holder.group,holder=fleeing.holder;
    if(!group||!group.userData.cactyFleeUntil||clock.elapsedTime>=group.userData.cactyFleeUntil)continue;
-   if(holder===infected){infectedAggro=false;searchTimer=0;}else holder.aggro=false;
+   if(holder===infected){infectedAggro=false;infectedAggroTarget=null;searchTimer=0;}else{holder.aggro=false;holder.aggroTarget=null;}
    const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);
    if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();
    const nx=group.position.x+away.x*3.1*dt,nz=group.position.z+away.z*3.1*dt;
