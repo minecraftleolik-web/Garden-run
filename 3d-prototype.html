@@ -1488,39 +1488,27 @@ document.querySelector("#restart").addEventListener("click",()=>{if(nextParkAvai
 let chasePath=[],pathTimer=0,pathIndex=0,lastKnownPlayerPosition=player.position.clone();
 const INFECTED_SPEED=2.7;
 function findPath(sx,sz,tx,tz){
- const cell=0.75, key=(x,z)=>x+','+z;
- const toCell=v=>Math.round(v/cell);
- const blocked=(x,z)=>collides(x*cell,z*cell);
+ const cell=.75,key=(x,z)=>x+','+z,toCell=v=>Math.round(v/cell),blocked=(x,z)=>collides(x*cell,z*cell);
  const nearestOpen=(cx,cz,maxRadius=8)=>{if(!blocked(cx,cz))return{x:cx,z:cz};for(let r=1;r<=maxRadius;r++){for(let x=-r;x<=r;x++)for(const z of [-r,r])if(!blocked(cx+x,cz+z))return{x:cx+x,z:cz+z};for(let z=-r+1;z<r;z++)for(const x of [-r,r])if(!blocked(cx+x,cz+z))return{x:cx+x,z:cz+z};}return null;};
  const start=nearestOpen(toCell(sx),toCell(sz)),goal=nearestOpen(toCell(tx),toCell(tz));
  if(!start||!goal)return [];
- if(blocked(goal.x,goal.z)){
-  let best=null,bestD=Infinity;
-  for(let ox=-2;ox<=2;ox++)for(let oz=-2;oz<=2;oz++){
-   const x=goal.x+ox,z=goal.z+oz,d=ox*ox+oz*oz;
-   if(!blocked(x,z)&&d<bestD){best={x,z};bestD=d;}
-  }
-  if(best){goal.x=best.x;goal.z=best.z;}
- }
- const open=[{...start,g:0,f:Math.hypot(goal.x-start.x,goal.z-start.z)}];
- const came=new Map(),cost=new Map([[key(start.x,start.z),0]]),closed=new Set();
+ const open=[],came=new Map(),cost=new Map([[key(start.x,start.z),0]]),closed=new Set();
+ const less=(a,b)=>a.f<b.f;
+ const push=n=>{let i=open.length;open.push(n);while(i>0){const p=(i-1)>>1;if(!less(open[i],open[p]))break;[open[i],open[p]]=[open[p],open[i]];i=p;}};
+ const pop=()=>{const first=open[0],last=open.pop();if(open.length){open[0]=last;let i=0;for(;;){let l=i*2+1,r=l+1,m=i;if(l<open.length&&less(open[l],open[m]))m=l;if(r<open.length&&less(open[r],open[m]))m=r;if(m===i)break;[open[i],open[m]]=[open[m],open[i]];i=m;}}return first;};
+ push({...start,g:0,f:Math.hypot(goal.x-start.x,goal.z-start.z)});
  const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
  let found=false,iterations=0;
- while(open.length&&iterations++<3500){
-  open.sort((a,b)=>a.f-b.f);const cur=open.shift(),ck=key(cur.x,cur.z);
-  if(closed.has(ck))continue;closed.add(ck);
+ while(open.length&&iterations++<5200){
+  const cur=pop(),ck=key(cur.x,cur.z);if(closed.has(ck))continue;closed.add(ck);
   if(cur.x===goal.x&&cur.z===goal.z){found=true;break;}
-  for(const [dx,dz] of dirs){const x=cur.x+dx,z=cur.z+dz,k=key(x,z);
-   if(closed.has(k)||blocked(x,z))continue;
+  for(const [dx,dz] of dirs){const x=cur.x+dx,z=cur.z+dz,k=key(x,z);if(closed.has(k)||blocked(x,z))continue;
    if(dx&&dz&&(blocked(cur.x+dx,cur.z)||blocked(cur.x,cur.z+dz)))continue;
-   const ng=cur.g+(dx&&dz?1.414:1);
-   if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,ck);open.push({x,z,g:ng,f:ng+Math.hypot(goal.x-x,goal.z-z)});}
+   const ng=cur.g+(dx&&dz?1.414:1);if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,ck);push({x,z,g:ng,f:ng+Math.hypot(goal.x-x,goal.z-z)});}
   }
  }
  if(!found)return [];
- const result=[];let k=key(goal.x,goal.z);
- while(k!==key(start.x,start.z)){const [x,z]=k.split(',').map(Number);result.push(new THREE.Vector3(x*cell,0,z*cell));k=came.get(k);if(!k)return [];}
- result.reverse();return result;
+ const result=[];let k=key(goal.x,goal.z);while(k!==key(start.x,start.z)){const [x,z]=k.split(',').map(Number);result.push(new THREE.Vector3(x*cell,0,z*cell));k=came.get(k);if(!k)return [];}result.reverse();return result;
 }
 const eyeIndicator=document.querySelector("#eye");
 function hasLineOfSight(group=infected){
@@ -2057,10 +2045,10 @@ function updateChestlyParts(dt){
    }else{p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;g.position.y=0;tx=player.position.x-2;tz=player.position.z+1;}
   }
   g.userData.pathTimer=(g.userData.pathTimer||0)-dt;
-  if(g.userData.forceRepath||g.userData.pathTimer<=0){g.userData.path=findPath(g.position.x,g.position.z,tx,tz);g.userData.pathIndex=0;g.userData.pathTimer=.35;g.userData.forceRepath=false;}
+  if(g.userData.forceRepath||g.userData.pathTimer<=0){g.userData.path=findPath(g.position.x,g.position.z,tx,tz);g.userData.pathIndex=0;g.userData.pathTimer=.8;g.userData.forceRepath=false;}
   const toyPath=g.userData.path||[];while(g.userData.pathIndex<toyPath.length&&Math.hypot(g.position.x-toyPath[g.userData.pathIndex].x,g.position.z-toyPath[g.userData.pathIndex].z)<.38)g.userData.pathIndex++;
   const toyWaypoint=toyPath[g.userData.pathIndex],dx=toyWaypoint?toyWaypoint.x-g.position.x:tx-g.position.x,dz=toyWaypoint?toyWaypoint.z-g.position.z:tz-g.position.z,d=Math.hypot(dx,dz);
-  if(d>.22){const speed=p.kind==="car"?(chestlyCommand==="distract"?2.35:2.6):1.6;moveEnemyStep(g,dx/d,dz/d,Math.min(d,speed*dt),dt);}
+  if(d>.22){const speed=p.kind==="car"?4.1:1.6;moveEnemyStep(g,dx/d,dz/d,Math.min(d,speed*dt),dt);}
   if(p.kind==="car")g.position.y=.02+Math.abs(Math.sin(clock.elapsedTime*5))*.012;
   const dangerRadius=p.kind==="car"?1.05:.72;
   if(activeThreats.some(e=>e.position.distanceTo(g.position)<dangerRadius)){
@@ -2274,12 +2262,12 @@ function animate(){
    else if(!activeCarDecoy)searchTimer-=dt;
    if(searchTimer<=0){infectedAggro=false;infectedAggroTarget=null;cardyEscapeReward(infected);}
   }
-  const chasingEyeCount=(infectedAggro&&infectedAggroTarget==="player"&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.aggroTarget!=="car"&&enemy.stun<=0&&!garageRush).length;
+  const chasingEyeCount=(infectedAggro&&infectedAggroTarget==="player"&&infectedReleased&&infectedStun<=0&&!garageRush?1:0)+extraInfected.filter(enemy=>enemy.released&&enemy.aggro&&enemy.aggroTarget==="player"&&enemy.stun<=0&&!garageRush).length;
   eyeIndicator.innerHTML=Array.from({length:chasingEyeCount},()=>'<span aria-label="Заражённый преследует">👁️</span>').join("");
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&infected.userData.characterType!=="Astrally"&&(infectedAggro||garageRush)&&infectedStun<=0){
    pathTimer-=dt;
-   if(infected.userData.forceRepath||pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.3;infected.userData.forceRepath=false;}
+   if(infected.userData.forceRepath||pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.7;infected.userData.forceRepath=false;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
@@ -2311,10 +2299,10 @@ function animate(){
     if(enemy.postKeyHunt){if(enemy.group.position.distanceTo(enemy.patrolTarget)<.9){enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
     else{enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;if(enemy.patrolPause<=0.7){for(let attempt=0;attempt<10;attempt++){const point=randomGardenPatrolPoint();if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}}}}}
    }
-   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?(chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chaseTarget:(enemy.lastKnownTarget||player.position)):(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
+   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?(chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chaseTarget:(enemy.lastKnownTarget||player.position)):(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
    if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
-    if(enemy.group.userData.forceRepath||enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.3:0.45;enemy.group.userData.forceRepath=false;}
+    if(enemy.group.userData.forceRepath||enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.7:0.85;enemy.group.userData.forceRepath=false;}
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex];
     if(target){const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
