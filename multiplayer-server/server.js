@@ -71,8 +71,10 @@ function leaveRoom(ws) {
   client.roomId = null;
   if (!room) return;
   room.players.delete(client.id);
-  if (room.players.size === 0) rooms.delete(room.id);
-  else {
+  if (room.players.size === 0) {
+    if (room.reconnectTimer) clearTimeout(room.reconnectTimer);
+    room.reconnectTimer = setTimeout(() => { if (room.players.size === 0) rooms.delete(room.id); broadcastRoomList(); }, 60000);
+  } else {
     if (room.hostId === client.id) {
       const next = room.players.values().next().value;
       room.hostId = next.id;
@@ -88,6 +90,8 @@ function joinRoom(ws, room, name, character = "Danny") {
     return;
   }
   const client = clients.get(ws);
+  if (room.reconnectTimer) { clearTimeout(room.reconnectTimer); room.reconnectTimer = null; }
+  if (room.players.size === 0) { room.hostId = client.id; room.hostName = safeName(name); }
   const player = {
     id: client.id, ws, name: safeName(name), character: safeCharacter(character),
     trinkets: [], x: 0, y: 0, z: 0, rotation: 0, running: false, lastMoveAt: 0
@@ -130,7 +134,7 @@ wss.on("connection", ws => {
       const name = safeName(msg.name);
       const room = {
         id: makeRoomId(), name: "Забег " + name, hostId: client.id,
-        hostName: name, maxPlayers, players: new Map()
+        hostName: name, maxPlayers, players: new Map(), reconnectTimer: null
       };
       rooms.set(room.id, room);
       joinRoom(ws, room, name, msg.character);
