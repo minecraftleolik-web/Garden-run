@@ -147,7 +147,11 @@ wss.on("connection", ws => {
       const room = rooms.get(client.roomId);
       if (!room || room.hostId !== client.id) { send(ws, "error", { code: "NOT_HOST", message: "Начать забег может только создатель комнаты." }); return; }
       if (room.players.size < 1) return;
-      const payload = JSON.stringify({ type: "startRun", roomId: room.id, startedBy: client.id });
+      const map = Math.max(1, Math.min(10, Math.floor(Number(msg.map) || 1)));
+      const park = Math.max(1, Math.min(999, Math.floor(Number(msg.park) || 1)));
+      const event = ["clear", "night", "rain"].includes(msg.event) ? msg.event : "clear";
+      const seed = Math.max(1, Math.floor(Number(msg.seed) || Date.now()));
+      const payload = JSON.stringify({ type: "startRun", roomId: room.id, startedBy: client.id, map, park, event, seed });
       for (const player of room.players.values()) if (player.ws.readyState === WebSocket.OPEN) player.ws.send(payload);
       return;
     }
