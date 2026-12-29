@@ -2279,7 +2279,7 @@ function animate(){
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&infected.userData.characterType!=="Astrally"&&(infectedAggro||garageRush)&&infectedStun<=0){
    pathTimer-=dt;
-   if(pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.35;}
+   if(infected.userData.forceRepath||pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.3;infected.userData.forceRepath=false;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
@@ -2288,7 +2288,7 @@ function animate(){
   }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrally"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
    if(distToGoal<.9){if(infected.userData.inspectTimer<=0)patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
-   else{pathTimer-=dt;if(pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolGoal.x,patrolGoal.z);pathIndex=0;pathTimer=postKeyHunt?.45:.7;}
+   else{pathTimer-=dt;if(infected.userData.forceRepath||pathTimer<=0){chasePath=findPath(infected.position.x,infected.position.z,patrolGoal.x,patrolGoal.z);pathIndex=0;pathTimer=.45;infected.userData.forceRepath=false;}
     while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
     const target=chasePath[pathIndex];
     if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);if(dir.lengthSq()>.01){dir.normalize();const step=(postKeyHunt?3.25:(infected.userData.inspectTimer>0?4.6:1.35))*dt;moveEnemyStep(infected,dir.x,dir.z,step,dt);}}
@@ -2314,7 +2314,7 @@ function animate(){
    if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chestlyParts.find(p=>p.kind==="car").group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?(chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chaseTarget:(enemy.lastKnownTarget||player.position)):(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
    if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
-    if(enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.35:0.55;}
+    if(enemy.group.userData.forceRepath||enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.3:0.45;enemy.group.userData.forceRepath=false;}
     while(enemy.pathIndex<enemy.path.length&&enemy.group.position.distanceTo(enemy.path[enemy.pathIndex])<.5)enemy.pathIndex++;
     const target=enemy.path[enemy.pathIndex];
     if(target){const dir=new THREE.Vector3(target.x-enemy.group.position.x,0,target.z-enemy.group.position.z);
