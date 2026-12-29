@@ -187,6 +187,8 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),grass);ground.rotat
 const obstacles=[];
 function block(x,z,w,d,h=2.8,material=hedge){
  x*=1.55;z*=1.55;w*=1.55;d*=1.55;
+ // Snowy Greenhouses: keep hedge walls out of the bus passenger cabin.
+ if(MAP_VARIANT===8&&x+w/2>12.05&&x-w/2<15.95&&z+d/2>11.05&&z-d/2<16.95)return null;
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
  if([4,7].includes(MAP_VARIANT)){const cap=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.16,d+.12),mat(MAP_VARIANT===4?0xe0b75e:0xc77a48));cap.position.set(x,h+.04,z);scene.add(cap);}
   else if([5,10].includes(MAP_VARIANT)){const band=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.18,d+.04),mat(MAP_VARIANT===5?0xb7a1d3:0x8586bc));band.position.set(x,h*.62,z);scene.add(band);}
@@ -1468,7 +1470,7 @@ function goToNextPark(){
 }
 function restartRunImmediate(){
  if(!lotusRespawnPending){leaves=0;abilityLeafRewardedThisFloor=false;runCones=0;localStorage.setItem("gardenRunRunCones","0");saveWallet();}updateInventory();cartonyScanTimer=0;cartonyScanCooldown=0;
- maxHearts=getTrinketMaxHearts(selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Chestly"?1:3);const lotusRebirth=lotusRespawnPending;hearts=lotusRebirth?1:maxHearts;updateHearts();stamina=100;runExhaustedTimer=0;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");if(lotusRebirth&&worldLotusRespawnPosition){player.position.copy(worldLotusRespawnPosition);lotusRespawnPending=false;}else{player.position.copy(safeGardenPoint(0,0));}infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
+ maxHearts=getTrinketMaxHearts(selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Chestly"?1:3);const lotusRebirth=lotusRespawnPending;hearts=lotusRebirth?1:maxHearts;updateHearts();stamina=100;runExhaustedTimer=0;player.visible=true;zlatiSplit=false;updateZlatiHPUI();zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");if(lotusRebirth&&worldLotusRespawnPosition){player.position.copy(worldLotusRespawnPosition);lotusRespawnPending=false;}else{player.position.set(14.1,0,14.9);}infected.position.copy(safeGardenPoint(spawnOffsets[0],-20));
  extraInfected.forEach((enemy,i)=>{enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20));enemy.path=[];enemy.pathTimer=0;enemy.pathIndex=0;enemy.patrolTarget.copy(enemy.home);enemy.patrolPause=Math.random()*.8;enemy.stun=0;enemy.aggro=false;enemy.search=0;enemy.released=false;enemy.researchEncounterAwarded=false;enemy.releaseDelay=.75*(i+1);});
  allInfected.forEach(enemy=>{enemy.group.userData.rarity=enemy.rarity;});
  updateInfectedSummary(allInfected);
@@ -1785,7 +1787,7 @@ function enterParkImmediate(isTraining=false){
  if(matchMedia("(pointer:coarse)").matches){document.querySelector("#joystick").style.display="block";document.querySelector("#run").style.display="block";}
  interactButton.style.display="none";maxHearts=getTrinketMaxHearts(selectedCharacter==="Danny"||selectedCharacter==="Zlati"?4:selectedCharacter==="Wattery"?2:3);watteryWaterForm=false;watteryRebirthUsed=false;watteryActiveTimer=0;watteryPassiveTimer=0;cactyShieldTimer=0;cactyBoostTimer=0;cactyCooldown=0;
  const savedHP=runParams.get("continue")==="1"?Number(runParams.get("hp")):NaN;
- hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.copy(safeGardenPoint(0,0));yaw=Math.PI/2;pitch=.22;infected.position.copy(safeGardenPoint(-20,-20));extraInfected.forEach((enemy,i)=>enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20)));started=true;startBusDoorCountdown();
+ hearts=Number.isFinite(savedHP)?Math.max(1,Math.min(maxHearts,Math.floor(savedHP))):maxHearts;updateHearts();player.visible=true;zlatiSplit=false;zlatiLegsGroup.visible=false;zlatiTorsoGroup.visible=false;zlatiLegsHP=2;zlatiTorsoHP=2;zlatiSwitchTimer=0;phillyForm="human";if(selectedCharacter==="Philly")setPhillyForm("human");player.position.set(14.1,0,14.9);yaw=Math.PI/2;pitch=.22;infected.position.copy(safeGardenPoint(-20,-20));extraInfected.forEach((enemy,i)=>enemy.group.position.copy(safeGardenPoint(spawnOffsets[i+1],-20)));started=true;startBusDoorCountdown();
  if(trainingMode){document.querySelector("#status").textContent="Тренировка: заражённые не преследуют тебя. Попробуй щитки и способности!";document.querySelector("#taskCount").textContent="Тренировка";}else beginGarageRelease();
 }
 let loadingActive=false,loadingSequence=0,puddleSlowTimer=0,puddles=[],rainSystem=null,starriNightLight=null;
