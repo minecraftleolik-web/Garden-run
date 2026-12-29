@@ -1447,7 +1447,19 @@ populateResearchNotebooks(allInfected);
 updateInfectedSummary(allInfected);
 const infectedHome=new THREE.Vector3(-12,0,8);
 let infectedAggro=false,infectedAggroTarget=null,researchEncounterAwarded=false,patrolAngle=0,searchTimer=0,postKeyHunt=false;
-function updateInfectedKlappiAttack(group,chasing,dt){if(group.userData.characterType!=="Klappi")return;let cooldown=Math.max(0,(group.userData.klappiAttackCooldown||0)-dt),timer=group.userData.klappiAttackTimer||0;if(!chasing){group.userData.klappiAttackTimer=0;group.userData.klappiAttackCooldown=cooldown;return;}if(timer>0){timer=Math.max(0,timer-dt);group.userData.klappiAttackTimer=timer;if(timer<=0){if(Math.hypot(group.position.x-player.position.x,group.position.z-player.position.z)<=4){playerStunTimer=Math.max(playerStunTimer,5);document.querySelector("#status").textContent="🌺 Заражённая Клаппи укусила! Ты оглушён на 5 секунд.";}group.userData.klappiAttackCooldown=20;cooldown=20;}}else if(cooldown<=0&&Math.hypot(group.position.x-player.position.x,group.position.z-player.position.z)<=10){group.userData.klappiAttackTimer=3;document.querySelector("#status").textContent="🌺 Заражённая Клаппи готовит укус — держись подальше!";}group.userData.klappiAttackCooldown=cooldown;}
+function updateInfectedKlappiAttack(group,chasing,dt){
+ if(group.userData.characterType!=="Klappi")return;
+ let cooldown=Math.max(0,(group.userData.klappiAttackCooldown||0)-dt),timer=group.userData.klappiAttackTimer||0;
+ if(!group.userData.klappiWarning){const warning=new THREE.Group(),fill=new THREE.Mesh(new THREE.CircleGeometry(4,40),new THREE.MeshBasicMaterial({color:0xe75d64,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false})),ring=new THREE.Mesh(new THREE.RingGeometry(3.88,4,40),new THREE.MeshBasicMaterial({color:0xff7777,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));fill.rotation.x=-Math.PI/2;ring.rotation.x=-Math.PI/2;fill.position.y=.04;ring.position.y=.055;warning.add(fill,ring);warning.visible=false;scene.add(warning);group.userData.klappiWarning=warning;}
+ const warning=group.userData.klappiWarning;
+ if(!chasing){group.userData.klappiAttackTimer=0;warning.visible=false;group.userData.klappiAttackCooldown=cooldown;return;}
+ if(timer>0){
+  timer=Math.max(0,timer-dt);group.userData.klappiAttackTimer=timer;
+  warning.visible=timer>0;warning.position.set(player.position.x,0,player.position.z);
+  if(timer<=0){if(Math.hypot(group.position.x-player.position.x,group.position.z-player.position.z)<=4){playerStunTimer=Math.max(playerStunTimer,5);document.querySelector("#status").textContent="🌺 Заражённая Клаппи укусила! Ты оглушён на 5 секунд.";}warning.visible=false;group.userData.klappiAttackCooldown=20;cooldown=20;}
+ }else if(cooldown<=0&&Math.hypot(group.position.x-player.position.x,group.position.z-player.position.z)<=10){group.userData.klappiAttackTimer=3;warning.visible=true;warning.position.set(player.position.x,0,player.position.z);document.querySelector("#status").textContent="🌺 Заражённая Клаппи готовит укус — покинь красную зону!";}
+ group.userData.klappiAttackCooldown=cooldown;
+}
 let hearts=3,maxHearts=3,hitCooldown=0,infectedStun=0,playerStunTimer=0,shieldTimer=0,noticeTimer=0,fertilizerSpeedTimer=0,gameOver=false;
 const patrolTarget=new THREE.Vector3(-8,0,11);
 const heartsEl=document.querySelector("#hearts"),noticeEl=document.querySelector("#notice"),endModal=document.querySelector("#endModal");
@@ -2393,7 +2405,7 @@ function animate(){
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
-    if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(starriSlowTimer>0&&infected.position.distanceTo(starZone.position)<=6.8?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
+    if(dir.lengthSq()>.01){dir.normalize();const step=(infected.userData.speed||INFECTED_SPEED)*dt*(hasTrinket("ivyJar")&&infectedAggro&&infectedAggroTarget==="player"?.95:1)*(starriSlowTimer>0&&infected.position.distanceTo(starZone.position)<=6.8?.55:1);moveEnemyStep(infected,dir.x,dir.z,step,dt);}
    }else{pathTimer=.18;infected.userData.forceRepath=true;}
   }else if(!trainingMode&&infectedReleased&&infected.userData.characterType!=="Astrally"&&infectedStun<=0){
    const patrolGoal=infected.userData.inspectTimer>0&&infected.userData.inspectTarget?infected.userData.inspectTarget:patrolTarget,distToGoal=Math.hypot(patrolGoal.x-infected.position.x,patrolGoal.z-infected.position.z);
@@ -2480,7 +2492,7 @@ function animate(){
   else stamina=Math.min(staminaMax,stamina+(14+staminaStars*1.2)*dt*(selectedCharacter==="Zlati"&&zlatiSplit&&zlatiActivePart==="legs"?1.25:1)*(selectedCharacter==="Astrally"?Math.pow(1.15,astraliZoneCounts.green):1));
   document.querySelector("#staminaFill").style.width=Math.max(0,Math.min(100,stamina/staminaMax*100))+"%";
   if(moving&&!activeTask&&!phillyGrappleAnim&&gribbiPlaceTimer<=0){const len=Math.hypot(forward,side);forward/=len;side/=len;const slowedStars=puddleSlowTimer>0&&!(hasTrinket("beanBone"))?Math.max(1,getCharacterStat("Speed")-1):getCharacterStat("Speed"),lo=Math.max(1,Math.min(5,Math.floor(slowedStars))),hi=Math.max(1,Math.min(5,Math.ceil(slowedStars))),wetWalkSpeed=WALK_SPEED_BY_STARS[lo]+(WALK_SPEED_BY_STARS[hi]-WALK_SPEED_BY_STARS[lo])*(slowedStars-Math.floor(slowedStars));
-    const fertilizerBoost=1+fertilizerSpeedBuffs.reduce((sum,e)=>sum+e.amount,0);const cookieSpeedMultiplier=1+cookieSpeedBuffs.reduce((sum,e)=>sum+e.amount,0);const fanfareBoost=1+zlatiFanfareBuffs.reduce((sum,e)=>sum+e.amount,0);const springBoost=springTimer>0&&hasTrinket("feather")?1.3:1;const klappiChaseBoost=selectedCharacter==="Klappi"&&running&&((infectedAggro&&infectedAggroTarget==="player")||extraInfected.some(e=>e.aggro&&e.aggroTarget==="player"))&&hasTrinket("bitingBarrette")?1.5:1;const speed=(flightTimer>0?(running?8.2:5.2):(running?wetWalkSpeed+3:wetWalkSpeed))*klappiChaseBoost*cookieSpeedMultiplier*(shieldTimer>0?1.25:1)*(starriBoostTimer>0?1.25:1)*fertilizerBoost*fanfareBoost*springBoost;
+    const fertilizerBoost=1+fertilizerSpeedBuffs.reduce((sum,e)=>sum+e.amount,0);const cookieSpeedMultiplier=1+cookieSpeedBuffs.reduce((sum,e)=>sum+e.amount,0);const fanfareBoost=1+zlatiFanfareBuffs.reduce((sum,e)=>sum+e.amount,0);const springBoost=springTimer>0&&hasTrinket("feather")?1.3:1;const klappiChaseBoost=running&&((infectedAggro&&infectedAggroTarget==="player")||extraInfected.some(e=>e.aggro&&e.aggroTarget==="player"))&&hasTrinket("bitingBarrette")?1.5:1;const speed=(flightTimer>0?(running?8.2:5.2):(running?wetWalkSpeed+3:wetWalkSpeed))*klappiChaseBoost*cookieSpeedMultiplier*(shieldTimer>0?1.25:1)*(starriBoostTimer>0?1.25:1)*fertilizerBoost*fanfareBoost*springBoost;
    const dx=(Math.sin(yaw)*forward-Math.cos(yaw)*side)*speed*dt;
    const dz=(Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
    const nextX=player.position.x+dx,nextZ=player.position.z+dz;
