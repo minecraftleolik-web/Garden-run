@@ -143,7 +143,14 @@ wss.on("connection", ws => {
       joinRoom(ws, room, msg.name, msg.character);
       return;
     }
-    if (msg.type === "startRun") {\n      const room = rooms.get(client.roomId);\n      if (!room || room.hostId !== client.id) { send(ws, "error", { code: "NOT_HOST", message: "Начать забег может только создатель комнаты." }); return; }\n      if (room.players.size < 1) return;\n      const payload = JSON.stringify({ type: "startRun", roomId: room.id, startedBy: client.id });\n      for (const player of room.players.values()) if (player.ws.readyState === WebSocket.OPEN) player.ws.send(payload);\n      return;\n    }\n    if (msg.type === "leave") {
+    if (msg.type === "startRun") {
+      const room = rooms.get(client.roomId);
+      if (!room || room.hostId !== client.id) { send(ws, "error", { code: "NOT_HOST", message: "Начать забег может только создатель комнаты." }); return; }
+      if (room.players.size < 1) return;
+      const payload = JSON.stringify({ type: "startRun", roomId: room.id, startedBy: client.id });
+      for (const player of room.players.values()) if (player.ws.readyState === WebSocket.OPEN) player.ws.send(payload);
+      return;
+    }\n    if (msg.type === "leave") {
       leaveRoom(ws);
       send(ws, "left");
       return;
