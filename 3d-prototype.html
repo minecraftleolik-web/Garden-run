@@ -2579,7 +2579,7 @@ function animate(){
   }
   // Infected Wattery avoids the player and leaves temporary slowing puddles.
   for(const unit of [{group:infected,holder:infected,main:true},...extraInfected.map(holder=>({group:holder.group,holder,main:false}))]){
-   const group=unit.group,holder=unit.holder;if(!group?.visible)continue;const released=unit.main?infectedReleased:holder.released;if(!released)continue;
+   const group=unit.group,holder=unit.holder;if(!group?.visible||group.userData.characterType!=="Wattery")continue;const released=unit.main?infectedReleased:holder.released;if(!released)continue;
    const d=Math.hypot(group.position.x-player.position.x,group.position.z-player.position.z),sees=d<17&&hasLineOfSight(group)&&skyInvisibleTimer<=0;
    if(sees){if(unit.main){infectedAggro=false;infectedAggroTarget=null;searchTimer=0;}else{holder.aggro=false;holder.aggroTarget=null;holder.search=0;}
     const away=new THREE.Vector3(group.position.x-player.position.x,0,group.position.z-player.position.z);if(away.lengthSq()<.01)away.set(1,0,0);away.normalize();moveEnemyStep(group,away.x,away.z,4.2*dt,dt);
