@@ -1610,7 +1610,7 @@ function startFloorBreak(){
 }
 document.querySelector("#breakNext").addEventListener("click",()=>{document.querySelector("#breakModal").style.display="none";if(floorBreakSelected>=0&&(window.gardenChosenFloorCard==="twistedlotus"||window.gardenChosenFloorCard==="twistedairos")){if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}const url=new URL(location.href);url.searchParams.set("park",String(PARK_NUMBER));url.searchParams.set("special",window.gardenChosenFloorCard==="twistedairos"?"airos":"lotus");url.searchParams.set("continue","1");url.searchParams.set("map","1");url.searchParams.set("hp",String(hearts));location.href=url.toString();return;}goToNextPark();});
 function goToNextPark(){
- trackAirosDaily("floors",1);
+ trackAirosDaily("easyFloors",1);trackAirosDaily("mediumFloors",1);trackAirosDaily("hardFloors",1);
  if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}
  const next=Math.min(PARK_NUMBER+1,999);
  const url=new URL(location.href);url.searchParams.set("park",String(next));url.searchParams.delete("special");
