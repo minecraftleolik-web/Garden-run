@@ -401,8 +401,8 @@ function populateTestToolChoices(){
 }
 populateTestToolChoices();
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));localStorage.setItem("gardenRunLeaves",String(leaves));}
-function earnCones(amount){amount=Math.max(0,Math.floor(Number(amount)||0));if(!amount)return;if(hasClover())amount*=2;cones+=amount;runCones+=amount;localStorage.setItem("gardenRunRunCones",String(runCones));saveWallet();}
-function earnLeaves(amount){amount=Math.max(0,Math.floor(Number(amount)||0));if(!amount)return;leaves+=amount;updateInventory();saveWallet();}
+function earnCones(amount){if(trainingMode)return;amount=Math.max(0,Math.floor(Number(amount)||0));if(!amount)return;if(hasClover())amount*=2;cones+=amount;runCones+=amount;localStorage.setItem("gardenRunRunCones",String(runCones));saveWallet();}
+function earnLeaves(amount){if(trainingMode)return;amount=Math.max(0,Math.floor(Number(amount)||0));if(!amount)return;leaves+=amount;updateInventory();saveWallet();}
 let abilityLeafRewardedThisFloor=false;
 function awardAbilityUseLeaves(){if(abilityLeafRewardedThisFloor||trainingMode)return;abilityLeafRewardedThisFloor=true;earnLeaves(5);document.querySelector("#status").textContent+=" 🍃 +5 листьев за первую способность на этаже!";}
 function updateInventory(){localStorage.setItem("gardenRunRunInventory",JSON.stringify({items:inventory,uses:inventoryUses}));document.querySelector("#leafCount").textContent="🍃 "+leaves+" листьев";document.querySelectorAll(".invSlot").forEach((b,i)=>{const item=inventory[i];b.textContent=item?itemDefinitions[item].icon+" "+itemDefinitions[item].name+((item==="cookieBox"||item==="breadLoaf")?" ×"+inventoryUses[i]:""):"＋ Пусто";b.disabled=!item;});if(typeof worldLotusPickup!=="undefined")updateWorldLotusSlot();}
@@ -647,7 +647,7 @@ function unlockGameAudio(){
 document.addEventListener("pointerdown",unlockGameAudio,{passive:true});
 document.addEventListener("touchstart",unlockGameAudio,{passive:true,once:true});
 function updateCollectibles(){document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/"+notebooks.length+" · 🌰 "+cones;updateInventory();saveWallet();}
-function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves+=5;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +5 листьев";}
+function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};if(!trainingMode){leaves+=5;updateInventory();saveWallet();}playGameSound("collect");document.querySelector("#status").textContent=trainingMode?"Листочек найден! (тренировка)":"Листочек найден! +5 листьев";}
 function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}trackAirosItemOnFloor();item.taken=true;item.group.visible=false;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;trackAirosDaily("notebooks5",1);trackAirosDaily("notebooks10",1);trackAirosDaily("notebooks15",1);
@@ -2263,7 +2263,7 @@ function updateChestlyParts(dt){
      p.taskWorkTimer=Math.max(0,(p.taskWorkTimer??10)-dt);
      if(g.userData.workTimerSprite){const seconds=p.taskWorkTimer.toFixed(1),canvas=g.userData.workTimerCanvas,ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#183b2c";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle="#f1d98c";ctx.lineWidth=7;ctx.strokeRect(4,4,248,88);ctx.fillStyle="#fff";ctx.font="bold 38px sans-serif";ctx.textAlign="center";ctx.fillText("🔧 "+seconds+"с",128,62);g.userData.workTimerTexture.needsUpdate=true;g.userData.workTimerSprite.visible=true;}
      if(g.userData.toolArm)g.userData.toolArm.rotation.z=Math.sin(clock.elapsedTime*10)*.45;
-     if(p.taskWorkTimer<=0){target.done=true;target.group.visible=true;cones+=5;document.querySelector("#taskCount").textContent=taskPanels.filter(t=>t.done).length+"/"+requiredTasks+" задания";updateCollectibles();document.querySelector("#status").textContent="🔧 Сантехник закончил щиток! +5 шишек";p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;}
+     if(p.taskWorkTimer<=0){target.done=true;target.group.visible=true;if(!trainingMode){cones+=5;runCones+=5;localStorage.setItem("gardenRunRunCones",String(runCones));saveWallet();}document.querySelector("#taskCount").textContent=(trainingMode?"♾️ Бесконечные щитки":taskPanels.filter(t=>t.done).length+"/"+requiredTasks+" задания");updateCollectibles();document.querySelector("#status").textContent=trainingMode?"🔧 Сантехник закончил щиток! (тренировка)":"🔧 Сантехник закончил щиток! +5 шишек";p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;}
     }else{if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;}
    }else{p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;g.position.y=0;tx=player.position.x-2;tz=player.position.z+1;}
   }
