@@ -383,6 +383,23 @@ const characterCatalog=[
   {id:"Cartony",name:"Кэртони",shop:"sprouts",color:0x7ca8d8,face:0xd6e8ff,description:"Картограф лабиринта"},
   {id:"Chestly",name:"Чейстли",shop:"sprouts",color:0x9b7049,face:0xd4ad7c,description:"Сундук с машинкой и сантехником"},{id:"Gribbi",name:"Грибби",cost:500,shop:"cones",color:0xb9784b,face:0xf5dfb8,description:"Гриб с ловушками · Скорость 4★ · Выносливость 3★ · Работа 3★ · Скилл 3★ · Страх 2★ · Храбрость 5★"},{id:"Klappi",name:"Клаппи",cost:500,shop:"cones",color:0x5c9b43,face:0xb8df83,description:"Венерина мухоловка · Скорость 2★ · Выносливость 4★ · Работа 3★ · Скилл 3★ · Страх 4★ · Храбрость 4★"},{id:"Plyushi",name:"Плющи",cost:750,shop:"cones",color:0x397d4a,face:0x9bd17b,description:"Маленький плющ · Скорость 3★ · Выносливость 5★ · Работа 4★ · Скилл 3★ · Страх 4★ · Храбрость 2★"}
 ];
+function populateTestToolChoices(){
+ const infectedSelect=document.querySelector("#testInfectedChoice"),itemSelect=document.querySelector("#testItemChoice");
+ if(infectedSelect){
+  const names={Stebly:"Стэбли",Airos:"Айрос"};
+  infectedSelect.innerHTML="";
+  INFECTED_RESEARCH_TYPES.forEach(type=>{
+   const entry=characterCatalog.find(c=>c.id===type),option=document.createElement("option");
+   option.value=type;option.textContent="Заражён"+(type==="Danny"||type==="Bob"||type==="Starri"||type==="Astrally"||type==="Dice"||type==="Cardy"||type==="Randoms"||type==="Cartony"||type==="Chestly"||type==="Gribbi"||type==="Klappi"||type==="Plyushi"||type==="Stebly"||type==="Airos"?"ый ":"ая ")+(entry?.name||names[type]||type);
+   infectedSelect.append(option);
+  });
+ }
+ if(itemSelect){
+  itemSelect.innerHTML="";
+  Object.entries(itemDefinitions).forEach(([id,item])=>{const option=document.createElement("option");option.value=id;option.textContent=item.icon+" "+item.name;itemSelect.append(option);});
+ }
+}
+populateTestToolChoices();
 function saveWallet(){localStorage.setItem("gardenRunCones",String(cones));localStorage.setItem("gardenRunSprouts",String(sprouts));localStorage.setItem("gardenRunLeaves",String(leaves));}
 function earnCones(amount){amount=Math.max(0,Math.floor(Number(amount)||0));if(!amount)return;if(hasClover())amount*=2;cones+=amount;runCones+=amount;localStorage.setItem("gardenRunRunCones",String(runCones));saveWallet();}
 function earnLeaves(amount){amount=Math.max(0,Math.floor(Number(amount)||0));if(!amount)return;leaves+=amount;updateInventory();saveWallet();}
@@ -1208,10 +1225,12 @@ document.querySelector("#spawnTestInfected").addEventListener("click",()=>{
  if(!trainingMode)return;
  const type=document.querySelector("#testInfectedChoice").value;
  const group=infected.clone(true);group.traverse(o=>{if(o.isMesh&&o.material)o.material=o.material.clone();});
- const colors={Danny:0x62bd62,Landy:0x8bcf83,Starri:0x8b7bd4,Dice:0x65b7c8,Sweetie:0xe98aa9,Bob:0xb7834f,Rebekka:0xd9a0bb,Sky:0xb9d7e8,Cardy:0xd9c7a8,Randoms:0xd6b85d,Cartony:0x7aa5b8,Chestly:0xb98a58};
- group.traverse(o=>{if(o.isMesh&&o.material&&o.material.color)o.material.color.setHex(colors[type]||0x8a6b9d);});
+ addInfectedCharacterLook(group,type,testSpawnedEnemies.length);
+ addInfectedNameTag(group,type);
+ if(type==="Airos")group.scale.setScalar(1.75);
  const angle=Math.random()*Math.PI*2,dist=8+Math.random()*4;group.position.set(player.position.x+Math.cos(angle)*dist,0,player.position.z+Math.sin(angle)*dist);scene.add(group);
- const enemy={group,rarity:"Тест",home:group.position.clone(),patrolTarget:group.position.clone(),patrolPause:0,path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,aggroTarget:null,search:0,released:true,releaseDelay:0,garageRush:false,postKeyHunt:false,testType:type};
+ const enemy={group,rarity:"Тест",home:group.position.clone(),patrolTarget:group.position.clone(),patrolPause:0,path:[],pathTimer:0,pathIndex:0,stun:0,aggro:false,aggroTarget:null,search:0,released:true,releaseDelay:0,garageRush:false,postKeyHunt:false,testType:type,characterType:type,speed:infectedSpeeds[type]??4.6};
+ group.userData.characterType=type;group.userData.speed=enemy.speed;
  extraInfected.push(enemy);testSpawnedEnemies.push(enemy);
  document.querySelector("#testTools").style.display="none";document.querySelector("#status").textContent="Создан заражённый: "+type+".";
 });
