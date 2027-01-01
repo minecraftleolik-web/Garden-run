@@ -397,7 +397,7 @@ document.querySelectorAll(".invSlot").forEach(b=>b.addEventListener("pointerdown
 function renderShopIfOpen(){if(document.querySelector("#traderModal").style.display==="grid")renderShop();}
 const WALK_SPEED_BY_STARS={1:3.4,2:3.8,3:4.2,4:4.6,5:5.2,6:5.8};
 const randomStats={Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3};
-const FLOOR_CARD_DEFS=[{id:"health",icon:"❤️",name:"Здоровье",desc:"+1 HP"},{id:"stamina",icon:"⚡",name:"Выносливость",desc:"+1★ к выносливости"},{id:"cooldown",icon:"📚",name:"Знания",desc:"Откат способности −10%"},{id:"speed",icon:"👟",name:"Быстрые ножки",desc:"+1★ к Скорости"},{id:"dexterity",icon:"✂️",name:"Ловкость",desc:"+0,5★ к Навыку и Работе"},{id:"pouch",icon:"🎒",name:"В мешочке",desc:"Случайный предмет, если есть свободный слот"},{id:"leafmania",icon:"🍃",name:"Листомания",desc:"+50 листьев"},{id:"feartrouble",icon:"😨",name:"Страх неприятностей",desc:"+1★ к Страху"},{id:"twistedlotus",icon:"🌿",name:"Зов лотоса",desc:"Особый этаж: Твистед Стэбли охраняет лотос"}];
+const FLOOR_CARD_DEFS=[{id:"health",icon:"❤️",name:"Здоровье",desc:"+1 HP"},{id:"stamina",icon:"⚡",name:"Выносливость",desc:"+1★ к выносливости"},{id:"cooldown",icon:"📚",name:"Знания",desc:"Откат способности −10%"},{id:"speed",icon:"👟",name:"Быстрые ножки",desc:"+1★ к Скорости"},{id:"dexterity",icon:"✂️",name:"Ловкость",desc:"+0,5★ к Навыку и Работе"},{id:"pouch",icon:"🎒",name:"В мешочке",desc:"Случайный предмет, если есть свободный слот"},{id:"leafmania",icon:"🍃",name:"Листомания",desc:"+50 листьев"},{id:"feartrouble",icon:"😨",name:"Страх неприятностей",desc:"+1★ к Страху"},{id:"twistedlotus",icon:"🌿",name:"Зов лотоса",desc:"Особый этаж: Твистед Стэбли охраняет лотос"},{id:"twistedairos",icon:"🪻",name:"Зов Айроса",desc:"Особый этаж: огромный заражённый Айрос и плохая пыльца"}];
 function readFloorBonuses(){try{return JSON.parse(localStorage.getItem("gardenRunFloorBonuses")||'{"Stamina":0,"Skill":0,"Work":0,"cooldown":0}');}catch(e){return {Stamina:0,Skill:0,Work:0,cooldown:0};}}
 let floorBonuses=readFloorBonuses();
 function saveFloorBonuses(){localStorage.setItem("gardenRunFloorBonuses",JSON.stringify(floorBonuses));}
@@ -572,7 +572,7 @@ function makeNotebook(x,z,characterType){
  const tendril=new THREE.Mesh(new THREE.CylinderGeometry(.018,.012,.34,5),vineMatNotebook);tendril.position.set(.13,.02,.08);tendril.rotation.z=.72;book.add(tendril);
  book.position.set(x,.055,z);book.rotation.set(-Math.PI/2+.18,(Math.random()-.5)*.28,(Math.random()-.5)*.16);scene.add(book);notebooks.push({group:book,x,z,taken:false,characterType});
 }
-function populateResearchNotebooks(enemies){notebooks.forEach(note=>scene.remove(note.group));notebooks.length=0;for(const enemy of enemies){for(let i=0;i<3;i++){const [x,z]=pickupPoint();makeNotebook(x,z,enemy.characterType);}}if(SPECIAL_LOTUS_EVENT){for(let i=0;i<5;i++){const [x,z]=pickupPoint();makeNotebook(x,z,"Stebly");}}}
+function populateResearchNotebooks(enemies){notebooks.forEach(note=>scene.remove(note.group));notebooks.length=0;for(const enemy of enemies){for(let i=0;i<3;i++){const [x,z]=pickupPoint();makeNotebook(x,z,enemy.characterType);}}if(SPECIAL_LOTUS_EVENT){for(let i=0;i<5;i++){const [x,z]=pickupPoint();makeNotebook(x,z,"Stebly");}}else if(SPECIAL_AIROS_EVENT){for(let i=0;i<5;i++){const [x,z]=pickupPoint();makeNotebook(x,z,"Airos");}}}
 function pickupPoint(){for(let i=0;i<420;i++){const x=-34+Math.random()*68,z=-34+Math.random()*68;if(Math.hypot(x-14,z-14)<5||Math.hypot(x,z+20)<4)continue;if(!obstacles.some(o=>x>o.minX-1&&x<o.maxX+1&&z>o.minZ-1&&z<o.maxZ+1))return [x,z];}for(const p of [[30,30],[-30,30],[30,-30],[-30,-30]])if(!obstacles.some(o=>p[0]>o.minX-1&&p[0]<o.maxX+1&&p[1]>o.minZ-1&&p[1]<o.maxZ+1))return p;return [0,0];}
 let worldLotusPickup=null,worldLotusPlacedMesh=null,worldLotusCollected=false,worldLotusPlaced=false,worldLotusUsedThisFloor=false,lotusRespawnPending=false,worldLotusRespawnPosition=null;
 let lotusHealLockFloors=Math.max(0,Math.floor(Number(localStorage.getItem("gardenRunLotusHealLock")||0)));
@@ -689,10 +689,11 @@ for(let i=0;i<7;i++)makeFusePickup();
 const runParams=new URLSearchParams(location.search);
 const PARK_NUMBER=runParams.get("continue")==="1"?Math.max(1,Math.floor(Number(runParams.get("park"))||1)):1;
 const SPECIAL_LOTUS_EVENT=runParams.get("special")==="lotus";
+const SPECIAL_AIROS_EVENT=runParams.get("special")==="airos";
 function worldLotusCanSpawnOnFloor(){return hasTrinket("worldLotus")&&!trainingMode&&lotusHealLockFloors<=0;}
 spawnWorldLotus();
-if(SPECIAL_LOTUS_EVENT)taskKinds=["vines","timing","tap","wires"];
-if(SPECIAL_LOTUS_EVENT){fusePickups.forEach(p=>scene.remove(p.group));fusePickups.length=0;fusesCollected=0;}
+if(SPECIAL_LOTUS_EVENT||SPECIAL_AIROS_EVENT)taskKinds=["vines","timing","tap","wires"];
+if(SPECIAL_LOTUS_EVENT||SPECIAL_AIROS_EVENT){fusePickups.forEach(p=>scene.remove(p.group));fusePickups.length=0;fusesCollected=0;}
 if(runParams.get("continue")!=="1"){localStorage.setItem("gardenRunRunCones","0");localStorage.removeItem("gardenRunFloorBonuses");localStorage.removeItem("gardenRunIvyJarAwardedFloor");}
 let runCones=Math.max(0,Number(localStorage.getItem("gardenRunRunCones")||0));
 function infectedForPark(park){if(park>=16)return 4;if(park>=8)return 3;return 2;}
@@ -725,7 +726,7 @@ function tasksForPark(park){
 // Deterministic shuffled task positions: each park gets a varied layout that stays
 // identical after refresh, while avoiding the bus, garage, spawn and blocked tiles.
 function makeTaskSpots(count){
- if(SPECIAL_LOTUS_EVENT){const first=[],second=[];const addSpecialSpot=(target,x,z)=>{const px=x*1.03,pz=z*1.03;if(Math.hypot(px-14,pz-14)<7||Math.hypot(px,pz+20)<7||Math.hypot(px,pz-14)<5.5)return;if(obstacles.some(o=>px>o.minX-1.1&&px<o.maxX+1.1&&pz>o.minZ-1.1&&pz<o.maxZ+1.1))return;target.push([x,z]);};for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(first,x,z);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(second,x,z);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
+ if(SPECIAL_LOTUS_EVENT||SPECIAL_AIROS_EVENT){const first=[],second=[];const addSpecialSpot=(target,x,z)=>{const px=x*1.03,pz=z*1.03;if(Math.hypot(px-14,pz-14)<7||Math.hypot(px,pz+20)<7||Math.hypot(px,pz-14)<5.5)return;if(obstacles.some(o=>px>o.minX-1.1&&px<o.maxX+1.1&&pz>o.minZ-1.1&&pz<o.maxZ+1.1))return;target.push([x,z]);};for(let z=8;z<=30;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(first,x,z);for(let z=-30;z<=-8;z+=4)for(let x=-30;x<=30;x+=4)addSpecialSpot(second,x,z);let seed=10010;const shuffle=a=>{for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]];}};shuffle(first);shuffle(second);return [...first.slice(0,25),...second.slice(0,25)].map(([x,z])=>[x*1.03,z*1.03]);}
  const candidates=[];
  for(let baseX=-15;baseX<=15;baseX+=3)for(let baseZ=-15;baseZ<=15;baseZ+=3){
   const [x,z]=mapCoords(baseX,baseZ);
@@ -743,9 +744,9 @@ function makeTaskSpots(count){
  }
  return chosen;
 }
-const requiredTasks=SPECIAL_LOTUS_EVENT?50:tasksForPark(PARK_NUMBER);
+const requiredTasks=(SPECIAL_LOTUS_EVENT||SPECIAL_AIROS_EVENT)?50:tasksForPark(PARK_NUMBER);
 const taskSpots=makeTaskSpots(requiredTasks);
-document.querySelector("#parkLabel").textContent=SPECIAL_LOTUS_EVENT?"🌿 Особый этаж · Твистед Стэбли и лотос":"Парк "+PARK_NUMBER+" · "+MAP_NAMES[MAP_VARIANT]+" · "+EVENT_NAMES[EVENT_VARIANT];
+document.querySelector("#parkLabel").textContent=SPECIAL_LOTUS_EVENT?"🌿 Особый этаж · Твистед Стэбли и лотос":SPECIAL_AIROS_EVENT?"🪻 Особый этаж · Заражённый Айрос":"Парк "+PARK_NUMBER+" · "+MAP_NAMES[MAP_VARIANT]+" · "+EVENT_NAMES[EVENT_VARIANT];
 taskSpots.slice(0,requiredTasks).forEach((p,i)=>{makeTaskPanel(...p);if(SPECIAL_LOTUS_EVENT&&i>=25)taskPanels[i].group.visible=false;});
 const twistedGateBounds=[];const twistedGateMeshes=[];const twistedHedgeBounds=[];const twistedHedgeMeshes=[];let twistedStage=1,twistedScissorsTaken=false,twistedScissorsGroup=null,twistedRoots=[];let twistedInspectTarget=null;
 if(SPECIAL_LOTUS_EVENT){
@@ -1279,9 +1280,9 @@ function addInfectedLimbs(group){
  group.userData.limbRig=rigs;
 }
 addInfectedLimbs(infected);
-const infectedCount=SPECIAL_LOTUS_EVENT?3:infectedForPark(PARK_NUMBER);
-const spawnOffsets=infectedCount===2?[-.48,.48]:infectedCount===3?[-.82,0,.82]:[-1.12,-.38,.38,1.12];
-const homeOffsets=infectedCount===2?[-12,12]:infectedCount===3?[-13,0,13]:[-14,-5,5,14];
+const infectedCount=SPECIAL_AIROS_EVENT?1:SPECIAL_LOTUS_EVENT?3:infectedForPark(PARK_NUMBER);
+const spawnOffsets=infectedCount===1?[0]:infectedCount===2?[-.48,.48]:infectedCount===3?[-.82,0,.82]:[-1.12,-.38,.38,1.12];
+const homeOffsets=infectedCount===1?[0]:infectedCount===2?[-12,12]:infectedCount===3?[-13,0,13]:[-14,-5,5,14];
 infected.position.set(spawnOffsets[0],0,-20);
 infected.userData.rarity=rollInfectedRarity();
 const extraInfected=spawnOffsets.slice(1).map((offset,index)=>{
@@ -1325,12 +1326,12 @@ function addInfectedNameTag(group,type){
  sprite.position.set(0,2.48,0);sprite.scale.set(1.25,.31,1);sprite.renderOrder=20;sprite.userData.infectedNameTag=true;group.add(sprite);
 }
 function addInfectedCharacterLook(group,type,index){
- const colors={Klappi:0x5c9b43,Plyushi:0x397d4a,Gribbi:0xb9784b,Cacty:0x55a94d,Wattery:0x72c9dc,Danny:0xe9a3b8,Landy:0xb8d98b,Starri:0x9b86df,Dice:0xe7d9a8,Sweetie:0xf2a0a9,Bob:0x9b7049,Rebekka:0xd9e4ed,Sky:0xb8dce8,Cardy:0xc95768,Randoms:0x9b83d8,Cartony:0x78a6d4,Chestly:0xb78350};
+ const colors={Airos:0x6d8b63,Klappi:0x5c9b43,Plyushi:0x397d4a,Gribbi:0xb9784b,Cacty:0x55a94d,Wattery:0x72c9dc,Danny:0xe9a3b8,Landy:0xb8d98b,Starri:0x9b86df,Dice:0xe7d9a8,Sweetie:0xf2a0a9,Bob:0x9b7049,Rebekka:0xd9e4ed,Sky:0xb8dce8,Cardy:0xc95768,Randoms:0x9b83d8,Cartony:0x78a6d4,Chestly:0xb78350};
  const catalogEntry=characterCatalog.find(c=>c.id===type),muteColor=(hex,amount=.42)=>new THREE.Color(hex).lerp(new THREE.Color(0x667064),amount),bodyColor=muteColor(catalogEntry?.color??colors[type]??0x9b83d8,type==="Plyushi"?.78:.42),faceColor=muteColor(catalogEntry?.face??0xc8b7d8,type==="Plyushi"?.72:.38);
  const accent=mat(bodyColor.getHex()),leaf=mat(type==="Plyushi"?0x34432e:0x557747),darkLeaf=mat(type==="Plyushi"?0x202c22:0x344d35);
  // Rebuild the infected base from the ordinary character silhouette, then desaturate it.
  const base=group.children[0],face=group.children[1];
- if(base?.isMesh){base.geometry.dispose();const shapes={Klappi:()=>new THREE.CylinderGeometry(.48,.58,.82,10),Plyushi:()=>new THREE.SphereGeometry(.43,14,12),Gribbi:()=>new THREE.CylinderGeometry(.38,.48,.9,12),Cacty:()=>new THREE.CylinderGeometry(.42,.52,1.05,9),Wattery:()=>new THREE.CylinderGeometry(.38,.48,1.05,12),Bob:()=>new THREE.DodecahedronGeometry(.52,1),Chiki:()=>new THREE.SphereGeometry(.46,16,12),Starri:()=>new THREE.OctahedronGeometry(.53,1),Landy:()=>new THREE.CapsuleGeometry(.38,.82,5,10),Dice:()=>new THREE.BoxGeometry(.82,.82,.68),Sky:()=>new THREE.SphereGeometry(.48,16,12),Sweetie:()=>new THREE.CylinderGeometry(.34,.48,.95,12),Philly:()=>new THREE.BoxGeometry(.78,.82,.66),Zlati:()=>new THREE.CylinderGeometry(.48,.34,.92,10),Danny:()=>new THREE.CapsuleGeometry(.48,.65,5,10)};base.geometry=(shapes[type]||shapes.Danny)();base.position.y=type==="Wattery"||type==="Sweetie"||type==="Zlati"?1:1.05;base.scale.set(1,1,1);if(type==="Chiki")base.scale.set(.9,1.15,.82);if(type==="Klappi"){const jaw=new THREE.Mesh(new THREE.ConeGeometry(.23,.4,8),leaf);jaw.position.set(0,1.12,.42);jaw.rotation.x=Math.PI;group.add(jaw);for(let n=0;n<5;n++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),mat(0xe4e9c5));tooth.position.set(-.3+n*.15,1.46,.46);group.add(tooth);}}if(type==="Plyushi"){for(let n=0;n<4;n++){const vineMesh=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.8,5),leaf);vineMesh.position.set(Math.sin(n*1.6)*.35,1.25,Math.cos(n*1.6)*.28);vineMesh.rotation.z=Math.cos(n)*.7;group.add(vineMesh);}}if(type==="Gribbi"){const cap=new THREE.Mesh(new THREE.SphereGeometry(.62,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x75442f));cap.scale.set(1.1,.7,1);cap.position.set(0,2.02,0);group.add(cap);}if(type==="Starri")base.scale.set(1,1.12,.8);if(type==="Sky")base.scale.set(1.12,.9,.95);if(type==="Bob")base.scale.set(1,.95,.9);base.material=base.material.clone();base.material.color.copy(bodyColor);}
+ if(base?.isMesh){base.geometry.dispose();const shapes={Klappi:()=>new THREE.CylinderGeometry(.48,.58,.82,10),Plyushi:()=>new THREE.SphereGeometry(.43,14,12),Gribbi:()=>new THREE.CylinderGeometry(.38,.48,.9,12),Cacty:()=>new THREE.CylinderGeometry(.42,.52,1.05,9),Wattery:()=>new THREE.CylinderGeometry(.38,.48,1.05,12),Bob:()=>new THREE.DodecahedronGeometry(.52,1),Chiki:()=>new THREE.SphereGeometry(.46,16,12),Starri:()=>new THREE.OctahedronGeometry(.53,1),Landy:()=>new THREE.CapsuleGeometry(.38,.82,5,10),Dice:()=>new THREE.BoxGeometry(.82,.82,.68),Sky:()=>new THREE.SphereGeometry(.48,16,12),Sweetie:()=>new THREE.CylinderGeometry(.34,.48,.95,12),Philly:()=>new THREE.BoxGeometry(.78,.82,.66),Zlati:()=>new THREE.CylinderGeometry(.48,.34,.92,10),Danny:()=>new THREE.CapsuleGeometry(.48,.65,5,10),Airos:()=>new THREE.CylinderGeometry(.42,.55,1.15,10)};base.geometry=(shapes[type]||shapes.Danny)();base.position.y=type==="Wattery"||type==="Sweetie"||type==="Zlati"?1:1.05;base.scale.set(1,1,1);if(type==="Chiki")base.scale.set(.9,1.15,.82);if(type==="Klappi"){const jaw=new THREE.Mesh(new THREE.ConeGeometry(.23,.4,8),leaf);jaw.position.set(0,1.12,.42);jaw.rotation.x=Math.PI;group.add(jaw);for(let n=0;n<5;n++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.045,.15,5),mat(0xe4e9c5));tooth.position.set(-.3+n*.15,1.46,.46);group.add(tooth);}}if(type==="Plyushi"){for(let n=0;n<4;n++){const vineMesh=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.8,5),leaf);vineMesh.position.set(Math.sin(n*1.6)*.35,1.25,Math.cos(n*1.6)*.28);vineMesh.rotation.z=Math.cos(n)*.7;group.add(vineMesh);}}if(type==="Gribbi"){const cap=new THREE.Mesh(new THREE.SphereGeometry(.62,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x75442f));cap.scale.set(1.1,.7,1);cap.position.set(0,2.02,0);group.add(cap);}if(type==="Starri")base.scale.set(1,1.12,.8);if(type==="Sky")base.scale.set(1.12,.9,.95);if(type==="Bob")base.scale.set(1,.95,.9);base.material=base.material.clone();base.material.color.copy(bodyColor);}
  if(face?.isMesh){face.geometry.dispose();face.geometry=type==="Dice"?new THREE.BoxGeometry(.72,.72,.3):new THREE.SphereGeometry(type==="Wattery"?.31:.36,14,10);face.position.set(0,1.55,type==="Dice"?.34:.18);face.scale.set(1,1,1);face.material=face.material.clone();face.material.color.copy(faceColor);}
  // Remove the generic infected crown and ring: the ordinary character should remain recognisable.
  for(const oldPart of [group.children[4],group.children[5]])if(oldPart)group.remove(oldPart);
@@ -1338,7 +1339,12 @@ function addInfectedCharacterLook(group,type,index){
 
  const add=(geo,material,x,y,z,rz=0)=>{const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.z=rz;mesh.castShadow=true;group.add(mesh);return mesh;};
  // Each infected keeps the silhouette and signature accessory of its ordinary character.
- if(type==="Cacty"){
+ if(type==="Airos"){
+   const irisPetal=mat(0x7763a9),irisLight=mat(0xa9a0d8),irisCore=mat(0xc8a64d),stemMat=mat(0x4f7441);
+   for(let n=0;n<6;n++){const a=n*Math.PI/3,petal=add(new THREE.SphereGeometry(.24,12,9),n%2?irisPetal:irisLight,Math.cos(a)*.25,2.02,.06+Math.sin(a)*.18);petal.scale.set(.62,1.8,.48);petal.rotation.z=-Math.cos(a)*.55;}
+   add(new THREE.SphereGeometry(.15,10,8),irisCore,0,2.02,.2);
+   for(const side of [-1,1]){const leafBlade=add(new THREE.ConeGeometry(.19,.85,7),stemMat,side*.42,.75,.03);leafBlade.rotation.z=side*-.8;}
+  }else if(type==="Cacty"){
    add(new THREE.CylinderGeometry(.42,.5,1.05,9),accent,0,1.02,.02);
    for(const side of [-1,1])add(new THREE.CapsuleGeometry(.12,.38,4,8),accent,side*.48,1.18,.02,side*-.28);
    for(let i=0;i<9;i++){const a=i*Math.PI*2/9,spine=add(new THREE.ConeGeometry(.03,.18,5),mat(0xe9e0c3),Math.cos(a)*.44,1.02+(i%3)*.28,.34+Math.sin(a)*.12);spine.rotation.z=-a;}
@@ -1404,8 +1410,8 @@ function addInfectedCharacterLook(group,type,index){
  for(const x of [-.34,.34]){const root=add(new THREE.ConeGeometry(.11,.38,6),leaf,x,.18,.04);root.rotation.z=x<0?-.3:.3;}
  group.userData.infectedAnimationParts={body:base,face};group.userData.infectedLook=type;
 }
-const infectedTypes=["Gribbi","Danny","Landy","Starri","Astrally","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery","Plyushi"];if(SPECIAL_LOTUS_EVENT)infectedTypes.push("Klappi");
-const infectedSpeeds={Klappi:4.6,Plyushi:4.6,Gribbi:4.6,Cacty:4.9,Wattery:4.9,Danny:4.6,Landy:4.6,Starri:4.6,Astrally:0,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
+const infectedTypes=["Gribbi","Danny","Landy","Starri","Astrally","Dice","Sweetie","Bob","Rebekka","Sky","Cardy","Randoms","Cartony","Chestly","Cacty","Wattery","Plyushi"];if(SPECIAL_LOTUS_EVENT)infectedTypes.push("Klappi");if(SPECIAL_AIROS_EVENT)infectedTypes.splice(0,infectedTypes.length,"Airos");
+const infectedSpeeds={Airos:3.8,Klappi:4.6,Plyushi:4.6,Gribbi:4.6,Cacty:4.9,Wattery:4.9,Danny:4.6,Landy:4.6,Starri:4.6,Astrally:0,Dice:4.6,Sweetie:4.6,Bob:4.9,Rebekka:4.2,Sky:3.5,Cardy:4.6,Randoms:4.2,Cartony:4.6,Chestly:4.6};
 // Randomly choose infected characters for this floor without duplicates.
 const shuffledInfectedTypes=[...infectedTypes];
 for(let i=shuffledInfectedTypes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledInfectedTypes[i],shuffledInfectedTypes[j]]=[shuffledInfectedTypes[j],shuffledInfectedTypes[i]];}
@@ -1413,6 +1419,7 @@ infected.userData.characterType=shuffledInfectedTypes[0];
 infected.userData.speed=infectedSpeeds[infected.userData.characterType];
 extraInfected.forEach((enemy,index)=>{enemy.characterType=shuffledInfectedTypes[index+1];enemy.speed=infectedSpeeds[enemy.characterType];enemy.group.userData.characterType=enemy.characterType;enemy.group.userData.speed=enemy.speed;});
 addInfectedCharacterLook(infected,infected.userData.characterType,0);
+if(SPECIAL_AIROS_EVENT)infected.scale.setScalar(1.75);
 addInfectedNameTag(infected,infected.userData.characterType);
 extraInfected.forEach((enemy,index)=>{addInfectedCharacterLook(enemy.group,enemy.characterType,index+1);addInfectedNameTag(enemy.group,enemy.characterType);});
 const allInfected=[{group:infected,rarity:infected.userData.rarity,characterType:infected.userData.characterType},...extraInfected];
@@ -1523,7 +1530,7 @@ function finishRun(title,message){
 }
 let floorBreakTimer=null,floorBreakSelected=-1;
 function floorCardEligible(card){
- if(card.id==="twistedlotus")return true;
+ if(card.id==="twistedlotus"||card.id==="twistedairos")return true;
  if(card.id==="health")return hearts<maxHearts&&lotusHealLockFloors<=0;
  if(card.id==="stamina")return getCharacterStat("Stamina")<5;
  if(card.id==="speed")return getCharacterStat("Speed")<5;
@@ -1534,7 +1541,7 @@ function floorCardEligible(card){
  return true;
 }
 function applyFloorCard(card){
- if(card.id==="twistedlotus"){window.gardenChosenFloorCard="twistedlotus";return;}
+ if(card.id==="twistedlotus"||card.id==="twistedairos"){window.gardenChosenFloorCard=card.id;return;}
  if(card.id==="health"){if(lotusHealLockFloors<=0){hearts=Math.min(maxHearts,hearts+1);updateHearts();}}
  if(card.id==="stamina"){floorBonuses.Stamina=Math.min((floorBonuses.Stamina||0)+1,5);stamina=Math.min(getMaxStamina(),stamina+getMaxStamina()*.1);}
  if(card.id==="cooldown")floorBonuses.cooldown=Math.min(.75,(floorBonuses.cooldown||0)+.10);
@@ -1576,13 +1583,13 @@ function startFloorBreak(){
  heading.textContent="☕ Перерыв между этажами";intro.textContent="Выбери одну карточку! До конца 10 секунд можешь менять свой выбор.";timer.style.display="block";cardArea.style.display="grid";shop.style.display="none";
  let remaining=10;
  const eligible=FLOOR_CARD_DEFS.filter(c=>floorCardEligible(c)&&c.id!=="twistedlotus");
- const isLotusCardFloor=PARK_NUMBER%10===0&&!SPECIAL_LOTUS_EVENT;const choices=isLotusCardFloor?[FLOOR_CARD_DEFS.find(c=>c.id==="twistedlotus"),...eligible.filter(c=>c.id!=="twistedlotus").sort(()=>Math.random()-.5).slice(0,2)]:eligible.sort(()=>Math.random()-.5).slice(0,3);
+ const isLotusCardFloor=PARK_NUMBER%10===0&&!SPECIAL_LOTUS_EVENT&&!SPECIAL_AIROS_EVENT,isAirosCardFloor=PARK_NUMBER%15===0&&!SPECIAL_LOTUS_EVENT&&!SPECIAL_AIROS_EVENT;const eventCards=[];if(isLotusCardFloor)eventCards.push(FLOOR_CARD_DEFS.find(c=>c.id==="twistedlotus"));if(isAirosCardFloor)eventCards.push(FLOOR_CARD_DEFS.find(c=>c.id==="twistedairos"));const choices=eventCards.length?[...eventCards,...eligible.filter(c=>c.id!=="twistedlotus"&&c.id!=="twistedairos").sort(()=>Math.random()-.5).slice(0,3-eventCards.length)]:eligible.sort(()=>Math.random()-.5).slice(0,3);
  cards.forEach((card,index)=>{const choice=choices[index];card.style.display=choice?"flex":"none";if(!choice)return;card.disabled=false;card.classList.remove("selected");card.style.background="";card.style.border="";card.style.boxShadow="";card.innerHTML='<span class="floorCardIcon">'+choice.icon+'</span><span class="floorCardName">'+choice.name+'</span><span class="floorCardDesc">'+choice.desc+'</span>';card.title=choice.name+": "+choice.desc;card.setAttribute("aria-label",choice.name+". "+choice.desc);});
  timer.textContent="⏱ 10";result.textContent=choices.length?"Выбери одну карточку за 10 секунд.":"Все доступные улучшения уже на максимуме!"; 
- cards.forEach((card,index)=>card.onclick=()=>{if(remaining<=0||!choices[index])return;floorBreakSelected=index;window.gardenChosenFloorCard=choices[index].id;cards.forEach((c,i)=>c.classList.toggle("selected",i===index));if(choices[index].id==="twistedlotus"){card.style.background="linear-gradient(135deg,#b8e6a1,#3d9b59 58%,#e88bc2)";card.style.border="3px solid #f6c6e8";card.style.boxShadow="0 0 16px #f28acb88";}result.textContent="Выбрано: "+choices[index].icon+" "+choices[index].name+". "+choices[index].desc+" Можно изменить выбор до конца таймера.";});
+ cards.forEach((card,index)=>card.onclick=()=>{if(remaining<=0||!choices[index])return;floorBreakSelected=index;window.gardenChosenFloorCard=choices[index].id;cards.forEach((c,i)=>c.classList.toggle("selected",i===index));if(choices[index].id==="twistedlotus"||choices[index].id==="twistedairos"){card.style.background="linear-gradient(135deg,#b8e6a1,#3d9b59 58%,#e88bc2)";card.style.border="3px solid #f6c6e8";card.style.boxShadow="0 0 16px #f28acb88";}result.textContent="Выбрано: "+choices[index].icon+" "+choices[index].name+". "+choices[index].desc+" Можно изменить выбор до конца таймера.";});
  floorBreakTimer=setInterval(()=>{remaining--;timer.textContent="⏱ "+remaining;if(remaining<=0){clearInterval(floorBreakTimer);floorBreakTimer=null;cards.forEach(card=>card.disabled=true);if(floorBreakSelected>=0){applyFloorCard(choices[floorBreakSelected]);const chosen=choices[floorBreakSelected];result.textContent=chosen.icon+" "+chosen.name+": "+chosen.desc+" — получено!";}else if(!choices.length){result.textContent="Все улучшения уже на максимуме — пропускаем выбор.";}else{result.textContent="Ты не выбрал карточку — бонус в этот раз пропущен.";}nextButton.style.display="inline-block";}},1000);
 }
-document.querySelector("#breakNext").addEventListener("click",()=>{document.querySelector("#breakModal").style.display="none";if(floorBreakSelected>=0&&window.gardenChosenFloorCard==="twistedlotus"){if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}const url=new URL(location.href);url.searchParams.set("park",String(PARK_NUMBER));url.searchParams.set("special","lotus");url.searchParams.set("continue","1");url.searchParams.set("map","1");url.searchParams.set("hp",String(hearts));location.href=url.toString();return;}goToNextPark();});
+document.querySelector("#breakNext").addEventListener("click",()=>{document.querySelector("#breakModal").style.display="none";if(floorBreakSelected>=0&&(window.gardenChosenFloorCard==="twistedlotus"||window.gardenChosenFloorCard==="twistedairos")){if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}const url=new URL(location.href);url.searchParams.set("park",String(PARK_NUMBER));url.searchParams.set("special",window.gardenChosenFloorCard==="twistedairos"?"airos":"lotus");url.searchParams.set("continue","1");url.searchParams.set("map","1");url.searchParams.set("hp",String(hearts));location.href=url.toString();return;}goToNextPark();});
 function goToNextPark(){
  if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}
  const next=Math.min(PARK_NUMBER+1,999);
