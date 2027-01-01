@@ -631,7 +631,7 @@ document.addEventListener("pointerdown",unlockGameAudio,{passive:true});
 document.addEventListener("touchstart",unlockGameAudio,{passive:true,once:true});
 function updateCollectibles(){document.querySelector("#collectCount").textContent="📓 "+notebookCount+"/"+notebooks.length+" · 🌰 "+cones;updateInventory();saveWallet();}
 function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves+=5;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +5 листьев";}
-function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}item.taken=true;item.group.visible=false;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
+function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}trackAirosItemOnFloor();item.taken=true;item.group.visible=false;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
  if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
  let specialNotebook=false;if(!trainingMode){earnCones(3);const type=item.characterType;specialNotebook=(infectedResearch[type]||0)>=100;if(specialNotebook)infectedNotebookCurrency[type]=(infectedNotebookCurrency[type]||0)+1;else infectedResearch[type]=Math.min(100,(infectedResearch[type]||0)+1);saveInfectedResearch();}updateCollectibles();playGameSound("collect");renderShopIfOpen();updateResearchStand();
@@ -1801,6 +1801,16 @@ const samplePot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.12,.24,10),mat(0x
 const sampleStem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.48,7),mat(0x43834b));sampleStem.position.y=.46;researchPlant.add(sampleStem);
 for(let i=0;i<4;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0x69ad61));leaf.scale.set(1.4,.48,.6);leaf.position.set(Math.sin(i*1.7)*.16,.38+i*.09,0);leaf.rotation.z=(i-1.5)*.45;researchPlant.add(leaf);}
 const researchSign=new THREE.Group();researchSign.position.set(0,2.02,-.48);researchStand.add(researchSign);
+// Айрос — серьёзный ирис, который выдаёт ежедневные задания в лобби.
+const airosNpc=new THREE.Group();airosNpc.position.set(6.5,0,5.5);lobby.add(airosNpc);
+const airosPot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.32,.62,14),mat(0x9b694c));airosPot.position.y=.31;airosNpc.add(airosPot);
+const airosPotRim=new THREE.Mesh(new THREE.TorusGeometry(.38,.065,7,18),mat(0xc58b66));airosPotRim.rotation.x=Math.PI/2;airosPotRim.position.y=.62;airosNpc.add(airosPotRim);
+const airosStem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.065,.9,8),mat(0x527b48));airosStem.position.y=1.05;airosNpc.add(airosStem);
+for(let n=0;n<6;n++){const a=n*Math.PI/3,petal=new THREE.Mesh(new THREE.SphereGeometry(.22,12,9),mat(n%2?0x7560a4:0xa99bd1));petal.scale.set(.65,1.55,.55);petal.position.set(Math.cos(a)*.23,1.62,Math.sin(a)*.2);petal.rotation.z=-Math.cos(a)*.5;airosNpc.add(petal);}
+const airosCenter=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0xd2ad57));airosCenter.position.y=1.62;airosNpc.add(airosCenter);
+const airosFace=new THREE.Mesh(new THREE.SphereGeometry(.2,12,9),mat(0x7d6a9d));airosFace.scale.set(1,.75,.55);airosFace.position.set(0,1.12,.25);airosNpc.add(airosFace);
+for(const x of [-.075,.075]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.022,7,6),mat(0x201c2b));eye.position.set(x,1.15,.43);airosNpc.add(eye);}
+const airosNameCanvas=document.createElement("canvas");airosNameCanvas.width=256;airosNameCanvas.height=64;const airosNameCtx=airosNameCanvas.getContext("2d");airosNameCtx.font="bold 32px Arial";airosNameCtx.textAlign="center";airosNameCtx.fillStyle="#f1e7ff";airosNameCtx.fillText("АЙРОС",128,42);const airosNameTag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(airosNameCanvas),transparent:true,depthTest:false}));airosNameTag.position.y=2.25;airosNameTag.scale.set(1.5,.38,1);airosNpc.add(airosNameTag);
 const signBoard=new THREE.Mesh(new THREE.BoxGeometry(2.5,.58,.13),lobbyGold);signBoard.castShadow=true;researchSign.add(signBoard);
 const signLine=new THREE.Mesh(new THREE.BoxGeometry(1.55,.075,.035),mat(0x31543a));signLine.position.z=.075;researchSign.add(signLine);
 const signStem=new THREE.Mesh(new THREE.BoxGeometry(.12,.48,.12),researchTrim);signStem.position.y=-.48;researchSign.add(signStem);
@@ -1922,6 +1932,7 @@ document.querySelector("#interact").style.display="none";
 document.querySelector("#eye").style.display="none";
 let lobbyAction=null;
 const traderModal=document.querySelector("#traderModal");
+const airosDailyModal=document.createElement("div");airosDailyModal.id="airosDailyModal";airosDailyModal.style.cssText="display:none;position:fixed;inset:0;z-index:120;background:#07130edb;place-items:center;padding:18px";airosDailyModal.innerHTML='<div style="width:min(520px,96vw);max-height:85vh;overflow:auto;background:#243b31;color:#f4f0dc;border:2px solid #9a8ac2;border-radius:20px;padding:18px;text-align:center"><h2 style="margin:0 0 6px">🪻 Айрос · Ежедневные задания</h2><p style="margin:0 0 12px;color:#d4cde5">Три задания на сегодня. Завтра список обновится.</p><div id="airosDailyList"></div><button id="closeAirosDaily" style="width:100%;margin-top:10px">Закрыть</button></div>';document.body.append(airosDailyModal);document.querySelector("#closeAirosDaily").addEventListener("click",()=>{airosDailyModal.style.display="none";});
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
 interactButton.addEventListener("click",()=>{
  if(!started&&lobbyAction==="trader"){renderShop();traderModal.style.display="grid";interactButton.style.display="none";}
