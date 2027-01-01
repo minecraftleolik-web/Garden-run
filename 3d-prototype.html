@@ -709,7 +709,7 @@ function makeTaskPanel(x,z){
   }
  }
  group.position.set(x,0,z);scene.add(group);
- taskPanels.push({group,x,z,done:false,roots:5,type:hasTrinket("waterMitts")?"shield":type,visualType:type});
+ taskPanels.push({group,x,z,done:false,roots:5,type:hasTrinket("waterMitts")?"shield":type,visualType:type,face,unfinishedParts:group.children.slice(3)});
 }
 const fusePickups=[];let fusesCollected=0;
 function makeFusePickup(){const [x,z]=pickupPoint(),g=new THREE.Group(),glass=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.38,10),new THREE.MeshStandardMaterial({color:0xd9f4e9,transparent:true,opacity:.8,roughness:.2})),metal=mat(0xd5b45b);glass.position.y=.32;g.add(glass);for(const y of [.12,.52]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.08,10),metal);cap.position.y=y;g.add(cap);}const glow=new THREE.Mesh(new THREE.TorusGeometry(.24,.025,7,18),new THREE.MeshBasicMaterial({color:0x9fffe0}));glow.rotation.x=Math.PI/2;glow.position.y=.05;g.add(glow);g.position.set(x,0,z);scene.add(g);fusePickups.push({group:g,x,z,taken:false});}
@@ -837,16 +837,17 @@ function openTask(task){
  }
 }
 let timingPhase=0;
+function setTaskPanelCompletedVisual(task,completed){if(!task?.group)return;for(const part of task.unfinishedParts||task.group.children.slice(3))part.visible=!completed;if(task.face?.material?.color)task.face.material.color.setHex(completed?0x527b62:0x253c32);}
 function completeTask(task){
  if(!task||task.done||activeTask!==task)return;
- task.done=true;
+ task.done=true;setTaskPanelCompletedVisual(task,true);
  if(!trainingMode&&hasTrinket("waterMitts")){waterBlessingPoints++;const threshold=selectedCharacter==="Wattery"?10:15;if(waterBlessingPoints>=threshold){waterBlessingPoints-=threshold;maxHearts++;hearts=Math.min(maxHearts,hearts+1);updateHearts();document.querySelector("#status").textContent="💧 Водное благословение! +1 дополнительное здоровье.";}localStorage.setItem("gardenRunWaterBlessingPoints",String(waterBlessingPoints));}
  if(!trainingMode&&hasTrinket("toyCarKeychain"))addTimedStatEffect("Speed",1,5,"trinket");
  const count=taskPanels.filter(t=>t.done).length;
  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
  if(!trainingMode){if(selectedCharacter==="Zluki"){zlukiRage=Math.min(100,zlukiRage+7);saveZlukiRage();updateZlukiRageHUD();}earnCones(5);earnLeaves(5);updateCollectibles();trackAirosDaily("easyTasks",1);trackAirosDaily("mediumTasks",1);trackAirosDaily("hardTasks",1);if(SPECIAL_AIROS_EVENT){trackAirosDaily("mediumAirosTasks",1);trackAirosDaily("hardAirosTasks",1);}if(selectedCharacter==="Wattery"&&!watteryWaterForm)watteryPassiveTimer=5;}
  playGameSound("task");
- if(trainingMode){task.done=false;if(task.type==="vines"){task.roots=5;task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);}document.querySelector("#taskCount").textContent="♾️ Бесконечные щитки";}else if(SPECIAL_LOTUS_EVENT&&count===25){twistedStage=2;for(let i=25;i<taskPanels.length;i++)taskPanels[i].group.visible=true;twistedGateBounds.length=0;twistedGateMeshes.forEach(g=>g.visible=false);twistedHedgeMeshes.forEach(g=>g.visible=false);twistedHedgeBounds.length=0;document.querySelector("#status").textContent="🌿 Корни разошлись! Твистед Стэбли проснулся!";}else if(SPECIAL_LOTUS_EVENT&&count===50){twistedStage=3;twistedScissorsGroup.visible=true;twistedRoots.forEach(root=>root.group.visible=true);document.querySelector("#status").textContent="✂ Найди ножницы и срежь три корня лотоса!";}else if(!SPECIAL_LOTUS_EVENT&&count===requiredTasks)openGarageForKey();
+ if(trainingMode){task.done=false;setTaskPanelCompletedVisual(task,false);if(task.type==="vines"){task.roots=5;task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);}document.querySelector("#taskCount").textContent="♾️ Бесконечные щитки";}else if(SPECIAL_LOTUS_EVENT&&count===25){twistedStage=2;for(let i=25;i<taskPanels.length;i++)taskPanels[i].group.visible=true;twistedGateBounds.length=0;twistedGateMeshes.forEach(g=>g.visible=false);twistedHedgeMeshes.forEach(g=>g.visible=false);twistedHedgeBounds.length=0;document.querySelector("#status").textContent="🌿 Корни разошлись! Твистед Стэбли проснулся!";}else if(SPECIAL_LOTUS_EVENT&&count===50){twistedStage=3;twistedScissorsGroup.visible=true;twistedRoots.forEach(root=>root.group.visible=true);document.querySelector("#status").textContent="✂ Найди ножницы и срежь три корня лотоса!";}else if(!SPECIAL_LOTUS_EVENT&&count===requiredTasks)openGarageForKey();
  if(SPECIAL_LOTUS_EVENT&&count===25)document.querySelector("#status").textContent="🌿 Корни разошлись! Твистед Стэбли проснулся!";else if(SPECIAL_LOTUS_EVENT&&count===50)document.querySelector("#status").textContent="✂ Найди ножницы и срежь три корня лотоса!";else document.querySelector("#status").textContent=trainingMode?"Задание выполнено! (тренировка)":"Задание выполнено! +5 шишек";
  setTimeout(()=>{taskModal.style.display="none";activeTask=null;document.querySelector("#miniArea").innerHTML="";document.querySelector("#cutBtn").style.display="block";},650);
 }
@@ -2292,7 +2293,7 @@ function updateChestlyParts(dt){
      p.taskWorkTimer=Math.max(0,(p.taskWorkTimer??10)-dt);
      if(g.userData.workTimerSprite){const seconds=p.taskWorkTimer.toFixed(1),canvas=g.userData.workTimerCanvas,ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#183b2c";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle="#f1d98c";ctx.lineWidth=7;ctx.strokeRect(4,4,248,88);ctx.fillStyle="#fff";ctx.font="bold 38px sans-serif";ctx.textAlign="center";ctx.fillText("🔧 "+seconds+"с",128,62);g.userData.workTimerTexture.needsUpdate=true;g.userData.workTimerSprite.visible=true;}
      if(g.userData.toolArm)g.userData.toolArm.rotation.z=Math.sin(clock.elapsedTime*10)*.45;
-     if(p.taskWorkTimer<=0){target.done=true;target.group.visible=true;if(!trainingMode){cones+=5;runCones+=5;localStorage.setItem("gardenRunRunCones",String(runCones));saveWallet();}document.querySelector("#taskCount").textContent=(trainingMode?"♾️ Бесконечные щитки":taskPanels.filter(t=>t.done).length+"/"+requiredTasks+" задания");updateCollectibles();document.querySelector("#status").textContent=trainingMode?"🔧 Сантехник закончил щиток! (тренировка)":"🔧 Сантехник закончил щиток! +5 шишек";p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;}
+     if(p.taskWorkTimer<=0){target.done=true;setTaskPanelCompletedVisual(target,true);target.group.visible=true;if(!trainingMode){cones+=5;runCones+=5;localStorage.setItem("gardenRunRunCones",String(runCones));saveWallet();}document.querySelector("#taskCount").textContent=(trainingMode?"♾️ Бесконечные щитки":taskPanels.filter(t=>t.done).length+"/"+requiredTasks+" задания");updateCollectibles();document.querySelector("#status").textContent=trainingMode?"🔧 Сантехник закончил щиток! (тренировка)":"🔧 Сантехник закончил щиток! +5 шишек";p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;}
     }else{if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;}
    }else{p.taskTarget=null;p.lastTaskTarget=null;p.taskWorkTimer=10;if(g.userData.workTimerSprite)g.userData.workTimerSprite.visible=false;if(g.userData.toolArm)g.userData.toolArm.rotation.z=0;g.position.y=0;tx=player.position.x-2;tz=player.position.z+1;}
   }
