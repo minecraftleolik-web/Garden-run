@@ -633,7 +633,7 @@ function updateCollectibles(){document.querySelector("#collectCount").textConten
 function collectLeaf(item){if(item.taken)return;item.taken=true;item.group.visible=false;leaves+=5;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};updateInventory();saveWallet();playGameSound("collect");document.querySelector("#status").textContent="Листочек найден! +5 листьев";}
 function collectItem(item){if(item.taken)return;if(!addInventoryItem(item.type)){document.querySelector("#status").textContent="Инвентарь заполнен — освободи слот.";return;}trackAirosItemOnFloor();item.taken=true;item.group.visible=false;lastPickupEvent={x:item.x,z:item.z,seq:lastPickupEvent.seq+1};playGameSound("collect");document.querySelector("#status").textContent="Подобран предмет: "+itemDefinitions[item.type].name;}
 function collectNotebook(item){
- if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;
+ if(item.taken)return;item.taken=true;item.group.visible=false;notebookCount++;trackAirosDaily("notebooks10",1);trackAirosDaily("notebooks15",1);
  let specialNotebook=false;if(!trainingMode){earnCones(3);const type=item.characterType;specialNotebook=(infectedResearch[type]||0)>=100;if(specialNotebook)infectedNotebookCurrency[type]=(infectedNotebookCurrency[type]||0)+1;else infectedResearch[type]=Math.min(100,(infectedResearch[type]||0)+1);saveInfectedResearch();}updateCollectibles();playGameSound("collect");renderShopIfOpen();updateResearchStand();
  document.querySelector("#status").textContent=trainingMode?"Блокнот найден!":(specialNotebook?"Блокнот найден! +3 шишки · +1 особый блокнот":"Блокнот найден! +3 шишки · "+item.characterType+" +1% исследования");
 }
@@ -816,7 +816,7 @@ function completeTask(task){
  if(!trainingMode&&hasTrinket("toyCarKeychain"))addTimedStatEffect("Speed",1,5,"trinket");
  const count=taskPanels.filter(t=>t.done).length;
  document.querySelector("#taskCount").textContent=count+"/"+requiredTasks+" задания";
- if(!trainingMode){earnCones(5);earnLeaves(5);updateCollectibles();if(selectedCharacter==="Wattery"&&!watteryWaterForm)watteryPassiveTimer=5;}
+ if(!trainingMode){earnCones(5);earnLeaves(5);updateCollectibles();if(SPECIAL_AIROS_EVENT||SPECIAL_LOTUS_EVENT)trackAirosDaily("specialTasks",1);if(selectedCharacter==="Wattery"&&!watteryWaterForm)watteryPassiveTimer=5;}
  playGameSound("task");
  if(trainingMode){task.done=false;if(task.type==="vines"){task.roots=5;task.rootStep=0;task.group.children.filter(child=>child.userData.root).forEach(child=>child.visible=true);}document.querySelector("#taskCount").textContent="♾️ Бесконечные щитки";}else if(SPECIAL_LOTUS_EVENT&&count===25){twistedStage=2;for(let i=25;i<taskPanels.length;i++)taskPanels[i].group.visible=true;twistedGateBounds.length=0;twistedGateMeshes.forEach(g=>g.visible=false);twistedHedgeMeshes.forEach(g=>g.visible=false);twistedHedgeBounds.length=0;document.querySelector("#status").textContent="🌿 Корни разошлись! Твистед Стэбли проснулся!";}else if(SPECIAL_LOTUS_EVENT&&count===50){twistedStage=3;twistedScissorsGroup.visible=true;twistedRoots.forEach(root=>root.group.visible=true);document.querySelector("#status").textContent="✂ Найди ножницы и срежь три корня лотоса!";}else if(!SPECIAL_LOTUS_EVENT&&count===requiredTasks)openGarageForKey();
  if(SPECIAL_LOTUS_EVENT&&count===25)document.querySelector("#status").textContent="🌿 Корни разошлись! Твистед Стэбли проснулся!";else if(SPECIAL_LOTUS_EVENT&&count===50)document.querySelector("#status").textContent="✂ Найди ножницы и срежь три корня лотоса!";else document.querySelector("#status").textContent=trainingMode?"Задание выполнено! (тренировка)":"Задание выполнено! +5 шишек";
@@ -1591,6 +1591,7 @@ function startFloorBreak(){
 }
 document.querySelector("#breakNext").addEventListener("click",()=>{document.querySelector("#breakModal").style.display="none";if(floorBreakSelected>=0&&(window.gardenChosenFloorCard==="twistedlotus"||window.gardenChosenFloorCard==="twistedairos")){if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}const url=new URL(location.href);url.searchParams.set("park",String(PARK_NUMBER));url.searchParams.set("special",window.gardenChosenFloorCard==="twistedairos"?"airos":"lotus");url.searchParams.set("continue","1");url.searchParams.set("map","1");url.searchParams.set("hp",String(hearts));location.href=url.toString();return;}goToNextPark();});
 function goToNextPark(){
+ trackAirosDaily("floors",1);
  if(lotusHealLockFloors>0){lotusHealLockFloors=Math.max(0,lotusHealLockFloors-1);localStorage.setItem("gardenRunLotusHealLock",String(lotusHealLockFloors));}
  const next=Math.min(PARK_NUMBER+1,999);
  const url=new URL(location.href);url.searchParams.set("park",String(next));url.searchParams.delete("special");
@@ -1944,7 +1945,8 @@ function trackAirosItemOnFloor(){if(!airosDailyState.floorsSeen.includes(PARK_NU
 const airosDailyModal=document.createElement("div");airosDailyModal.id="airosDailyModal";airosDailyModal.style.cssText="display:none;position:fixed;inset:0;z-index:120;background:#07130edb;place-items:center;padding:18px";airosDailyModal.innerHTML='<div style="width:min(520px,96vw);max-height:85vh;overflow:auto;background:#243b31;color:#f4f0dc;border:2px solid #9a8ac2;border-radius:20px;padding:18px;text-align:center"><h2 style="margin:0 0 6px">🪻 Айрос · Ежедневные задания</h2><p style="margin:0 0 12px;color:#d4cde5">Три задания на сегодня. Завтра список обновится.</p><div id="airosDailyList"></div><button id="closeAirosDaily" style="width:100%;margin-top:10px">Закрыть</button></div>';document.body.append(airosDailyModal);document.querySelector("#closeAirosDaily").addEventListener("click",()=>{airosDailyModal.style.display="none";});
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
 interactButton.addEventListener("click",()=>{
- if(!started&&lobbyAction==="trader"){renderShop();traderModal.style.display="grid";interactButton.style.display="none";}
+ if(!started&&lobbyAction==="airos"){renderAirosDaily();document.querySelector("#airosDailyModal").style.display="grid";interactButton.style.display="none";}
+ else if(!started&&lobbyAction==="trader"){renderShop();traderModal.style.display="grid";interactButton.style.display="none";}
  else if(!started&&lobbyAction==="gate"){enterPark(false);}
  else if(!started&&lobbyAction==="training"){document.querySelector("#trainingModal").style.display="grid";interactButton.style.display="none";}
  else if(!started&&lobbyAction==="research"){updateResearchStand();renderTrinketWorkbench();document.querySelector("#trinketMessage").textContent="🌰 Шишки: "+cones+" · Каждый тринкет стоит 25 шишек.";document.querySelector("#researchModal").style.display="grid";interactButton.style.display="none";}
@@ -2017,11 +2019,13 @@ function updateRainEvent(dt){
 }
 function updateLobbyInteraction(){
  const traderDistance=Math.hypot(player.position.x+7,player.position.z-1);
+ const airosDistance=Math.hypot(player.position.x-6.5,player.position.z-5.5);
  const researchDistance=Math.hypot(player.position.x-7,player.position.z+4);
  const gateDistance=Math.hypot(player.position.x,player.position.z+8.5);
  const portalDistance=Math.hypot(player.position.x-7,player.position.z-1);
  lobbyAction=null;
  if(traderDistance<2.8){lobbyAction="trader";interactButton.textContent="ПОГОВОРИТЬ СО СТЭБЛИ";}
+ else if(airosDistance<2.8){lobbyAction="airos";interactButton.textContent="🪻 ЕЖЕДНЕВНЫЕ ЗАДАНИЯ АЙРОСА";}
  else if(gateDistance<3.2){lobbyAction="gate";interactButton.textContent="🌿 ВОЙТИ В ПАРК";}
  else if(portalDistance<2.8){lobbyAction="training";interactButton.textContent="🌀 РЕЖИМ ТРЕНИРОВКИ";}
  else if(researchDistance<2.8){lobbyAction="research";interactButton.textContent="📚 ПОСМОТРЕТЬ ИССЛЕДОВАНИЯ";}
