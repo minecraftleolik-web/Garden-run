@@ -2036,7 +2036,7 @@ function showGardenLoading(duration=5000,subtitle="Подготавливаем 
 }
 async function enterPark(isTraining=false){if(loadingActive)return;if(!isTraining&&PARK_NUMBER===1&&routeParams.get("continue")!=="1")await showGardenLoading(7000,"Открываем ворота первого этажа...");enterParkImmediate(isTraining);}
 function returnToLobby(){
- if(SPECIAL_LOTUS_EVENT||SPECIAL_AIROS_EVENT){const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete("special");cleanUrl.searchParams.delete("continue");cleanUrl.searchParams.delete("park");cleanUrl.searchParams.delete("hp");cleanUrl.searchParams.delete("map");location.replace(cleanUrl.toString());return;}
+ {const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete("special");cleanUrl.searchParams.delete("continue");cleanUrl.searchParams.delete("park");cleanUrl.searchParams.delete("hp");if(SPECIAL_LOTUS_EVENT||SPECIAL_AIROS_EVENT)cleanUrl.searchParams.delete("map");location.replace(cleanUrl.toString());return;}
  const wasTraining=trainingMode;
  if(typeof resetTrainingTransientState==="function")resetTrainingTransientState();
  if(wasTraining){
