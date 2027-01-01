@@ -2633,6 +2633,7 @@ function animate(){
   else if(nearbyTask==="garage")document.querySelector('#status').textContent='Подойди и забери ключи от автобуса';
   else if(nearbyTask)document.querySelector('#status').textContent='Нажми E, чтобы починить щиток';
   else if(notebooks.some(n=>!n.taken&&Math.hypot(player.position.x-n.x,player.position.z-n.z)<2.2))document.querySelector('#status').textContent='Рядом блокнот — подойди и забери';
+  else if(mushroomSicknessTimer>0)document.querySelector('#status').textContent='🍄 Огрибнение! Экран затуманен на 7 секунд.';
   else if(puddleSlowTimer>0)document.querySelector('#status').textContent='💧 Скользкая лужа! Скорость −1★';
    else if(EVENT_VARIANT==="night"&&selectedCharacter!=="Starri")document.querySelector('#status').textContent='🌙 Ночь: видимость снижена';
    else document.querySelector('#status').textContent=running&&moving?'Персонаж бежит':'Исследуй садовый лабиринт';
