@@ -235,8 +235,10 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),grass);ground.rotat
 const obstacles=[];
 function block(x,z,w,d,h=2.8,material=hedge){
  x*=1.55;z*=1.55;w*=1.55;d*=1.55;
- // Snowy Greenhouses: keep hedge walls out of the bus passenger cabin.
- if(MAP_VARIANT===8&&x+w/2>12.05&&x-w/2<15.95&&z+d/2>11.05&&z-d/2<16.95)return null;
+ // Keep generated maze walls out of the bus cabin and the garage interior on every map variant.
+ const overlapsBusInterior=x+w/2>11.55&&x-w/2<16.45&&z+d/2>10.55&&z-d/2<17.45;
+ const overlapsGarageInterior=x+w/2>-3.25&&x-w/2<3.25&&z+d/2>-22.85&&z-d/2<-17.15;
+ if(overlapsBusInterior||overlapsGarageInterior)return null;
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);
  if([4,7].includes(MAP_VARIANT)){const cap=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.16,d+.12),mat(MAP_VARIANT===4?0xe0b75e:0xc77a48));cap.position.set(x,h+.04,z);scene.add(cap);}
   else if([5,10].includes(MAP_VARIANT)){const band=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.18,d+.04),mat(MAP_VARIANT===5?0xb7a1d3:0x8586bc));band.position.set(x,h*.62,z);scene.add(band);}
@@ -999,7 +1001,7 @@ function collectGarageKey(){
  keyCollected=true;keyGroup.visible=false;garageRush=true;postKeyHunt=false;extraInfected.forEach(enemy=>{enemy.garageRush=true;enemy.postKeyHunt=false;enemy.aggro=false;enemy.search=0;});escapeTimer=30;setBusDoor(true);playGameSound("key");
  document.querySelector("#panicVignette").style.display="block";document.querySelector("#panicBanner").style.display="block";document.querySelector("#panicTimer").textContent="30";
  document.querySelector("#floorTimer").textContent="⏱ 30";
- document.querySelector("#status").textContent="Ключи у тебя! Беги к автобусу!";
+ document.querySelector("#status").textContent="Ключи у тебя! Беги к автобусу, а заражённые направляются к гаражу!";
 }
 function beginGarageRelease(){
  garageReleaseActive=true;garageReleaseElapsed=0;infectedReleased=false;
@@ -2504,11 +2506,10 @@ function animate(){
    }
   }
   const distance=infected.position.distanceTo(player.position);if(!infectedAggro&&!garageRush&&!postKeyHunt&&infected.userData.characterType==="Cartony"&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==infected.userData.lastPickupSeq){infected.userData.lastPickupSeq=lastPickupEvent.seq;infected.userData.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);infected.userData.inspectTimer=3;pathTimer=0;}if(infected.userData.inspectTimer>0)infected.userData.inspectTimer=Math.max(0,infected.userData.inspectTimer-dt);if(infected.userData.characterType==="Randoms"){infected.userData.randomsPulse=(infected.userData.randomsPulse??60)-dt;if(infected.userData.randomsPulse<=0){applyRandomsDebuff();infected.userData.randomsPulse=60;}}if(infected.userData.characterType==="Gribbi"){infected.userData.gribbiTrapTimer=(infected.userData.gribbiTrapTimer??15)-dt;if(infected.userData.gribbiTrapTimer<=0){createGribbiTrap(infected.position.x,infected.position.z,"infected");infected.userData.gribbiTrapTimer=15;}}if(infected.userData.gribbiWobble>0){infected.userData.gribbiWobble=Math.max(0,infected.userData.gribbiWobble-dt);infected.rotation.z=Math.sin(clock.elapsedTime*8)*.16;infected.position.x+=Math.sin(clock.elapsedTime*7)*dt*.55;infected.position.z+=Math.cos(clock.elapsedTime*5)*dt*.35;}if(infected.userData.characterType==="Cardy"){infected.userData.cardPulse=(infected.userData.cardPulse??0)-dt;if(infected.userData.cardPulse<=0){spawnInfectedCard(infected);infected.userData.cardPulse=30;}}
-  if(garageRush&&infectedReleased&&Math.hypot(infected.position.x-15.7,infected.position.z-14.95)<1.1){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
+  if(garageRush&&infectedReleased&&Math.hypot(infected.position.x,infected.position.z+20)<1.35){garageRush=false;postKeyHunt=true;infectedAggro=false;searchTimer=0;patrolTarget.copy(randomGardenPatrolPoint());chasePath=[];pathTimer=0;}
   const activeCarDecoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null;
   const playerInBus=busSafe(player.position.x,player.position.z);if(playerInBus&&infectedAggroTarget==="player"){infectedAggro=false;infectedAggroTarget=null;searchTimer=0;}const lineOfSight=hasLineOfSight(infected),canSeeAtRange=!playerInBus&&infected.userData.characterType!=="Astrally"&&distance<17&&lineOfSight&&skyInvisibleTimer<=0,canAcquire=!playerInBus&&infected.userData.characterType!=="Astrally"&&distance<10&&lineOfSight&&skyInvisibleTimer<=0;
   if(activeCarDecoy&&infectedStun<=0){garageRush=false;infectedAggro=true;infectedAggroTarget="car";searchTimer=999;lastKnownPlayerPosition.copy(activeCarDecoy.position);}
-  else if(garageRush&&canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){garageRush=false;infectedAggro=true;infectedAggroTarget="player";searchTimer=3;lastKnownPlayerPosition.copy(player.position);}
   else if(garageRush){infectedAggro=false;infectedAggroTarget=null;searchTimer=0;}
   else if(canAcquire&&infectedStun<=0&&!(selectedCharacter==="Bob"&&abilityTimer>0)){infectedAggro=true;infectedAggroTarget="player";searchTimer=3;lastKnownPlayerPosition.copy(player.position);if(activeTask)closeActiveTask("Заражённый заметил тебя! Задание прервано.");if(!researchEncounterAwarded){awardInfectedResearch(infected.userData.characterType,5);researchEncounterAwarded=true;updateCollectibles();}}
   else if(infectedAggro){
@@ -2524,7 +2525,7 @@ function animate(){
   eyeIndicator.style.display=chasingEyeCount>0?"flex":"none";
   if(infectedReleased&&infected.userData.characterType!=="Astrally"&&infected.userData.characterType!=="Plyushi"&&(infectedAggro||garageRush)&&infectedStun<=0&&!infected.userData.airosAiming){
    pathTimer-=dt;
-   if(infected.userData.forceRepath||pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?15.7:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?14.95:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.7;infected.userData.forceRepath=false;}
+   if(infected.userData.forceRepath||pathTimer<=0){const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;chasePath=findPath(infected.position.x,infected.position.z,garageRush?0:(decoy?chaseTarget.x:lastKnownPlayerPosition.x),garageRush?-20:(decoy?chaseTarget.z:lastKnownPlayerPosition.z));pathIndex=0;pathTimer=.7;infected.userData.forceRepath=false;}
    while(pathIndex<chasePath.length&&infected.position.distanceTo(chasePath[pathIndex])<.45)pathIndex++;
    const target=chasePath[pathIndex];
    if(target){const dir=new THREE.Vector3(target.x-infected.position.x,0,target.z-infected.position.z);
@@ -2547,7 +2548,7 @@ function animate(){
    const enemyInBus=busSafe(player.position.x,player.position.z);if(enemyInBus&&enemy.aggroTarget==="player"){enemy.aggro=false;enemy.aggroTarget=null;enemy.search=0;}const enemyLineOfSight=hasLineOfSight(enemy.group),enemyCanSeeAtRange=!enemyInBus&&enemyDistance<17&&enemyLineOfSight&&skyInvisibleTimer<=0,enemyCanAcquire=!enemyInBus&&enemyDistance<10&&enemyLineOfSight&&skyInvisibleTimer<=0;
    const activeCarLure=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null;
    if(activeCarLure){enemy.garageRush=false;enemy.aggro=true;enemy.aggroTarget="car";enemy.search=999;if(enemy.lastKnownTarget)enemy.lastKnownTarget.copy(activeCarLure.position);else enemy.lastKnownTarget=activeCarLure.position.clone();}
-   else if(enemy.garageRush){if(enemyCanAcquire&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.garageRush=false;enemy.aggro=true;enemy.aggroTarget="player";enemy.search=3;enemy.lastKnownTarget=player.position.clone();}else{enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x-15.7,enemy.group.position.z-14.95)<1.1){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}}
+   else if(enemy.garageRush){enemy.aggro=false;enemy.search=0;if(Math.hypot(enemy.group.position.x,enemy.group.position.z+20)<1.35){enemy.garageRush=false;enemy.postKeyHunt=true;enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
    else if(enemyCanAcquire&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggro=true;enemy.aggroTarget="player";enemy.search=3;enemy.lastKnownTarget=player.position.clone();if(!enemy.researchEncounterAwarded){awardInfectedResearch(enemy.characterType,5);enemy.researchEncounterAwarded=true;}}
    else if(enemy.aggro){if(enemy.aggroTarget==="car"&&activeCarLure){if(enemy.lastKnownTarget)enemy.lastKnownTarget.copy(activeCarLure.position);else enemy.lastKnownTarget=activeCarLure.position.clone();enemy.search=999;}else if(enemy.aggroTarget!=="car"&&enemyCanSeeAtRange&&!(selectedCharacter==="Bob"&&abilityTimer>0)){enemy.aggroTarget="player";enemy.lastKnownTarget=player.position.clone();enemy.search=3;}else if(enemy.aggroTarget!=="car")enemy.search-=dt;if(enemy.search<=0){enemy.aggro=false;enemy.aggroTarget=null;cardyEscapeReward(enemy.group);}}
    const chasing=enemy.aggro&&!enemy.garageRush,enemyPlayerChasing=chasing&&enemy.aggroTarget==="player";
@@ -2559,7 +2560,7 @@ function animate(){
     if(enemy.postKeyHunt){if(enemy.group.position.distanceTo(enemy.patrolTarget)<.9){enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;}}
     else{enemy.patrolPause=Math.max(0,enemy.patrolPause-dt);if(enemy.group.position.distanceTo(enemy.patrolTarget)<.7){enemy.patrolPause=enemy.patrolPause>0?enemy.patrolPause:0.65+Math.random()*1.25;if(enemy.patrolPause<=0.7){for(let attempt=0;attempt<10;attempt++){const point=randomGardenPatrolPoint();if(!collides(point.x,point.z)){enemy.patrolTarget.copy(point);enemy.path=[];enemy.pathTimer=0;break;}}}}}
    }
-   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(15.7,0,14.95):(chasing?(chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chaseTarget:(enemy.lastKnownTarget||player.position)):(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
+   if(enemy.characterType==="Cartony"&&!chasing&&!enemy.garageRush&&lastPickupEvent.seq>0&&lastPickupEvent.seq!==enemy.lastPickupSeq){enemy.lastPickupSeq=lastPickupEvent.seq;enemy.inspectTarget=new THREE.Vector3(lastPickupEvent.x,0,lastPickupEvent.z);enemy.inspectTimer=3;enemy.pathTimer=0;}if(enemy.inspectTimer>0)enemy.inspectTimer=Math.max(0,enemy.inspectTimer-dt);const decoy=chestlySplit&&chestlyCommand==="distract"?chestlyParts.find(p=>p.kind==="car"&&p.hp>0&&p.group.visible)?.group:null,chaseTarget=decoy||player.position;const goal=trainingMode?enemy.patrolTarget:(enemy.garageRush?new THREE.Vector3(0,0,-20):(chasing?(chestlySplit&&chestlyCommand==="distract"&&chestlyParts.find(p=>p.kind==="car")?chaseTarget:(enemy.lastKnownTarget||player.position)):(enemy.inspectTimer>0&&enemy.inspectTarget?enemy.inspectTarget:enemy.patrolTarget)));
    if(enemy.postKeyHunt||enemy.patrolPause<=0||chasing||enemy.garageRush){
     enemy.pathTimer-=dt;
     if(enemy.group.userData.forceRepath||enemy.pathTimer<=0){enemy.path=findPath(enemy.group.position.x,enemy.group.position.z,goal.x,goal.z);enemy.pathIndex=0;enemy.pathTimer=(chasing||enemy.garageRush)?0.7:0.85;enemy.group.userData.forceRepath=false;}
