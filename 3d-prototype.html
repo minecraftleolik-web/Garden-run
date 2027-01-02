@@ -706,7 +706,7 @@ function collectNotebook(item){
  // Three interactive electrical panels, overgrown with roots and vines.
 const taskPanels=[];
 const panelWood=mat(0x765034),panelDark=mat(0x253c32),rootMat=mat(0x8c633e),vineMat=mat(0x3c9b50);
-let taskKinds=["vines","timing","tap","fuses","wires"];
+let taskKinds=["vines","timing","tap","fuses","wires","quiz"];
 function makeTaskPanel(x,z){
  const type=taskKinds[taskPanels.length%taskKinds.length];
  const group=new THREE.Group();
@@ -845,6 +845,45 @@ function updateSoleriPanelLocks(dt){for(const task of taskPanels){const locked=(
 function updateInfectedSoleri(group,holder,isMain,dt){if(group.userData.characterType!=="Soleri")return false;const released=isMain?infectedReleased:holder.released;if(!released)return false;let state=group.userData.soleriEventState||"idle",timer=Number(group.userData.soleriEventTimer??60);if(state==="idle"){timer-=dt;if(timer<=0){const options=taskPanels.filter(t=>!t.done&&t.group.visible&&(t.soleriLockedUntil||0)<=clock.elapsedTime);if(!options.length){timer=5;}else{const target=options[Math.floor(Math.random()*options.length)];lockSoleriPanel(target,5);let landing=null;for(let radius=1.5;radius<=3&&!landing;radius+=.5){for(let angle=0;angle<Math.PI*2;angle+=Math.PI/8){const x=target.x+Math.cos(angle)*radius,z=target.z+Math.sin(angle)*radius;if(!playerCollides(x,z)){landing={x,z};break;}}}group.position.set(landing?.x??target.x+1.8,0,landing?.z??target.z+1.8);group.rotation.y=Math.atan2(target.x-group.position.x,target.z-group.position.z);state="hold";timer=5;if(isMain){infectedAggro=false;infectedAggroTarget=null;searchTimer=0;garageRush=false;postKeyHunt=false;}else{holder.aggro=false;holder.aggroTarget=null;holder.search=0;holder.garageRush=false;holder.postKeyHunt=false;}document.querySelector("#status").textContent="☀️ Заражённая Солэри телепортировалась к щитку! Он заблокирован на 5 секунд.";}}}else{timer-=dt;if(state==="hold"&&timer<=0){state="stun";timer=2;}else if(state==="stun"&&timer<=0){state="idle";timer=60;}}group.userData.soleriEventState=state;group.userData.soleriEventTimer=timer;if(state==="hold"||state==="stun"){if(isMain)infectedStun=Math.max(infectedStun,timer);else holder.stun=Math.max(0,timer);group.userData.soleriWasBusy=true;return true;}if(group.userData.soleriWasBusy){if(!isMain)holder.stun=0;group.userData.soleriWasBusy=false;}return false;}
 
 document.querySelector("#closeTask").addEventListener("click",()=>closeActiveTask("Задание закрыто."));
+const GARDEN_QUIZ_QUESTIONS=[
+ {q:"Как зовут стартового персонажа?",a:["Дэнни","Боб","Плющи"],c:0},
+ {q:"Какой персонаж является свечкой и управляет поездами?",a:["Стэбли","Восковой","Чики"],c:1},
+ {q:"Кто из персонажей — маленький плющ?",a:["Плющи","Лэнди","Скай"],c:0},
+ {q:"Какой предмет превращает 10 шишек в 1 росток?",a:["Обмен у Стэбли","Щиток","Автобус"],c:0},
+ {q:"Кто умеет летать над стенами?",a:["Чики","Боб","Дайс"],c:0},
+ {q:"Какой персонаж связан с сон-травой и яростью?",a:["Злюки","Свитти","Карди"],c:0},
+ {q:"Кто может телепортироваться к выбранному щитку?",a:["Солэри","Боб","Грибби"],c:0},
+ {q:"Какой персонаж — кубик Рубика?",a:["Дайс","Старри","Ватери"],c:0},
+ {q:"Кто оставляет замедляющие лужи и убегает от игрока?",a:["Заражённый Ватери","Заражённый Боб","Заражённый Дэнни"],c:0},
+ {q:"Какой NPC выдаёт ежедневные задания?",a:["Айрос","Стэбли","Восковой"],c:0},
+ {q:"Какой предмет даёт временную защиту на 5 секунд?",a:["Баночка плюща","Блокнот","Предохранитель"],c:0},
+ {q:"Какой транспорт нужен, чтобы завершить обычный этаж?",a:["Автобус","Поезд","Машинка"],c:0},
+ {q:"Сколько сердец обычно у большинства персонажей в начале?",a:["3","1","5"],c:0},
+ {q:"Какой персонаж связан со звёздами и ночным свечением?",a:["Старри","Грибби","Клаппи"],c:0},
+ {q:"Что нужно собрать после выполнения всех обычных заданий?",a:["Ключ от автобуса","Три цветка","Пять блокнотов"],c:0},
+ {q:"Какой персонаж ставит ловушки?",a:["Грибби","Скай","Лэнди"],c:0}
+];
+function renderQuizQuestion(task){
+ if(activeTask!==task||task.done)return;
+ if(task.quizIndex>=task.quizQuestions.length){completeTask(task);return;}
+ const item=task.quizQuestions[task.quizIndex];task.quizLocked=false;
+ const area=document.querySelector("#miniArea");
+ document.querySelector("#rootProgress").textContent="Вопросы: "+task.quizIndex+"/"+task.quizQuestions.length;
+ area.innerHTML='<div style="font-weight:800;font-size:16px;margin:8px 0">'+item.q+'</div><div id="quizAnswers" style="display:grid;gap:8px"></div><div id="miniHint">Выбери один правильный ответ.</div>';
+ const host=document.querySelector("#quizAnswers");
+ item.a.forEach((answer,index)=>{const button=document.createElement("button");button.textContent=answer;button.style.cssText="width:100%;min-height:44px";button.addEventListener("click",()=>answerGardenQuiz(task,index,button));host.append(button);});
+}
+function answerGardenQuiz(task,answer,button){
+ if(activeTask!==task||task.done||task.quizLocked)return;
+ task.quizLocked=true;const item=task.quizQuestions[task.quizIndex],correct=answer===item.c;
+ const buttons=[...document.querySelectorAll("#quizAnswers button")];buttons.forEach(b=>b.disabled=true);
+ const hint=document.querySelector("#miniHint");
+ if(correct){button.style.background="#438b58";hint.textContent="Верно! Следующий вопрос скоро появится.";}
+ else{button.style.background="#a64d4d";hint.textContent="Неправильно! На этот вопрос больше нельзя ответить. Жди следующий.";}
+ task.quizIndex++;const work=Math.max(1,Math.min(5,Math.round(getCharacterStat("Work")))),delay=(6-work)*1000;
+ document.querySelector("#rootProgress").textContent="Вопросы: "+task.quizIndex+"/"+task.quizQuestions.length;
+ setTimeout(()=>{if(activeTask!==task||task.done)return;if(task.quizIndex>=task.quizQuestions.length){completeTask(task);return;}renderQuizQuestion(task);},delay);
+}
 function openTask(task){
  if(task&&task.soleriLockedUntil>clock.elapsedTime){document.querySelector("#status").textContent="☀️ Этот щиток временно заблокирован заражённой Солэри!";return;}
  if(selectedCharacter==="Chiki"&&flightTimer>0){document.querySelector("#status").textContent="🐦 Во время полёта Чики не может выполнять задания!";return;}
