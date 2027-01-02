@@ -577,7 +577,7 @@ const steblyRumors=[
 let lastSteblyRumor=-1;document.querySelector("#steblyRumor").addEventListener("click",()=>{let index=Math.floor(Math.random()*steblyRumors.length);if(steblyRumors.length>1&&index===lastSteblyRumor)index=(index+1)%steblyRumors.length;lastSteblyRumor=index;document.querySelector("#steblyRumorText").textContent=steblyRumors[index];});
 document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones<10){document.querySelector("#exchangeMessage").textContent="Не хватает шишек: нужно 10.";return;}cones-=10;sprouts+=1;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −10 🌰, +1 🌱."});
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
-const sproutCharacterPrices={Starri:50,Astrally:75,Soleri:50,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50,Wattery:75,Voskoy:75};
+const sproutCharacterPrices={Starri:50,Astrally:50,Soleri:50,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50,Wattery:75,Voskoy:75};
 
 function getCharacterPurchaseRequirements(character){
  const id=character.id,entry=characterCatalog.find(c=>c.id===id)||character;
@@ -934,7 +934,7 @@ function openTask(task){
   document.querySelector("#taskCard h2").textContent="Щиток с предохранителями";document.querySelector("#taskCard p").textContent="Найди на карте предохранители и принеси их к щитку.";task.fuseGoal=Math.max(1,7-Math.round(getCharacterStat("Skill")));rootProgress.textContent="Предохранители: "+fusesCollected+"/"+task.fuseGoal;mini.innerHTML='<div style="font-size:38px">🔌</div><div id="miniHint">Подбирай светящиеся предохранители в лабиринте. Они не переносятся на следующий этаж.</div><button id="insertFuses" style="width:100%">Вставить найденные</button>';document.querySelector("#insertFuses").addEventListener("click",()=>{if(activeTask!==task)return;if(fusesCollected>=task.fuseGoal){fusesCollected-=task.fuseGoal;rootProgress.textContent="Щиток починен!";completeTask(task);}else document.querySelector("#miniHint").textContent="Пока не хватает: "+(task.fuseGoal-fusesCollected)+" шт.";});
  }else if(task.type==="quiz"){
   document.querySelector("#taskCard h2").textContent="Викторина";document.querySelector("#taskCard p").textContent="Ответь на вопросы о Garden Run. Ошибочный ответ нельзя исправить.";
-  const skill=Math.max(1,Math.min(5,Math.round(getCharacterStat("Skill")))),count=6-skill;task.quizQuestions=[...GARDEN_QUIZ_QUESTIONS].sort(()=>Math.random()-.5).slice(0,count);task.quizIndex=0;renderQuizQuestion(task);
+  task.quizQuestions=[...GARDEN_QUIZ_QUESTIONS].sort(()=>Math.random()-.5).slice(0,5);task.quizIndex=0;renderQuizQuestion(task);
  }else{
   document.querySelector("#taskCard h2").textContent="Перепутанные провода";
   document.querySelector("#taskCard p").textContent="Соедини пары проводов одинакового цвета.";
