@@ -2614,7 +2614,7 @@ function animate(){
       moveEnemyStep(enemy.group,dir.x,dir.z,step,dt);
      }
     }else{enemy.patrolTarget.copy(randomGardenPatrolPoint());enemy.path=[];enemy.pathTimer=0;enemy.group.userData.forceRepath=true;}
-   if(!chasing&&!enemy.garageRush&&enemy.patrolPause<=0&&enemy.stun<=0){const px=enemy.group.position.x,pz=enemy.group.position.z;if(enemy.patrolLastX===undefined){enemy.patrolLastX=px;enemy.patrolLastZ=pz;enemy.patrolStuckTimer=0;}const moved=Math.hypot(px-enemy.patrolLastX,pz-enemy.patrolLastZ);enemy.patrolStuckTimer=moved<.035?(enemy.patrolStuckTimer||0)+dt:0;enemy.patrolLastX=px;enemy.patrolLastZ=pz;if(enemy.patrolStuckTimer>1.6){enemy.patrolTarget.copy(nextGardenPatrolPoint(enemy.group.position));enemy.path=[];enemy.pathIndex=0;enemy.pathTimer=0;enemy.patrolPause=0;enemy.patrolStuckTimer=0;enemy.group.userData.forceRepath=true;}}
+   if(enemy.stun<=0){const px=enemy.group.position.x,pz=enemy.group.position.z;if(enemy.patrolLastX===undefined){enemy.patrolLastX=px;enemy.patrolLastZ=pz;enemy.patrolStuckTimer=0;}const moved=Math.hypot(px-enemy.patrolLastX,pz-enemy.patrolLastZ);enemy.patrolStuckTimer=moved<.035?(enemy.patrolStuckTimer||0)+dt:0;enemy.patrolLastX=px;enemy.patrolLastZ=pz;if(enemy.patrolStuckTimer>1.6){if(!chasing&&!enemy.garageRush)enemy.patrolTarget.copy(nextGardenPatrolPoint(enemy.group.position));enemy.path=[];enemy.pathIndex=0;enemy.pathTimer=0;enemy.patrolPause=0;enemy.patrolStuckTimer=0;enemy.group.userData.forceRepath=true;}}
    }
   }
   // Infected Wattery avoids the player and leaves temporary slowing puddles.
