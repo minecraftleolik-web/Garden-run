@@ -601,7 +601,7 @@ function makeShopCharacterCard(character,currency){
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px;grid-template-columns:1fr;align-items:center";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
- if(isSproutShop&&!requirementsMet&&character.id!=="Soleri")desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
+ if(isSproutShop&&!requirementsMet&&character.id!=="Soleri"&&character.id!=="Voskoy")desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
   if(character.id==="Voskoy"&&!requirementsMet)desc.textContent+=" · Нужно 25% среднего исследования заражённых.";if(character.id==="Klappi"&&!requirementsMet)desc.textContent+=" · Нужно 10% исследования Клаппи и 5% Стэбли.";if(character.id==="Plyushi"&&!requirementsMet)desc.textContent+=" · Нужно Рэбэку и Клаппи, 30% исследования Стэбли и 25% Плющи.";if(character.id==="Astrally"&&localStorage.getItem("gardenRunOwned_Starri")!=="1")desc.textContent+=" · Сначала купи Старри.";if(character.id==="Soleri"&&localStorage.getItem("gardenRunOwned_Starri")!=="1")desc.textContent+=" · Сначала купи Старри."
  if(!isSproutShop&&character.id==="Chiki"&&!requirementsMet)desc.textContent+=" · Сначала купи Боба и найди 25% исследования.";
  if(character.id==="Cacty"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку.";
