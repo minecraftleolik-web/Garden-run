@@ -1303,8 +1303,10 @@ document.querySelector("#clearTestSpawns").addEventListener("click",()=>{
  });
 }
 document.querySelector("#closeTraining").addEventListener("click",()=>{document.querySelector("#trainingModal").style.display="none";});
+let trainingPanelSnapshot=null;
 document.querySelector("#startTraining").addEventListener("click",()=>{
  document.querySelector("#trainingModal").style.display="none";
+ trainingPanelSnapshot=taskPanels.map(t=>({visible:t.group.visible,done:t.done,type:t.type}));
  trainingCharacterSelection=trainingCharacterSelection||"Danny";
  selectedCharacter=trainingCharacterSelection;
  applyCharacterAppearance();
@@ -1320,7 +1322,7 @@ document.querySelector("#exitTraining").addEventListener("click",()=>{
  resetTrainingTransientState();started=false;trainingMode=false;
  parkWorld.remove(player);lobby.add(player);parkWorld.visible=false;lobby.visible=true;mpSyncLobbyButton();
  selectedCharacter=localStorage.getItem("gardenRunCharacter")||"Danny";applyCharacterAppearance();
- document.querySelector("#exitTraining").style.display="none";document.querySelector("#testToolsButton").style.display="none";document.querySelector("#testTools").style.display="none";testSpawnedEnemies.forEach(e=>{scene.remove(e.group);const i=extraInfected.indexOf(e);if(i>=0)extraInfected.splice(i,1);});testSpawnedEnemies=[];testSpawnedItems.forEach(p=>{scene.remove(p.group);const i=itemPickups.indexOf(p);if(i>=0)itemPickups.splice(i,1);});testSpawnedItems=[];if(cartonyMapEl)cartonyMapEl.style.display="none";const commandPanel=document.querySelector("#chestlyCommands");if(commandPanel)commandPanel.style.display="none";const reticle=document.querySelector("#abilityAimReticle");if(reticle)reticle.style.display="none";const effects=document.querySelector("#statEffects");if(effects)effects.style.display="none";
+ document.querySelector("#exitTraining").style.display="none";document.querySelector("#testToolsButton").style.display="none";document.querySelector("#testTools").style.display="none";testSpawnedEnemies.forEach(e=>{scene.remove(e.group);const i=extraInfected.indexOf(e);if(i>=0)extraInfected.splice(i,1);});testSpawnedEnemies=[];testSpawnedItems.forEach(p=>{scene.remove(p.group);const i=itemPickups.indexOf(p);if(i>=0)itemPickups.splice(i,1);});testSpawnedItems=[];if(trainingPanelSnapshot){taskPanels.forEach((t,i)=>{const saved=trainingPanelSnapshot[i];if(!saved)return;t.group.visible=saved.visible;t.done=saved.done;t.type=saved.type;});trainingPanelSnapshot=null;}trainingCharacterSelection=null;if(cartonyMapEl)cartonyMapEl.style.display="none";const commandPanel=document.querySelector("#chestlyCommands");if(commandPanel)commandPanel.style.display="none";const reticle=document.querySelector("#abilityAimReticle");if(reticle)reticle.style.display="none";const effects=document.querySelector("#statEffects");if(effects)effects.style.display="none";
  document.querySelector("#hud").style.display="none";
  document.querySelector("#abilityButton").style.display="none";const ap=document.querySelector("#astraliSwitchPanel");if(ap)ap.style.display="none";if(astraliTeleportOverlay)astraliTeleportOverlay.style.display="none";
  document.querySelector("#help").textContent="WASD / стрелки — ходить · мышь / палец — камера · подойди к Стэбли, стенду исследований или воротам";
