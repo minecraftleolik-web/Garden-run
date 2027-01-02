@@ -575,15 +575,14 @@ function showCharacterInfo(character){
  document.querySelector("#characterInfoTitle").textContent=character.name;
  document.querySelector("#characterInfoRole").textContent=info.role||character.description;
  const statHost=document.querySelector("#characterInfoStats"),stats=characterBaseStats[character.id]||{Speed:3,Stamina:3,Work:3,Skill:3,Fear:3,Bravery:3},statNames={Speed:"Скорость",Stamina:"Стамина",Work:"Работа",Skill:"Навык",Fear:"Страх",Bravery:"Храбрость"};statHost.innerHTML="<table style='width:100%;border-collapse:collapse;font-size:14px'><thead><tr><th style='text-align:left;padding:6px'>Характеристика</th><th style='text-align:right;padding:6px'>Уровень</th></tr></thead><tbody>"+Object.entries(stats).map(([key,val])=>"<tr><td style='padding:6px;border-top:1px solid #ffffff33'>"+statNames[key]+"</td><td style='padding:6px;border-top:1px solid #ffffff33;text-align:right;white-space:nowrap'><span style='color:#f5d86d'>"+("★".repeat(Math.max(0,Math.min(5,Math.round(val)))))+"</span><span style='color:#ffffff44'>"+("☆".repeat(5-Math.max(0,Math.min(5,Math.round(val)))))+"</span></td></tr>").join("")+"</tbody></table>";
- const passiveText=info.passive||"",activeText=info.active||"";
- const hasPassive=!!passiveText&&!/(?:пассивной|особой пассивной) способности нет/i.test(passiveText);
- const hasActive=!!activeText&&!/(?:активной|особой активной) способности нет/i.test(activeText);
- document.querySelector("#characterInfoPassiveTitle").style.display=hasPassive?"":"none";
- document.querySelector("#characterInfoPassive").style.display=hasPassive?"":"none";
- document.querySelector("#characterInfoPassive").textContent=hasPassive?"🌿 "+passiveText:"";
- document.querySelector("#characterInfoActiveTitle").style.display=hasActive?"":"none";
- document.querySelector("#characterInfoActive").style.display=hasActive?"":"none";
- document.querySelector("#characterInfoActive").textContent=hasActive?"✨ "+activeText:"";
+ const passiveText=info.passive||"Пассивная способность ещё не описана.",activeText=info.active||"Активная способность ещё не описана.";
+ // Не скрываем разделы способностей: игрок должен видеть и отсутствие способности, и незаполненное описание.
+ document.querySelector("#characterInfoPassiveTitle").style.display="";
+ document.querySelector("#characterInfoPassive").style.display="";
+ document.querySelector("#characterInfoPassive").textContent="🌿 "+passiveText;
+ document.querySelector("#characterInfoActiveTitle").style.display="";
+ document.querySelector("#characterInfoActive").style.display="";
+ document.querySelector("#characterInfoActive").textContent="✨ "+activeText;
  const requirementTitle=document.querySelector("#characterInfoRequirementsTitle"),requirementText=document.querySelector("#characterInfoRequirements");requirementTitle.style.display=character.id==="Danny"?"none":"";requirementText.style.display=character.id==="Danny"?"none":"";requirementText.textContent=character.id==="Danny"?"":getCharacterPurchaseRequirements(character).map(x=>"• "+x).join("\n");requirementText.style.whiteSpace="pre-line";
  document.querySelector("#characterInfoModal").style.display="grid";
 }
