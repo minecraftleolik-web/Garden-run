@@ -179,6 +179,9 @@ Object.assign(GARDEN_TRANSLATIONS,{
 "Заражён":"Infected","Здоровье уже полное.":"Health is already full.","Лучики солнца восстановили 1 HP!":"Sunbeams restored 1 HP!","✨ Эссенция света полностью восстановила здоровье!":"✨ Light Essence fully restored your health!","Вода! Восстановлено 20% максимальной выносливости.":"Water! Restored 20% of maximum Stamina.","Удобрение! Скорость +35% на 4 секунды. Эффекты удобрений складываются.":"Fertilizer! Speed +35% for 4 seconds. Fertilizer effects stack.","🍪 Печенька! +7% выносливости и +5% скорости на 10 секунд.":"🍪 Cookie! +7% Stamina and +5% Speed for 10 seconds.","Ускорение от печенья":"Cookie boost","Ускорение от удобрения":"Fertilizer boost","Карта Карди:":"Cardy's card:","🎲 Кубик удачи! Выпало:":"🎲 Lucky die! Rolled:","Выбран персонаж:":"Character selected:","Исследование владельца:":"Owner research:","Особые блокноты:":"Special notebooks:","Создан заражённый:":"Infected spawned:","Предмет создан на площадке.":"Item spawned in the arena.","Созданные объекты убраны.":"Spawned objects cleared.","Тест: здоровье и выносливость восстановлены.":"Test: health and Stamina restored.","Тест: откат способностей сброшен.":"Test: ability cooldowns reset.","Нажми кнопку 20 раз за 10 секунд, чтобы вырваться.":"Tap the button 20 times in 10 seconds to escape.","☀️ ВЫБЕРИ ТОЧКУ НА КАРТЕ":"☀️ CHOOSE A LOCATION ON THE MAP","☀️ НЕТ ДОСТУПНЫХ ЩИТКОВ":"☀️ NO PANELS AVAILABLE","Нажми прямо на значок ☀ возле нужного незавершённого щитка. Солэри переместится туда через 3 секунды.":"Tap the ☀ icon next to an unfinished panel. Soleri will teleport there in 3 seconds.",
 "Вода!":"Water!","Удобрение!":"Fertilizer!","Не хватает шишек: нужно":"Not enough cones: need","Не хватает ростков: нужен":"Not enough sprouts: need","Вопросы:":"Questions:","Пары:":"Pairs:","Нажатия:":"Taps:","Подобран предмет:":"Item collected:","Выбрано:":"Selected:","Выбран:":"Selected:","Куплено:":"Purchased:","🌰 Шишки:":"🌰 Cones:","Исследование владельца:":"Owner research:","🎁 Забрать награду ·":"🎁 Claim reward ·","🪻 Айрос: задание выполнено! Подойди ко мне в лобби и забери":"🪻 Airos: quest complete! Come talk to me in the lobby and collect","🪻 Айрос выдал награду: +":"🪻 Airos awarded: +","Нужно 100 шишек, у тебя только":"You need 100 cones, but you only have","В тренировке нельзя тратить шишки.":"You cannot spend cones in Training Mode.","Обычная погода":"Clear weather","Выбран: Дэнни —":"Selected: Danny —"
 });
+Object.assign(GARDEN_TRANSLATIONS,{
+ "Особые блокноты:":"Special notebooks:","Среднее исследование:":"Average research:","Обычные заражённые:":"Regular infected:","каждый из 3 блокнотов даёт +1%, первая погоня на этаже — +5%.":"each of the 3 notebooks grants +1%, and the first chase on a floor grants +5%.","Астрели не преследует игрока: его исследование повышается за 3 его блокнота на этаже.":"Astrally does not chase the player: his research increases by collecting all 3 of his notebooks on a floor.","Стэбли: только 5 специальных блокнотов на особом этаже дают по +1%; погоня за ним исследование не повышает.":"Stebly: only 5 special notebooks on a special floor grant +1% each; being chased by him does not increase research.","Восковой":"Voskoy","Солэри":"Soleri","Какти":"Cacty","Уоттери":"Wattery","Злюки":"Zluki","Чики":"Chiki"
+});
 const gardenOriginalText=new WeakMap(),gardenLastTranslatedText=new WeakMap(),gardenOriginalAttrs=new WeakMap();
 function gardenTranslateValue(value){let out=value;for(const [ru,en] of Object.entries(GARDEN_TRANSLATIONS).sort((a,b)=>b[0].length-a[0].length)){if(out.includes(ru))out=out.split(ru).join(en);}return out;}
 function gardenProcessNode(node,lang,changedText=false){
@@ -597,23 +600,32 @@ document.querySelector("#conesToSprouts").addEventListener("click",()=>{if(cones
 document.querySelector("#sproutsToCones").addEventListener("click",()=>{if(sprouts<1){document.querySelector("#exchangeMessage").textContent="Не хватает ростков: нужен 1.";return;}sprouts-=1;cones+=10;saveWallet();renderShop();document.querySelector("#exchangeMessage").textContent="Обменено: −1 🌱, +10 🌰."});
 const sproutCharacterPrices={Starri:50,Astrally:50,Soleri:50,Daisy:50,Sky:100,Sweetie:75,Philly:75,Zlati:75,Cardy:50,Randoms:25,Cartony:50,Chestly:50,Wattery:75,Voskoy:75};
 
+function getCharacterResearchRequirements(character){
+ const id=character.id,entry=characterCatalog.find(c=>c.id===id)||character;
+ if(id==="Plyushi")return [{type:"Stebly",min:30},{type:"Plyushi",min:25}];
+ if(id==="Klappi")return [{type:"Klappi",min:10},{type:"Stebly",min:5}];
+ if(id==="Gribbi")return [{type:"Gribbi",min:25}];
+ if(id==="Voskoy")return [{type:"Voskoy",min:25}];
+ if(id==="Wattery")return [{type:"Wattery",min:50}];
+ if(id==="Astrally")return [{type:"Astrally",min:50}];
+ if(id==="Chiki")return [{type:"Chiki",min:25}];
+ if(id==="Landy")return [{type:"Landy",min:25}];
+ if(entry.shop==="sprouts"&&id!=="Danny")return [{type:id,min:50}];
+ return [];
+}
 function getCharacterPurchaseRequirements(character){
  const id=character.id,entry=characterCatalog.find(c=>c.id===id)||character;
  const currency=entry.shop==="sprouts"?"ростков":"шишек";
  const price=entry.shop==="sprouts"?(sproutCharacterPrices[id]||0):(entry.cost||0);
- const parts=[price+" "+currency],research=Math.floor(totalResearchPercent());
- const researchLine=n=>"исследование заражённых: "+n+"% (сейчас "+research+"%)";
- if(id==="Voskoy")parts.push(researchLine(25));
- else if(id==="Plyushi")parts.push("купить Рэбэку и Клаппи","исследование Стэбли: 30%","исследование Плющи: 25%");
- else if(id==="Klappi")parts.push("исследование Клаппи: 10%","исследование Стэбли: 5%");
- else if(id==="Gribbi")parts.push("исследование Грибби: 25%");
- else if(id==="Cacty")parts.push("купить Рэбэку");
- else if(id==="Wattery")parts.push("купить Рэбэку",researchLine(50));
- else if(id==="Astrally")parts.push("купить Старри",researchLine(50));
- else if(id==="Soleri")parts.push("купить Старри");
- else if(id==="Chiki")parts.push("купить Боба",researchLine(25));
- else if(id==="Landy")parts.push(researchLine(25));
- else if(entry.shop==="sprouts"&&id!=="Danny")parts.push(researchLine(50));
+ const parts=[price+" "+currency];
+ if(id==="Plyushi")parts.push("купить Рэбэку и Клаппи");
+ else if(id==="Cacty"||id==="Wattery")parts.push("купить Рэбэку");
+ else if(id==="Astrally"||id==="Soleri")parts.push("купить Старри");
+ else if(id==="Chiki")parts.push("купить Боба");
+ getCharacterResearchRequirements(character).forEach(req=>{
+  const name=({Stebly:"Стэбли",Plyushi:"Плющи",Klappi:"Клаппи"})[req.type]||characterCatalog.find(c=>c.id===req.type)?.name||req.type;
+  parts.push("исследование "+name+": "+req.min+"% (сейчас "+Math.floor(infectedResearch[req.type]||0)+"%)");
+ });
  return parts;
 }
 
@@ -636,18 +648,24 @@ function characterPortraitSVG(character){
 function makeShopCharacterCard(character,currency){
  const isSproutShop=currency==="sprouts",price=isSproutShop?sproutCharacterPrices[character.id]:(character.cost||0);
  const owned=character.id==="Danny"||localStorage.getItem("gardenRunOwned_"+character.id)==="1";
- const researchRequired=50;
- const requirementsMet=character.id==="Voskoy"?(totalResearchPercent()>=25):character.id==="Plyushi"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"&&localStorage.getItem("gardenRunOwned_Klappi")==="1"&&Math.floor(infectedResearch.Stebly||0)>=30&&Math.floor(infectedResearch.Plyushi||0)>=25):character.id==="Klappi"?(Math.floor(infectedResearch.Klappi||0)>=10&&Math.floor(infectedResearch.Stebly||0)>=5):character.id==="Gribbi"?(Math.floor(infectedResearch.Gribbi||0)>=25):character.id==="Cacty"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"):(character.id==="Wattery"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"&&totalResearchPercent()>=50):character.id==="Astrally"?(localStorage.getItem("gardenRunOwned_Starri")==="1"&&totalResearchPercent()>=50):character.id==="Soleri"?(localStorage.getItem("gardenRunOwned_Starri")==="1"):isSproutShop?(totalResearchPercent()>=researchRequired):(character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"&&totalResearchPercent()>=25):(character.id!=="Landy"||totalResearchPercent()>=25)));
+ const researchRequirements=getCharacterResearchRequirements(character);
+ const researchMet=researchRequirements.every(req=>Math.floor(infectedResearch[req.type]||0)>=req.min);
+ const prerequisitesMet=character.id==="Plyushi"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"&&localStorage.getItem("gardenRunOwned_Klappi")==="1"):character.id==="Cacty"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"):character.id==="Wattery"?(localStorage.getItem("gardenRunOwned_Rebekka")==="1"):character.id==="Astrally"?(localStorage.getItem("gardenRunOwned_Starri")==="1"):character.id==="Soleri"?(localStorage.getItem("gardenRunOwned_Starri")==="1"):character.id==="Chiki"?(localStorage.getItem("gardenRunOwned_Bob")==="1"):true;
+ const requirementsMet=researchMet&&prerequisitesMet;
  const selected=selectedCharacter===character.id;
  const item=document.createElement("div");item.style.cssText="padding:12px;border:1px solid #ffffff66;border-radius:14px;background:#ffffff12;display:grid;gap:8px;grid-template-columns:1fr;align-items:center";
  const title=document.createElement("strong");title.textContent=character.name+(selected?" · выбран":"");
  const desc=document.createElement("div");desc.textContent=characterDetails[character.id]?.role||character.description;
- if(isSproutShop&&!requirementsMet&&character.id!=="Soleri"&&character.id!=="Voskoy")desc.textContent+=" · Нужно 50% среднего исследования заражённых.";
-  if(character.id==="Voskoy"&&!requirementsMet)desc.textContent+=" · Нужно 25% среднего исследования заражённых.";if(character.id==="Klappi"&&!requirementsMet)desc.textContent+=" · Нужно 10% исследования Клаппи и 5% Стэбли.";if(character.id==="Plyushi"&&!requirementsMet)desc.textContent+=" · Нужно Рэбэку и Клаппи, 30% исследования Стэбли и 25% Плющи.";if(character.id==="Astrally"&&localStorage.getItem("gardenRunOwned_Starri")!=="1")desc.textContent+=" · Сначала купи Старри.";if(character.id==="Soleri"&&localStorage.getItem("gardenRunOwned_Starri")!=="1")desc.textContent+=" · Сначала купи Старри."
- if(!isSproutShop&&character.id==="Chiki"&&!requirementsMet)desc.textContent+=" · Сначала купи Боба и найди 25% исследования.";
- if(character.id==="Cacty"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку.";
- if(character.id==="Wattery"&&!requirementsMet)desc.textContent+=" · Сначала купи Рэбэку и собери 50% исследования.";
- if(!isSproutShop&&character.id==="Landy"&&!requirementsMet)desc.textContent+=" · Нужно 25% исследования.";
+ if(!requirementsMet){
+  getCharacterResearchRequirements(character).forEach(req=>{
+   const researchName=({Stebly:"Стэбли",Plyushi:"Плющи",Klappi:"Клаппи"})[req.type]||characterCatalog.find(c=>c.id===req.type)?.name||req.type;
+   desc.textContent+=" · Нужно "+req.min+"% исследования "+researchName+" (сейчас "+Math.floor(infectedResearch[req.type]||0)+"%).";
+  });
+  if(character.id==="Plyushi")desc.textContent+=" · Сначала купи Рэбэку и Клаппи.";
+  if(character.id==="Cacty"||character.id==="Wattery")desc.textContent+=" · Сначала купи Рэбэку.";
+  if(character.id==="Astrally"||character.id==="Soleri")desc.textContent+=" · Сначала купи Старри.";
+  if(character.id==="Chiki")desc.textContent+=" · Сначала купи Боба.";
+ }
  const buttons=document.createElement("div");buttons.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px";
  const buy=document.createElement("button");
  buy.textContent=owned?(selected?"Выбран":"Выбрать"):"Купить · "+price+" "+(isSproutShop?"🌱":"🌰");
@@ -1347,7 +1365,20 @@ function animatePlayerRig(dt,running=false){
 applyCharacterAppearance();
 document.querySelector("#shopMessage").textContent="Персонаж: "+selectedCharacter;
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
-function updateResearchStand(){const host=document.querySelector("#researchList");if(!host)return;host.innerHTML="";INFECTED_RESEARCH_TYPES.forEach(type=>{const value=infectedResearch[type]||0,row=document.createElement("div"),top=document.createElement("div");row.style.cssText="padding:9px;border-radius:10px;background:#ffffff12";top.style.cssText="display:flex;justify-content:space-between;gap:8px;font-weight:bold";top.textContent=({Danny:"Дэнни",Landy:"Лэнди",Starri:"Старри",Astrally:"Астрели",Dice:"Дайс",Sweetie:"Свитти",Bob:"Боб",Rebekka:"Рэбэка",Sky:"Скай",Cardy:"Карди",Randoms:"Рэндомс",Cartony:"Кэртони",Chestly:"Чейстли",Stebly:"Стэбли · Твистед",Airos:"Айрос · Твистед"})[type]||type;const pct=document.createElement("span");pct.textContent=Math.floor(value)+"%";top.append(pct);const track=document.createElement("div");track.style.cssText="height:9px;background:#173526;border-radius:8px;overflow:hidden;margin:6px 0";const fill=document.createElement("div");fill.style.cssText="height:100%;width:"+value+"%;background:#a9d77b";track.append(fill);const notes=document.createElement("small");notes.textContent="Особые блокноты: "+(infectedNotebookCurrency[type]||0);row.append(top,track,notes);host.append(row);});document.querySelector("#researchNotebookInfo").textContent="Обычные заражённые: каждый из 3 блокнотов даёт +1%, первая погоня на этаже — +5%. Астрели не преследует игрока: его исследование повышается за 3 его блокнота на этаже. Стэбли: только 5 специальных блокнотов на особом этаже дают по +1%; погоня за ним исследование не повышает. Среднее исследование: "+totalResearchPercent()+"%.";renderTrinketWorkbench();}
+function updateResearchStand(){
+ const host=document.querySelector("#researchList");if(!host)return;host.innerHTML="";
+ const researchNames={Danny:"Дэнни",Landy:"Лэнди",Starri:"Старри",Astrally:"Астрели",Soleri:"Солэри",Dice:"Дайс",Sweetie:"Свитти",Bob:"Боб",Rebekka:"Рэбэка",Sky:"Скай",Cardy:"Карди",Randoms:"Рэндомс",Cartony:"Кэртони",Chestly:"Чейстли",Cacty:"Какти",Wattery:"Уоттери",Stebly:"Стэбли · Твистед",Gribbi:"Грибби",Klappi:"Клаппи",Plyushi:"Плющи",Airos:"Айрос · Твистед",Zluki:"Злюки",Chiki:"Чики",Voskoy:"Восковой"};
+ INFECTED_RESEARCH_TYPES.forEach(type=>{
+  const value=infectedResearch[type]||0,row=document.createElement("div"),top=document.createElement("div");
+  row.style.cssText="padding:9px;border-radius:10px;background:#ffffff12";top.style.cssText="display:flex;justify-content:space-between;gap:8px;font-weight:bold";
+  top.textContent=researchNames[type]||type;const pct=document.createElement("span");pct.textContent=Math.floor(value)+"%";top.append(pct);
+  const track=document.createElement("div");track.style.cssText="height:9px;background:#173526;border-radius:8px;overflow:hidden;margin:6px 0";
+  const fill=document.createElement("div");fill.style.cssText="height:100%;width:"+Math.min(100,Math.max(0,value))+"%;background:#a9d77b";track.append(fill);
+  const notes=document.createElement("small");notes.textContent="Особые блокноты: "+(infectedNotebookCurrency[type]||0);row.append(top,track,notes);host.append(row);
+ });
+ document.querySelector("#researchNotebookInfo").textContent="Обычные заражённые: каждый из 3 блокнотов даёт +1%, первая погоня на этаже — +5%. Астрели не преследует игрока: его исследование повышается за 3 его блокнота на этаже. Стэбли: только 5 специальных блокнотов на особом этаже дают по +1%; погоня за ним исследование не повышает. Среднее исследование: "+totalResearchPercent()+"%.";
+ renderTrinketWorkbench();
+}
 function setResearchTab(tab){const research=tab==="research";document.querySelector("#researchTabPanel").style.display=research?"block":"none";document.querySelector("#trinketTabPanel").style.display=research?"none":"block";document.querySelector("#researchTabButton").style.background=research?"#f4d66d":"#527b5d";document.querySelector("#researchTabButton").style.color=research?"#3c3924":"white";document.querySelector("#trinketTabButton").style.background=research?"#527b5d":"#f4d66d";document.querySelector("#trinketTabButton").style.color=research?"white":"#3c3924";}document.querySelector("#researchTabButton").addEventListener("click",()=>setResearchTab("research"));document.querySelector("#trinketTabButton").addEventListener("click",()=>setResearchTab("trinkets"));setResearchTab("research");
 document.querySelector("#closeResearch").addEventListener("click",()=>{document.querySelector("#researchModal").style.display="none";});
 document.querySelector("#closeResearchBottom").addEventListener("click",()=>{document.querySelector("#researchModal").style.display="none";});
