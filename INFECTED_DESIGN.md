@@ -115,3 +115,21 @@ The following values have intentionally not been invented and remain to be decid
 - Landy's melody effect duration.
 - Starry's zone duration and the exact effect of the red zone.
 - Zlati upper body's exact numeric crawl speed.
+
+## Soleri (Солэри)
+
+Soleri is Astrally's wife and a playable character.
+
+- **Unlock:** 50 sprouts; Starri must already be owned.
+- **Stats:** Speed 2, Stamina 2, Work 5, Skill 5, Fear 3, Bravery 2.
+- **Active:** choose an unfinished shield panel on the floor map; after a 3-second channel, Soleri teleports beside it. Cooldown: 45 seconds.
+- **Passive research bonus:** doubles research gained while playing Soleri: 10% for each infected aggro encounter and 2% for each notebook.
+- **Trinket — Sunglasses (Солнцезащитные очки):** stamina regenerates 50% faster. Soleri's owner bonus adds +1 Speed star.
+
+### Infected Soleri
+
+- Every 60 seconds, teleports to a randomly selected unfinished shield panel.
+- The panel is unavailable for 5 seconds. A task already in progress on that panel is closed.
+- Soleri stays at the panel for 5 seconds, then is stunned for 2 seconds.
+- After the stun, she resumes normal infected movement at infected Bob's speed (4.9).
+
