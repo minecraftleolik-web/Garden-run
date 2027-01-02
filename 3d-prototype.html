@@ -2152,7 +2152,7 @@ document.body.append(newsBoardModal);
 document.querySelector("#newsChanceTab").addEventListener("click",()=>{document.querySelector("#newsChanceContent").style.display="block";document.querySelector("#newsUpdatesContent").style.display="none";document.querySelector("#newsChanceTab").style.background="#c5dda0";document.querySelector("#newsChanceTab").style.color="#21402e";document.querySelector("#newsUpdatesTab").style.background="";document.querySelector("#newsUpdatesTab").style.color="";});
 document.querySelector("#newsUpdatesTab").addEventListener("click",()=>{document.querySelector("#newsChanceContent").style.display="none";document.querySelector("#newsUpdatesContent").style.display="block";document.querySelector("#newsUpdatesTab").style.background="#c5dda0";document.querySelector("#newsUpdatesTab").style.color="#21402e";document.querySelector("#newsChanceTab").style.background="";document.querySelector("#newsChanceTab").style.color="";});
 document.querySelector("#closeNewsBoard").addEventListener("click",()=>{newsBoardModal.style.display="none";});
-renderNewsBoard();});
+renderNewsBoard();
 document.querySelector("#closeTrader").addEventListener("click",()=>{traderModal.style.display="none";});
 interactButton.addEventListener("click",()=>{
  if(!started&&lobbyAction==="airos"){acceptAirosDaily();renderAirosDaily();document.querySelector("#airosDailyModal").style.display="grid";interactButton.style.display="none";}
